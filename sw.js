@@ -1,4 +1,4 @@
-const CACHE='hlsp-dash-v4-enc';
+const CACHE='hlsp-dash-v5-fetch';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
