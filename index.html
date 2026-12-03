@@ -132,8 +132,42 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .etoggle:hover{background:rgba(255,59,92,.18)}
 .edetail{display:none;margin-top:14px}
 .edetail.open{display:block}
+.board{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;align-items:start}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span4{grid-column:span 4}.span7{grid-column:span 7}.span5{grid-column:span 5}
+.mod{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:var(--shadow);backdrop-filter:blur(12px);animation:fadeUp .42s ease both;min-width:0}
+.mod .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.mod .mh h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.mod .mh h3:before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,var(--brand),var(--cyan))}
+.mod .mh span{font-size:11px;color:var(--muted)}
+.ttabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ttabs button{font:inherit;font-size:11px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:rgba(146,169,208,.08);color:var(--muted);cursor:pointer;transition:.15s}
+.ttabs button:hover{color:var(--ink);border-color:rgba(146,169,208,.32)}
+.ttabs button.on{background:rgba(255,59,92,.16);border-color:rgba(255,59,92,.4);color:#ff8fa1;font-weight:650}
+.chart{width:100%;height:190px;overflow:visible}
+.chart text{font-family:inherit;fill:var(--muted);font-size:10px}
+.chart .grid{stroke:rgba(146,169,208,.14);stroke-width:1}
+.chart .axis{stroke:rgba(146,169,208,.28);stroke-width:1}
+.chart .ln{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chart .dot{stroke:#0b1120;stroke-width:1.5}
+.chart .vlabel{font-size:10px;fill:var(--ink);font-weight:650}
+.ins{display:flex;flex-direction:column;gap:9px}
+.ins .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;background:rgba(146,169,208,.07);border:1px solid var(--line);font-size:12px}
+.ins .row .l{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ins .row .r{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.ins .row.hot{background:rgba(255,59,92,.12);border-color:rgba(255,59,92,.3)}
+.ins .row.ok{background:rgba(46,230,168,.08);border-color:rgba(46,230,168,.2)}
+.rank{display:flex;flex-direction:column;gap:9px}
+.rank .rw{display:grid;grid-template-columns:52px 1fr 110px 78px 64px;gap:10px;align-items:center;padding:7px 9px;border-radius:10px;background:rgba(146,169,208,.06);border:1px solid transparent;transition:.15s;cursor:pointer}
+.rank .rw:hover{border-color:rgba(255,59,92,.35);background:rgba(255,59,92,.08)}
+.rank .rw .nm{font-size:12px;font-weight:650}
+.rank .rw .bar{width:100%;height:9px;background:rgba(146,169,208,.14);border-radius:5px;overflow:hidden}
+.rank .rw .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--cyan),var(--brand))}
+.rank .rw .val{text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.rank .rw .val small{font-size:10px;font-weight:400;color:var(--muted);margin-left:3px}
+.rank .rw .dt{text-align:right}
+.rank .rw .pill{text-align:center}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -176,17 +210,27 @@ html.locked body>.wrap{visibility:hidden}
   <div style="display:flex;gap:8px;align-items:center"><button class="installbtn" id="installBtn" hidden>安装到桌面</button><select id="month"></select></div>
 </header>
 <div id="overview">
-  <div class="kpis" id="kpi"></div>
-  <div id="alert"></div>
-  <div class="sec">
-    <div class="sec-h"><h2>七家公司 · 制袋机班产</h2><span>班产＝Σ总产量÷班次数（条/班）· 点卡片看单公司明细</span></div>
-    <div class="cos" id="cos"></div>
+  <div class="board">
+    <div class="span12"><div class="kpis" id="kpi"></div><div id="alert"></div></div>
+    <div class="mod span8">
+      <div class="mh"><h3>五个月趋势</h3><span>点标签切换指标 · 8月 → 12月</span></div>
+      <div class="ttabs" id="ttabs"></div>
+      <div id="trendChart"></div>
+    </div>
+    <div class="mod span4">
+      <div class="mh"><h3>当前关注</h3><span>异常优先 · 点击公司下钻</span></div>
+      <div class="ins" id="insights"></div>
+    </div>
+    <div class="mod span12">
+      <div class="mh"><h3>七家公司 · 班产排名</h3><span>班产＝Σ总产量÷班次数（条/班）· 点行看明细</span></div>
+      <div class="rank" id="rankChart"></div>
+    </div>
+    <div class="mod span12">
+      <div class="mh"><h3>七家公司明细对比</h3><span>数字右对齐 · 单位见表头</span></div>
+      <div id="table"></div>
+    </div>
+    <div class="span12"><div class="note">口径：制袋机单耗＝Σ制袋机用电量÷Σ制袋机总产量（kWh/万条），<b>只算制袋机，不含涂覆、印刷等其他设备</b>；废品率＝Σ废品数÷Σ总产量；班产＝Σ总产量÷班次数；阀页/底条消耗＝Σ使用量÷Σ净产量；料耗＝四类用量合计÷(Σ净产量/10000)。废品率与消耗率一律先求和再相除，不取平均。</div></div>
   </div>
-  <div class="sec">
-    <div class="sec-h"><h2>七家公司明细对比</h2><span>数字右对齐 · 单位见表头</span></div>
-    <div class="panel"><div id="table"></div></div>
-  </div>
-  <div class="note">口径：制袋机单耗＝Σ制袋机用电量÷Σ制袋机总产量（kWh/万条），<b>只算制袋机，不含涂覆、印刷等其他设备</b>；废品率＝Σ废品数÷Σ总产量；班产＝Σ总产量÷班次数；阀页/底条消耗＝Σ使用量÷Σ净产量；料耗＝四类用量合计÷(Σ净产量/10000)。废品率与消耗率一律先求和再相除，不取平均。</div>
 </div>
 <div id="detail">
   <span class="back" onclick="showOverview()">← 返回七家总览</span>
@@ -246,6 +290,40 @@ function spark(vals,color){var a=(vals||[]).filter(function(v){return v!==null&&
 function mseries(fn){return M.slice().reverse().map(function(mo){return fn(D.companies.map(function(n){return D.data[n][mo]}))})}
 function delta(vals,goodUp){var a=(vals||[]).filter(function(v){return v!==null&&v!==undefined&&isFinite(v)});if(a.length<2||!a[a.length-2])return '';var d=(a[a.length-1]-a[a.length-2])/Math.abs(a[a.length-2])*100;var good=goodUp===false?(d<0):(d>=0);return '<span class="delta '+(good?'good':'bad')+'">'+(d>=0?'▲':'▼')+Math.abs(d).toFixed(1)+'%</span>'}
 function coDelta(n){return delta(M.slice().reverse().map(function(mo){return D.data[n][mo]?D.data[n][mo].bag.avg:null}),true)}
+var trendMetric='rate';
+var TREND_METRICS={
+ rate:{label:'废品率',color:'#ff5f75',fn:function(){return mseries(function(ds){var p=0,w=0;ds.forEach(function(d){p+=d.bag.total;w+=d.bag.waste});return p?w/p:null})},fmt:function(v){return (v*100).toFixed(2)+'%'},axis:function(v){return (v*100).toFixed(1)+'%'}},
+ unit:{label:'制袋机单耗',color:'#ffb84d',fn:function(){return mseries(function(ds){var p=0,k=0;ds.forEach(function(d){p+=d.bag.total;if(d.energy)k+=d.energy.bag_kwh||0});return p&&k?k/p*10000:null})},fmt:function(v){return fmt(v,1)+' kWh/万条'},axis:function(v){return v.toFixed(1)}},
+ total:{label:'总产量',color:'#3ad6d0',fn:function(){return mseries(function(ds){return ds.reduce(function(a,d){return a+d.bag.total},0)})},fmt:function(v){return fmt(v/10000,1)+' 万条'},axis:function(v){return fmt(v/10000,0)+'万'}},
+ avg:{label:'平均班产',color:'#2ee6a8',fn:function(){return mseries(function(ds){var p=0,s=0;ds.forEach(function(d){p+=d.bag.total;s+=d.bag.shifts});return s?p/s:null})},fmt:function(v){return fmt(v,0)+' 条/班'},axis:function(v){return fmt(v/1000,1)+'k'}}
+};
+function lineChart(vals,labels,color,fmtVal,axisVal){var W=760,H=190,L=52,R=16,T=18,B=30;
+  var ok=vals.map(function(v,i){return {v:v,i:i}}).filter(function(o){return o.v!==null&&o.v!==undefined&&isFinite(o.v)});if(ok.length<2)return '<div class="muted">该指标历史数据不足</div>';
+  var a=ok.map(function(o){return o.v}),mn=Math.min.apply(null,a),mx=Math.max.apply(null,a),pad=(mx-mn||Math.abs(mx)||1)*.18;mn-=pad;mx+=pad;
+  var pw=W-L-R,ph=H-T-B,pts=ok.map(function(o){return [L+o.i*pw/(vals.length-1),T+ph-((o.v-mn)/(mx-mn))*ph]});
+  var g='';for(var i=0;i<=4;i++){var y=T+ph*i/4,v=mx-(mx-mn)*i/4;g+='<line class="grid" x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+(W-R)+'" y2="'+y.toFixed(1)+'"/><text x="'+(L-8)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+axisVal(v)+'</text>'}
+  var line=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ');
+  var area=line+' L'+pts[pts.length-1][0].toFixed(1)+' '+(T+ph)+' L'+pts[0][0].toFixed(1)+' '+(T+ph)+' Z';
+  var dots=pts.map(function(p,i){return '<circle class="dot" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.4" fill="'+color+'"/>'+(i===pts.length-1?'<text class="vlabel" x="'+p[0].toFixed(1)+'" y="'+(p[1]-9).toFixed(1)+'" text-anchor="end">'+fmtVal(ok[i].v)+'</text>':'')}).join('');
+  var xl=labels.map(function(lb,i){return '<text x="'+(L+i*pw/(labels.length-1)).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+lb+'</text>'}).join('');
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'">'+g+'<line class="axis" x1="'+L+'" y1="'+(T+ph)+'" x2="'+(W-R)+'" y2="'+(T+ph)+'"/><path d="'+area+'" fill="'+color+'" opacity=".10"/><path class="ln" d="'+line+'" stroke="'+color+'"/>'+dots+xl+'</svg>';
+}
+function renderTrend(){var cfg=TREND_METRICS[trendMetric],labels=M.slice().reverse().map(function(m){return parseInt(m.slice(5),10)+'月'});
+  document.getElementById('ttabs').innerHTML=Object.keys(TREND_METRICS).map(function(k){return '<button class="'+(k===trendMetric?'on':'')+'" onclick="setTrend(\''+k+'\')">'+TREND_METRICS[k].label+'</button>'}).join('');
+  document.getElementById('trendChart').innerHTML=lineChart(cfg.fn(),labels,cfg.color,cfg.fmt,cfg.axis);
+}
+function setTrend(k){trendMetric=k;renderTrend()}
+function renderInsights(){var rs=rows(),bad=rs.filter(function(x){return x.d.bag.rate!==null&&x.d.bag.rate>=0.04});
+  var byAvg=rs.slice().sort(function(a,b){return (b.d.bag.avg||0)-(a.d.bag.avg||0)}),byUnit=rs.filter(function(x){return x.d.energy}).sort(function(a,b){return (b.d.energy.unit||0)-(a.d.energy.unit||0)});
+  var h=bad.length?'<div class="row hot" onclick="showDetail(\''+bad[0].n+'\')"><span class="l">废品率 ≥4% · '+bad.map(function(x){return x.n}).join('、')+'</span><span class="r">需关注</span></div>':'<div class="row ok"><span class="l">七家废品率均低于 4%</span><span class="r">正常</span></div>';
+  if(byAvg.length)h+='<div class="row" onclick="showDetail(\''+byAvg[0].n+'\')"><span class="l">班产最高 · '+byAvg[0].n+'</span><span class="r">'+fmt(byAvg[0].d.bag.avg,0)+' 条/班</span></div><div class="row" onclick="showDetail(\''+byAvg[byAvg.length-1].n+'\')"><span class="l">班产最低 · '+byAvg[byAvg.length-1].n+'</span><span class="r">'+fmt(byAvg[byAvg.length-1].d.bag.avg,0)+' 条/班</span></div>';
+  if(byUnit.length)h+='<div class="row" onclick="showDetail(\''+byUnit[0].n+'\')"><span class="l">制袋机单耗最高 · '+byUnit[0].n+'</span><span class="r">'+fmt(byUnit[0].d.energy.unit,1)+' kWh/万条</span></div>';
+  h+='<div class="row"><span class="l">数据截止 · '+D.meta.cutoff+'</span><span class="r">7 家 / 8 表</span></div>';
+  document.getElementById('insights').innerHTML=h;
+}
+function renderRank(){var rs=rows(),sorted=rs.slice().sort(function(a,b){return (b.d.bag.avg||0)-(a.d.bag.avg||0)}),max=Math.max.apply(null,rs.map(function(x){return x.d.bag.avg||0}))||1;
+  document.getElementById('rankChart').innerHTML=sorted.map(function(x,i){var b=x.d.bag;return '<div class="rw" onclick="showDetail(\''+x.n+'\')"><div class="nm">'+String(i+1).padStart(2,'0')+' '+x.n+'</div><div class="bar"><i style="width:'+Math.round((b.avg||0)/max*100)+'%"></i></div><div class="val">'+fmt(b.avg,0)+'<small>条/班</small></div><div class="dt">'+coDelta(x.n)+'</div>'+pill(b.rate)+'</div>'}).join('');
+}
 function init(){var s=document.getElementById('month');
   M.forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m+(m===D.meta.months[D.meta.months.length-1]?'（最新）':'');s.appendChild(o)});
   var o=document.createElement('option');o.value='ALL';o.textContent='全部累计（8–12月）';s.appendChild(o);s.value=cur;
@@ -271,18 +349,8 @@ function render(){showOverview();var rs=rows();
   document.getElementById('alert').innerHTML=bad.length?
    '<div class="alert bad"><span class="mk">!</span><div><b>异常提示</b>　'+bad.map(function(x){return x.n+' '+pct(x.d.bag.rate)}).join('、')+' 废品率偏高（≥4%），点开可看机台明细</div></div>':
    '<div class="alert good"><span class="mk">✓</span><div>本月七家废品率均低于 4%，无异常。</div></div>';
-  var sorted=rs.slice().sort(function(a,b){var ua=a.d.bag.avg,ub=b.d.bag.avg;
-   if(ua===null&&ub===null)return 0;if(ua===null)return 1;if(ub===null)return -1;return ub-ua});
-  var maxAvg=Math.max.apply(null,rs.map(function(x){return x.d.bag.avg||0}))||1;
-  var h='';
-  sorted.forEach(function(x,i){var b=x.d.bag;
-   h+='<div class="co" style="--accent:'+pillColor(b.rate)+'" onclick="showDetail(\''+x.n+'\')">'+
-   '<div class="top"><span class="nm">'+x.n+'</span><span class="idx'+(i<3?' top':'')+'">'+String(i+1).padStart(2,'0')+'</span></div>'+
-   '<div class="v">'+fmt(b.avg,0)+'<small>条/班</small></div>'+
-   '<div class="track"><i style="width:'+Math.round((b.avg||0)/maxAvg*100)+'%"></i></div>'+
-   '<div class="bot"><span class="meta">总产量 '+fmt(b.total)+' 条 · '+fmt(b.shifts)+' 班次'+coDelta(x.n)+'</span>'+pill(b.rate)+'</div></div>'});
-  document.getElementById('cos').innerHTML=h;
-  h='<table><thead><tr><th>公司</th><th>班次</th><th>总产量</th><th>班产<br>条/班</th><th>废品数</th><th>废品率</th><th>阀页消耗<br>kg/万条</th><th>底条消耗<br>kg/万条</th><th>料耗<br>kg/万米</th><th>在线平方克重<br>g/m²</th><th>制袋机电耗<br>kWh/万条</th></tr></thead><tbody>';
+  renderTrend();renderInsights();renderRank();
+  var h='<table><thead><tr><th>公司</th><th>班次</th><th>总产量</th><th>班产<br>条/班</th><th>废品数</th><th>废品率</th><th>阀页消耗<br>kg/万条</th><th>底条消耗<br>kg/万条</th><th>料耗<br>kg/万米</th><th>在线平方克重<br>g/m²</th><th>制袋机电耗<br>kWh/万条</th></tr></thead><tbody>';
   rs.forEach(function(x){var b=x.d.bag,c=x.d.coat,g=x.d.gsm;
    h+='<tr><td>'+x.n+'</td><td>'+b.shifts+'</td><td>'+fmt(b.total)+'</td><td>'+fmt(b.avg)+'</td><td>'+fmt(b.waste)+'</td><td>'+pill(b.rate)+'</td><td>'+fmt(b.valve_cons,2)+'</td><td>'+fmt(b.patch_cons,2)+'</td><td>'+fmt(c.consume,2)+'</td><td>'+(g&&g.gsm!==null?fmt(g.gsm,2):'—')+'</td><td>'+fmt(x.d.energy?x.d.energy.unit:null,1)+'</td></tr>'});
   h+='</tbody><tfoot><tr><td>合计</td><td>'+S+'</td><td>'+fmt(P)+'</td><td>'+fmt(S?P/S:null)+'</td><td>'+fmt(W)+'</td><td>'+pct(W/P)+'</td><td colspan="4">电耗＝Σ制袋机用电÷Σ制袋机产量（不含其他设备）；废品率与消耗率均为先求和再相除，非各行平均。平方克重＝合计重量÷合计米数（先求和再相除，非逐卷平均）；开幅与圆织分开算，开幅单层不×2按500、圆织按实填幅宽×2</td><td>'+fmt(P&&K?K/P*10000:null,1)+'</td></tr></tfoot></table>';
