@@ -165,7 +165,7 @@ html.locked body>.wrap{visibility:hidden}
   <div class="kpis" id="kpi"></div>
   <div id="alert"></div>
   <div class="sec">
-    <div class="sec-h"><h2>七家公司 · 制袋机单耗</h2><span>只算制袋机用电 ÷ 制袋机产量（kWh/万条）· 点卡片看单公司明细</span></div>
+    <div class="sec-h"><h2>七家公司 · 制袋机班产</h2><span>班产＝Σ总产量÷班次数（条/班）· 点卡片看单公司明细</span></div>
     <div class="cos" id="cos"></div>
   </div>
   <div class="sec">
@@ -244,14 +244,14 @@ function render(){showOverview();var rs=rows();
   document.getElementById('alert').innerHTML=bad.length?
    '<div class="alert bad"><span class="mk">!</span><div><b>异常提示</b>　'+bad.map(function(x){return x.n+' '+pct(x.d.bag.rate)}).join('、')+' 废品率偏高（≥4%），点开可看机台明细</div></div>':
    '<div class="alert good"><span class="mk">✓</span><div>本月七家废品率均低于 4%，无异常。</div></div>';
-  var sorted=rs.slice().sort(function(a,b){var ua=a.d.energy?a.d.energy.unit:null,ub=b.d.energy?b.d.energy.unit:null;
+  var sorted=rs.slice().sort(function(a,b){var ua=a.d.bag.avg,ub=b.d.bag.avg;
    if(ua===null&&ub===null)return 0;if(ua===null)return 1;if(ub===null)return -1;return ub-ua});
   var h='';
-  sorted.forEach(function(x,i){var b=x.d.bag,e=x.d.energy;
+  sorted.forEach(function(x,i){var b=x.d.bag;
    h+='<div class="co" style="--accent:'+pillColor(b.rate)+'" onclick="showDetail(\''+x.n+'\')">'+
    '<div class="top"><span class="nm">'+x.n+'</span><span class="idx">'+String(i+1).padStart(2,'0')+'</span></div>'+
-   '<div class="v">'+fmt(e?e.unit:null,1)+'<small>kWh/万条</small></div>'+
-   '<div class="bot"><span class="meta">产量 '+fmt(b.total)+' 条 · 制袋机用电 '+fmt(e?e.bag_kwh:null,0)+' kWh</span>'+pill(b.rate)+'</div></div>'});
+   '<div class="v">'+fmt(b.avg,0)+'<small>条/班</small></div>'+
+   '<div class="bot"><span class="meta">总产量 '+fmt(b.total)+' 条 · '+fmt(b.shifts)+' 班次</span>'+pill(b.rate)+'</div></div>'});
   document.getElementById('cos').innerHTML=h;
   h='<table><thead><tr><th>公司</th><th>班次</th><th>总产量</th><th>班产<br>条/班</th><th>废品数</th><th>废品率</th><th>阀页消耗<br>kg/万条</th><th>底条消耗<br>kg/万条</th><th>料耗<br>kg/万米</th><th>在线平方克重<br>g/m²</th><th>制袋机电耗<br>kWh/万条</th></tr></thead><tbody>';
   rs.forEach(function(x){var b=x.d.bag,c=x.d.coat,g=x.d.gsm;
