@@ -1,5 +1,5 @@
 const CACHE='hlsp-dash-v7-icon8';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png?v=8','./icon-512.png?v=8'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
