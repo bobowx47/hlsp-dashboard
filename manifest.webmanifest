@@ -1,7 +1,7 @@
 {
-  "name": "七公司生产数据看板",
+  "name": "八公司生产数据看板",
   "short_name": "生产看板",
-  "description": "海螺塑品七公司产量、废品率、消耗与电耗数据看板",
+  "description": "海螺塑品八公司产量、废品率、消耗与电耗数据看板",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",

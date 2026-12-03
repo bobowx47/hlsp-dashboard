@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>七公司生产数据看板</title>
+<title>八公司生产数据看板</title>
 <style>
 :root{--bg:#0a0f1d;--surface:rgba(19,28,47,.86);--surface2:rgba(27,39,63,.88);--ink:#eaf0fb;--muted:#91a3c0;--line:rgba(146,169,208,.16);--brand:#ff3b5c;--brand2:#ff7a90;--cyan:#3ad6d0;--good:#2ee6a8;--warn:#ffb84d;--bad:#ff5f75;--shadow:0 12px 34px rgba(0,0,0,.28);--shadow-lg:0 20px 52px rgba(0,0,0,.42)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -203,7 +203,7 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="c1bb2ed62117ef14e18e07fe855daa4b"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="ec632d90cb402b8d3bb5d017d50cfadd"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
 .gate-card{width:min(380px,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:34px 30px;box-shadow:0 18px 60px rgba(0,0,0,.10);text-align:center}
 .gate-mark{width:30px;height:3px;background:var(--brand);margin:0 auto 18px;border-radius:2px}
@@ -227,7 +227,7 @@ html.locked body>.wrap{visibility:hidden}
 <body><div class="gate" id="gate">
   <div class="gate-card">
     <div class="gate-mark"></div>
-    <div class="gate-title">七公司生产数据看板</div>
+    <div class="gate-title">八公司生产数据看板</div>
     <div class="gate-sub">生产数据已加密存储<br>请输入访问密码解密后查看</div>
     <form id="gateForm" autocomplete="off">
       <input id="gatePwd" type="password" maxlength="32" placeholder="访问密码" autocomplete="off">
@@ -240,7 +240,7 @@ html.locked body>.wrap{visibility:hidden}
 
 <div class="wrap">
 <header>
-  <div><div class="brandline"><i></i><span>CONCH · 制袋分厂</span></div><h1>七公司生产数据看板</h1><div class="sub" id="sub"></div></div>
+  <div><div class="brandline"><i></i><span>CONCH · 制袋分厂</span></div><h1>八公司生产数据看板</h1><div class="sub" id="sub"></div></div>
   <div style="display:flex;gap:8px;align-items:center"><button class="installbtn" id="installBtn" hidden>安装到桌面</button><select id="month"></select></div>
 </header>
 <div id="overview">
@@ -256,18 +256,18 @@ html.locked body>.wrap{visibility:hidden}
       <div class="ins" id="insights"></div>
     </div>
     <div class="mod span12">
-      <div class="mh"><h3>七家公司 · 班产排名</h3><span>班产＝Σ总产量÷班次数（条/班）· 点行看明细</span></div>
+      <div class="mh"><h3>八家公司 · 班产排名</h3><span>班产＝Σ总产量÷班次数（条/班）· 点行看明细</span></div>
       <div class="rank" id="rankChart"></div>
     </div>
     <div class="mod span12">
-      <div class="mh"><h3>七家公司明细对比</h3><span>数字右对齐 · 单位见表头</span></div>
+      <div class="mh"><h3>八家公司明细对比</h3><span>数字右对齐 · 单位见表头</span></div>
       <div id="table"></div>
     </div>
     <div class="span12"><div class="note">口径：制袋机单耗＝Σ制袋机用电量÷Σ制袋机总产量（kWh/万条），<b>只算制袋机，不含涂覆、印刷等其他设备</b>；废品率＝Σ废品数÷Σ总产量；班产＝Σ总产量÷班次数；阀页/底条消耗＝Σ使用量÷Σ净产量；料耗＝四类用量合计÷(Σ净产量/10000)。废品率与消耗率一律先求和再相除，不取平均。</div></div>
   </div>
 </div>
 <div id="detail">
-  <span class="back" onclick="showOverview()">← 返回七家总览</span>
+  <span class="back" onclick="showOverview()">← 返回八家总览</span>
   <div class="dtitle" id="dtitle"></div><div class="dsub" id="dsub"></div>
   <div class="kpis" id="dkpi"></div>
   <div class="board" style="margin-bottom:18px">
@@ -369,10 +369,10 @@ function renderTrend(){var cfg=TREND_METRICS[trendMetric],labels=M.slice().rever
 function setTrend(k){trendMetric=k;renderTrend()}
 function renderInsights(){var rs=rows(),bad=rs.filter(function(x){return x.d.bag.rate!==null&&x.d.bag.rate>=0.04});
   var byAvg=rs.slice().sort(function(a,b){return (b.d.bag.avg||0)-(a.d.bag.avg||0)}),byUnit=rs.filter(function(x){return x.d.energy}).sort(function(a,b){return (b.d.energy.unit||0)-(a.d.energy.unit||0)});
-  var h=bad.length?'<div class="row hot" onclick="showDetail(\''+bad[0].n+'\')"><span class="l">废品率 ≥4% · '+bad.map(function(x){return x.n}).join('、')+'</span><span class="r">需关注</span></div>':'<div class="row ok"><span class="l">七家废品率均低于 4%</span><span class="r">正常</span></div>';
+  var h=bad.length?'<div class="row hot" onclick="showDetail(\''+bad[0].n+'\')"><span class="l">废品率 ≥4% · '+bad.map(function(x){return x.n}).join('、')+'</span><span class="r">需关注</span></div>':'<div class="row ok"><span class="l">八家废品率均低于 4%</span><span class="r">正常</span></div>';
   if(byAvg.length)h+='<div class="row" onclick="showDetail(\''+byAvg[0].n+'\')"><span class="l">班产最高 · '+byAvg[0].n+'</span><span class="r">'+fmt(byAvg[0].d.bag.avg,0)+' 条/班</span></div><div class="row" onclick="showDetail(\''+byAvg[byAvg.length-1].n+'\')"><span class="l">班产最低 · '+byAvg[byAvg.length-1].n+'</span><span class="r">'+fmt(byAvg[byAvg.length-1].d.bag.avg,0)+' 条/班</span></div>';
   if(byUnit.length)h+='<div class="row" onclick="showDetail(\''+byUnit[0].n+'\')"><span class="l">制袋机单耗最高 · '+byUnit[0].n+'</span><span class="r">'+fmt(byUnit[0].d.energy.unit,1)+' kWh/万条</span></div>';
-  h+='<div class="row"><span class="l">数据截止 · '+D.meta.cutoff+'</span><span class="r">7 家 / 8 表</span></div>';
+  h+='<div class="row"><span class="l">数据截止 · '+D.meta.cutoff+'</span><span class="r">8 家 / 8 表</span></div>';
   document.getElementById('insights').innerHTML=h;
 }
 function renderRank(){var rs=rows(),sorted=rs.slice().sort(function(a,b){return (b.d.bag.avg||0)-(a.d.bag.avg||0)}),max=Math.max.apply(null,rs.map(function(x){return x.d.bag.avg||0}))||1;
@@ -394,15 +394,15 @@ function render(){showOverview();var rs=rows();
   var sTotal=mseries(function(ds){return ds.reduce(function(a,d){return a+d.bag.total},0)});
   var sAvg=mseries(function(ds){var p=0,s=0;ds.forEach(function(d){p+=d.bag.total;s+=d.bag.shifts});return s?p/s:0});
   document.getElementById('kpi').innerHTML=
-   card('合计废品率 · 七家',pct(W/P),'Σ废品 '+fmt(W)+' ÷ Σ产量 '+fmt(P)+delta(sRate,false),true,sRate,'#ffffff')+
+   card('合计废品率 · 八家',pct(W/P),'Σ废品 '+fmt(W)+' ÷ Σ产量 '+fmt(P)+delta(sRate,false),true,sRate,'#ffffff')+
    card('制袋机单耗',P&&K?fmt(K/P*10000,1)+'<span class="u">kWh/万条</span>':'—',(K?'Σ制袋机用电 '+fmt(K,2)+' kWh ÷ Σ产量 '+fmt(P)+' 条':'本月无能耗数据')+delta(sUnit,false),false,sUnit,'#ff7a90')+
-   card('七家总产量',fmt(P)+'<span class="u">条</span>','制袋机班次主表'+delta(sTotal,true),false,sTotal,'#3ad6d0')+
+   card('八家总产量',fmt(P)+'<span class="u">条</span>','制袋机班次主表'+delta(sTotal,true),false,sTotal,'#3ad6d0')+
    card('平均班产',fmt(S?P/S:null)+'<span class="u">条/班</span>','Σ产量 '+fmt(P)+' ÷ '+fmt(S)+' 班次'+delta(sAvg,true),false,sAvg,'#2ee6a8')+
-   card('数据覆盖','7 家 · 8 张表','每家独立，互不合并');
+   card('数据覆盖','8 家 · 8 张表','每家独立，互不合并');
   var bad=rs.filter(function(x){return x.d.bag.rate!==null&&x.d.bag.rate>=0.04});
   document.getElementById('alert').innerHTML=bad.length?
    '<div class="alert bad"><span class="mk">!</span><div><b>异常提示</b>　'+bad.map(function(x){return x.n+' '+pct(x.d.bag.rate)}).join('、')+' 废品率偏高（≥4%），点开可看机台明细</div></div>':
-   '<div class="alert good"><span class="mk">✓</span><div>本月七家废品率均低于 4%，无异常。</div></div>';
+   '<div class="alert good"><span class="mk">✓</span><div>本月八家废品率均低于 4%，无异常。</div></div>';
   renderTrend();renderInsights();renderRank();
   var h='<table><thead><tr><th>公司</th><th>班次</th><th>总产量</th><th>班产<br>条/班</th><th>废品数</th><th>废品率</th><th>阀页消耗<br>kg/万条</th><th>底条消耗<br>kg/万条</th><th>料耗<br>kg/万米</th><th>在线平方克重<br>g/m²</th><th>制袋机电耗<br>kWh/万条</th></tr></thead><tbody>';
   rs.forEach(function(x){var b=x.d.bag,c=x.d.coat,g=x.d.gsm;
