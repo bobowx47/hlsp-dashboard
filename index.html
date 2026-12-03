@@ -133,30 +133,39 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .edetail{display:none;margin-top:14px}
 .edetail.open{display:block}
 /* 详情页 · 生产运行速览 */
-.rungrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .runbox{min-width:0}
 .runbox .rbt{font-size:11px;color:var(--muted);font-weight:650;margin-bottom:11px;letter-spacing:.02em}
-.shiftrow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-.shiftrow .sn{width:28px;font-size:11px;color:var(--muted);flex:none}
-.shiftrow .st{flex:1;height:8px;background:rgba(146,169,208,.14);border-radius:4px;overflow:hidden;min-width:30px}
-.shiftrow .st i{display:block;height:100%;border-radius:4px}
-.shiftrow .sv{width:78px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.shiftrow .sr{width:46px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.machdist{display:flex;flex-direction:column;gap:7px}
-.machdist div{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.machdist b{color:var(--ink);font-variant-numeric:tabular-nums}
-.machdist i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px}
-.trendstrip{display:flex;align-items:flex-end;gap:4px;height:56px;margin-top:8px}
-.trendstrip div{flex:1;background:linear-gradient(180deg,var(--cyan),#2f6fa8);border-radius:2px 2px 0 0;min-height:2px;position:relative;box-shadow:0 0 7px rgba(58,214,208,.18)}
-.trendstrip span{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap}
-.runhint{margin-top:14px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px 18px}
+.shiftgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.shiftbox{background:linear-gradient(160deg,rgba(31,45,71,.9),rgba(19,29,48,.9));border:1px solid var(--line);border-radius:12px;padding:13px 15px;position:relative;overflow:hidden}
+.shiftbox:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sc)}
+.shiftbox .sl{font-size:11px;color:var(--muted)}
+.shiftbox .sv{font-size:23px;font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15;padding-right:72px}
+.shiftbox .sv small{font-size:11px;font-weight:400;color:var(--muted);margin-left:4px}
+.shiftbox .sbar{height:4px;background:rgba(146,169,208,.14);border-radius:2px;margin-top:9px;overflow:hidden}
+.shiftbox .sbar i{display:block;height:100%;border-radius:2px;background:var(--sc)}
+.shiftbox .sp{position:absolute;right:14px;top:12px}
+.runlower{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:16px}
+.mrank{display:flex;flex-direction:column;gap:7px}
+.mrank .mr{display:flex;align-items:center;gap:8px;font-size:11px}
+.mrank .mn{width:82px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.mrank .mb{flex:1;height:7px;background:rgba(146,169,208,.14);border-radius:4px;overflow:hidden;min-width:26px}
+.mrank .mb i{display:block;height:100%;border-radius:4px}
+.mrank .mv{width:72px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);flex:none}
+.mrank .mp{width:36px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.daychart{display:flex;align-items:flex-end;justify-content:flex-start;gap:10px;height:130px;padding:24px 2px 22px;position:relative;overflow-x:auto;overflow-y:hidden}
+.daychart::-webkit-scrollbar{height:5px}
+.daychart::-webkit-scrollbar-thumb{background:rgba(146,169,208,.3);border-radius:3px}
+.daychart .db{flex:0 0 42px;background:linear-gradient(180deg,var(--cyan),#2f6fa8);border-radius:4px 4px 0 0;min-height:3px;position:relative;box-shadow:0 0 10px rgba(58,214,208,.18)}
+.daychart .db .dv{position:absolute;top:-21px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.daychart .db .dl{position:absolute;bottom:-19px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
+.runhint{margin-top:20px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px 18px}
 .runhint b{color:var(--ink);font-variant-numeric:tabular-nums}
 /* 详情页 · 克重模块 */
 .gsmtop{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
 .gsmbig .gv{font-size:34px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
 .gsmbig .gu{font-size:12px;color:var(--muted);margin-left:6px}
 .gsmrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-@media(max-width:900px){.rungrid{grid-template-columns:1fr}.gsmrow{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.shiftgrid{grid-template-columns:1fr}.runlower{grid-template-columns:1fr}.gsmrow{grid-template-columns:1fr 1fr}}
 .board{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;align-items:start}
 .span12{grid-column:span 12}.span8{grid-column:span 8}.span4{grid-column:span 4}.span7{grid-column:span 7}.span5{grid-column:span 5}
 .mod{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:var(--shadow);backdrop-filter:blur(12px);animation:fadeUp .42s ease both;min-width:0}
@@ -264,10 +273,10 @@ html.locked body>.wrap{visibility:hidden}
   <div class="board" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3>生产运行速览</h3><span>三班产能 · 机台分布 · 逐日走势 · 产出结构</span></div>
-      <div class="rungrid">
-        <div class="runbox"><div class="rbt">三班产量与废品率</div><div id="dshift"></div></div>
-        <div class="runbox"><div class="rbt">机台产量分布</div><div id="dmachdist"></div></div>
-        <div class="runbox"><div class="rbt">逐日产量走势</div><div id="ddays"></div></div>
+      <div class="shiftgrid" id="dshift"></div>
+      <div class="runlower">
+        <div class="runbox"><div class="rbt">机台产量分布 · 按产量排序</div><div class="mrank" id="dmachdist"></div></div>
+        <div class="runbox"><div class="rbt">逐日产量走势 · 柱上为当日产量（日期多时可左右滑动）</div><div id="ddays"></div></div>
       </div>
       <div id="dyield"></div>
     </div>
@@ -483,19 +492,23 @@ function renderRun(n,d){
   var bys={};rows.forEach(function(x){var q=bys[x.s]||(bys[x.s]={p:0,w:0,c:0});q.p+=x.p;q.w+=x.w;q.c++});
   var mx=Math.max.apply(null,SH.map(function(s){return (bys[s]||{}).p||0}).concat([1]));
   document.getElementById('dshift').innerHTML=SH.map(function(s,i){var q=bys[s]||{p:0,w:0,c:0};
-    return '<div class="shiftrow"><span class="sn">'+s+'</span><span class="st"><i style="width:'+Math.round(q.p/mx*100)+'%;background:'+COL[i]+'"></i></span><span class="sv">'+fmt(q.p)+' 条</span><span class="sr">'+pct(q.p?q.w/q.p:null)+'</span></div>'
-  }).join('')+'<div class="mini" style="margin-top:7px">条形＝产量，右侧＝废品率 · 先求和再相除</div>';
+    return '<div class="shiftbox" style="--sc:'+COL[i]+'"><div class="sl">'+s+' · '+q.c+' 班次</div><div class="sv">'+fmt(q.p)+'<small>条</small></div><div class="sbar"><i style="width:'+Math.round(q.p/mx*100)+'%"></i></div><span class="sp">'+pill(q.p?q.w/q.p:null)+'</span></div>'
+  }).join('');
   var bym={};rows.forEach(function(x){var q=bym[x.m]||(bym[x.m]={p:0,w:0,c:0});q.p+=x.p;q.w+=x.w;q.c++});
   var ms=Object.keys(bym).sort(function(a,c){return bym[c].p-bym[a].p});
+  var mmax=Math.max.apply(null,ms.map(function(m){return bym[m].p}).concat([1]));
   var MC=['#3ad6d0','#ff3b5c','#ffb84d','#7c3aed','#2ee6a8','#64748b'];
   document.getElementById('dmachdist').innerHTML=ms.length?ms.map(function(m,i){var q=bym[m];
-    return '<div><i style="background:'+MC[i%MC.length]+'"></i>'+m+' <b>'+fmt(q.p)+'</b> 条 · '+(b.total?Math.round(q.p/b.total*100):0)+'% · 废品 '+pct(q.p?q.w/q.p:null)+'</div>'
+    return '<div class="mr"><span class="mn">'+m+'</span><span class="mb"><i style="width:'+Math.round(q.p/mmax*100)+'%;background:'+MC[i%MC.length]+'"></i></span><span class="mv">'+fmt(q.p)+'</span><span class="mp">'+pct(q.p?q.w/q.p:null)+'</span></div>'
   }).join(''):'<div class="muted">暂无机台明细</div>';
   var byd={};rows.forEach(function(x){var q=byd[x.d]||(byd[x.d]={p:0,w:0});q.p+=x.p;q.w+=x.w});
   var ds=Object.keys(byd).sort(),dmx=Math.max.apply(null,ds.map(function(dd){return byd[dd].p}).concat([1]));
-  document.getElementById('ddays').innerHTML=ds.length?'<div class="trendstrip">'+ds.map(function(dd){var q=byd[dd];
-    return '<div style="height:'+Math.max(5,Math.round(q.p/dmx*100))+'%" title="'+dd+' '+fmt(q.p)+' 条 · 废品率 '+pct(q.p?q.w/q.p:null)+'"><span>'+dd.slice(5)+'</span></div>'
-  }).join('')+'</div><div class="mini" style="margin-top:18px">共 '+ds.length+' 天 · 最高 '+fmt(dmx)+' 条/天</div>':'<div class="muted">暂无逐日数据</div>';
+  var dmin=Math.min.apply(null,ds.map(function(dd){return byd[dd].p}).concat([Infinity]));
+  var compact=ds.length>10;
+  document.getElementById('ddays').innerHTML=ds.length?'<div class="daychart" style="justify-content:'+(ds.length>8?'flex-start':'center')+'">'+ds.map(function(dd){var q=byd[dd];
+    var lab=compact?fmt(q.p/10000,1)+'万':fmt(q.p);
+    return '<div class="db" style="height:'+Math.max(4,Math.round(q.p/dmx*100))+'%" title="'+dd+' '+fmt(q.p)+' 条 · 废品率 '+pct(q.p?q.w/q.p:null)+'"><span class="dv">'+lab+'</span><span class="dl">'+dd.slice(5)+'</span></div>'
+  }).join('')+'</div><div class="mini" style="margin-top:25px;text-align:center">共 '+ds.length+' 天 · 最高 '+fmt(dmx)+' · 最低 '+fmt(dmin)+' 条/天</div>':'<div class="muted">暂无逐日数据</div>';
   var best=ms.slice().sort(function(a,c){return bym[c].p/bym[c].c-bym[a].p/bym[a].c})[0];
   var worst=ms.slice().sort(function(a,c){return (bym[c].p?bym[c].w/bym[c].p:0)-(bym[a].p?bym[a].w/bym[a].p:0)})[0];
   document.getElementById('dyield').innerHTML='<div class="runhint"><span>总产量 <b>'+fmt(b.total)+'</b> 条</span><span>净产量 <b>'+fmt(b.net)+'</b> 条（'+(b.total?(b.net/b.total*100).toFixed(1):'—')+'%）</span><span>废品 <b>'+fmt(b.waste)+'</b> 条（'+(b.total?(b.waste/b.total*100).toFixed(2):'—')+'%）</span><span>班产最高 <b>'+(best||'—')+'</b></span><span>废品率最高 <b>'+(worst||'—')+'</b></span></div>';
