@@ -600,6 +600,60 @@ function pillColor(r){if(r===null||r===undefined)return '#c9c6c0';return r>=0.04
   try{var cached=sessionStorage.getItem(KEY);if(cached&&start(cached))return;}catch(e){}
   document.documentElement.classList.add('locked');
   setTimeout(function(){try{inp.focus();}catch(e){}},80);
+
+  // 密文缓存到 IndexedDB（只缓存密文，不缓存密码/明文，安全性不降低）：
+  // 每次打开只下载极小的 version.json，版本一致直接用本地密文，省掉 0.3MB 下载。
+  function idb(){
+    return new Promise(function(res){
+      if(!window.indexedDB){res(null);return;}
+      try{
+        var q=indexedDB.open('hlsp_dash_enc',1);
+        q.onupgradeneeded=function(){try{q.result.createObjectStore('enc')}catch(e){}};
+        q.onsuccess=function(){res(q.result)};
+        q.onerror=function(){res(null)};
+      }catch(e){res(null)}
+    });
+  }
+  function cacheGet(k){
+    return idb().then(function(db){
+      if(!db||!k)return null;
+      return new Promise(function(res){
+        try{
+          var rq=db.transaction('enc','readonly').objectStore('enc').get(k);
+          rq.onsuccess=function(){res(rq.result||null)};
+          rq.onerror=function(){res(null)};
+        }catch(e){res(null)}
+      });
+    });
+  }
+  function cachePut(k,v){
+    return idb().then(function(db){
+      if(!db||!k)return;
+      try{var tx=db.transaction('enc','readwrite');tx.objectStore('enc').put(v,k)}catch(e){}
+    });
+  }
+  function ungzip(u8){
+    if(typeof DecompressionStream==='undefined')throw new Error('浏览器版本过低，请用新版 Chrome / Edge 打开');
+    var stream=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).arrayBuffer().then(function(ab){return new TextDecoder().decode(ab)});
+  }
+  function getCipher(){
+    return fetch('data/version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}})
+      .catch(function(){return {}}).then(function(v){
+        var ver=v.version||'';
+        return cacheGet(ver).then(function(cached){
+          if(cached&&cached.byteLength>100)return new Uint8Array(cached);
+          msg.textContent='正在下载加密数据…';
+          return fetch('data/dashboard.enc',{cache:'no-store'}).then(function(resp){
+            if(!resp.ok)throw new Error('密文文件加载失败 HTTP '+resp.status);
+            return resp.arrayBuffer();
+          }).then(function(ab){
+            if(ver)cachePut(ver,ab.slice(0));
+            return new Uint8Array(ab);
+          });
+        });
+      });
+  }
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var v=inp.value||'';
@@ -607,15 +661,10 @@ function pillColor(r){if(r===null||r===undefined)return '#c9c6c0';return r>=0.04
     if(!(window.crypto&&crypto.subtle&&crypto.subtle.decrypt)){
       msg.textContent='当前浏览器不支持解密，请用新版 Chrome / Edge / Safari 打开';return;
     }
-    btn.disabled=true; msg.textContent='正在加载加密数据…';
-    // 从独立密文文件加载（避免 2.4MB 内嵌 HTML 被截断）；sessionStorage 缓存的明文优先
-    fetch('data/dashboard.enc',{cache:'no-store'}).then(function(resp){
-      if(!resp.ok)throw new Error('密文文件加载失败 HTTP '+resp.status);
-      return resp.arrayBuffer();   // 二进制密文，直接读，不经 atob
-    }).then(function(ab){
-      msg.textContent='正在解密，请稍候…';
-      var raw=new Uint8Array(ab);
+    btn.disabled=true; msg.textContent='正在准备加密数据…';
+    getCipher().then(function(raw){
       if(raw.length<13)throw new Error('密文不完整');
+      msg.textContent='正在解密，请稍候…';
       return crypto.subtle.importKey('raw',new TextEncoder().encode(v),'PBKDF2',false,['deriveKey'])
         .then(function(base){
           return crypto.subtle.deriveKey(
@@ -626,9 +675,12 @@ function pillColor(r){if(r===null||r===undefined)return '#c9c6c0';return r>=0.04
           return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12));
         })
         .then(function(plain){
-          var txt=new TextDecoder().decode(plain);
-          btn.disabled=false;
-          if(!start(txt)){msg.textContent='解密结果异常';}
+          var u8=new Uint8Array(plain);
+          var ready=(u8[0]===0x1f&&u8[1]===0x8b)?ungzip(u8):Promise.resolve(new TextDecoder().decode(u8));
+          return ready.then(function(txt){
+            btn.disabled=false;
+            if(!start(txt)){msg.textContent='解密结果异常';}
+          });
         });
     })
       .catch(function(err){
