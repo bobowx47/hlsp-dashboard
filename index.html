@@ -205,29 +205,49 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="6a5a88b90b1dc5ca564f3f74bb330514"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
-.gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#070b16;color:#e8edf7;overflow:hidden}
-.gate::before{content:'';position:absolute;inset:0;background:radial-gradient(560px 420px at 18% 12%,rgba(200,16,46,.22),transparent 60%),radial-gradient(520px 400px at 85% 88%,rgba(35,120,255,.16),transparent 60%),radial-gradient(700px 500px at 70% 20%,rgba(45,212,191,.10),transparent 60%)}
-.gate::after{content:'';position:absolute;inset:-1px;background-image:linear-gradient(rgba(148,180,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(148,180,255,.055) 1px,transparent 1px);background-size:44px 44px;animation:gridmove 16s linear infinite;-webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 45%,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse 90% 80% at 50% 45%,#000 30%,transparent 78%)}
-@keyframes gridmove{from{background-position:0 0,0 0}to{background-position:0 44px,44px 0}}
-.gate-card{position:relative;z-index:2;width:min(400px,100%);text-align:center;background:linear-gradient(160deg,rgba(20,29,54,.92),rgba(11,17,33,.88));border:1px solid rgba(148,180,255,.16);border-radius:20px;padding:40px 34px 30px;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset,0 0 60px rgba(200,16,46,.10);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
-.gate-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,90,110,.9),rgba(120,180,255,.7),transparent)}
-.gate-card::after{content:'';position:absolute;top:0;left:-40%;width:36%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,90,110,.85),transparent);animation:scanline 3.2s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(255,90,110,.8))}
-@keyframes scanline{0%{left:-40%}55%{left:105%}100%{left:105%}}
-.gate-mark{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 20px;font-size:11px;letter-spacing:.35em;color:#7f93bd;font-weight:600}
-.gate-mark i{width:7px;height:7px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 10px rgba(255,59,92,.9);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
-.gate-title{font-size:21px;font-weight:700;letter-spacing:.02em;background:linear-gradient(90deg,#ffffff,#c9d8f5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.gate-sub{color:#7f93bd;font-size:12px;margin:10px 0 24px;line-height:1.7}
-#gatePwd{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1px solid rgba(148,180,255,.18);border-radius:10px;background:rgba(7,11,22,.75);color:#e8edf7;outline:none;text-align:center;letter-spacing:.25em;transition:.2s}
-#gatePwd::placeholder{letter-spacing:.1em;color:#5a6b8f}
-#gatePwd:focus{border-color:rgba(255,59,92,.65);box-shadow:0 0 0 3px rgba(255,59,92,.14),0 0 24px rgba(255,59,92,.12)}
-.gate-btn{position:relative;width:100%;margin-top:14px;font:inherit;font-size:14px;font-weight:700;letter-spacing:.2em;padding:13px 14px;border:0;border-radius:10px;cursor:pointer;color:#fff;overflow:hidden;background:linear-gradient(90deg,#e0243e,#9c1228);box-shadow:0 8px 26px rgba(224,36,62,.35),0 0 0 1px rgba(255,120,140,.25) inset;transition:.2s}
-.gate-btn::after{content:'';position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 2.8s ease-in-out infinite}
-@keyframes shine{0%{left:-70%}45%{left:130%}100%{left:130%}}
-.gate-btn:hover{box-shadow:0 10px 34px rgba(224,36,62,.5),0 0 0 1px rgba(255,120,140,.4) inset}
-.gate-btn[disabled]{opacity:.55;cursor:wait}
-.gate-msg{min-height:18px;margin-top:12px;color:#ff7a90;font-size:12px;letter-spacing:.05em}
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="590915b1a23cf0864bd571718739ac9d"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+.gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;color:#eaf0fb;background:linear-gradient(160deg,#090e1a,#0e1628 46%,#0a1020)}
+.gate::before{content:'';position:absolute;inset:0;background:radial-gradient(980px 460px at 10% -12%,rgba(58,214,208,.13),transparent 60%),radial-gradient(820px 420px at 100% -6%,rgba(255,59,92,.16),transparent 58%),radial-gradient(680px 520px at 50% 115%,rgba(35,120,255,.12),transparent 62%)}
+.gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%)}
+.gx-stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 24%,rgba(255,255,255,.65),transparent),radial-gradient(1px 1px at 78% 16%,rgba(160,200,255,.8),transparent),radial-gradient(1.5px 1.5px at 88% 62%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 26% 78%,rgba(120,220,215,.7),transparent),radial-gradient(1.5px 1.5px at 58% 8%,rgba(255,255,255,.45),transparent),radial-gradient(1px 1px at 8% 58%,rgba(255,150,165,.6),transparent),radial-gradient(1px 1px at 68% 88%,rgba(255,255,255,.4),transparent);animation:gx-tw 4.5s ease-in-out infinite alternate}
+@keyframes gx-tw{from{opacity:.35}to{opacity:1}}
+.gx-orb{position:absolute;border-radius:50%;filter:blur(46px);pointer-events:none}
+.gx-o1{width:340px;height:340px;left:-90px;top:-90px;background:radial-gradient(circle,rgba(255,59,92,.30),transparent 66%);animation:gx-f1 11s ease-in-out infinite alternate}
+.gx-o2{width:400px;height:400px;right:-120px;bottom:-120px;background:radial-gradient(circle,rgba(58,214,208,.24),transparent 66%);animation:gx-f2 13s ease-in-out infinite alternate}
+@keyframes gx-f1{to{transform:translate(60px,44px) scale(1.15)}}
+@keyframes gx-f2{to{transform:translate(-70px,-50px) scale(1.12)}}
+.gx-ring{position:absolute;top:50%;left:50%;width:min(640px,150vmin);height:min(640px,150vmin);transform:translate(-50%,-50%);pointer-events:none}
+.gx-ring i{position:absolute;border-radius:50%;border:1px solid transparent;display:block}
+.gx-ring i:nth-child(1){inset:0;border-top-color:rgba(255,59,92,.6);border-right-color:rgba(255,59,92,.12);animation:gx-spin 10s linear infinite;filter:drop-shadow(0 0 9px rgba(255,59,92,.45))}
+.gx-ring i:nth-child(2){inset:42px;border-bottom-color:rgba(58,214,208,.55);border-left-color:rgba(58,214,208,.1);animation:gx-spinr 14s linear infinite;filter:drop-shadow(0 0 9px rgba(58,214,208,.4))}
+.gx-ring i:nth-child(3){inset:92px;border-top-color:rgba(146,169,208,.28);animation:gx-spin 22s linear infinite reverse}
+@keyframes gx-spin{to{transform:rotate(360deg)}}
+@keyframes gx-spinr{to{transform:rotate(-360deg)}}
+.gate-card{position:relative;z-index:3;width:min(460px,100%);text-align:center;padding:38px 36px 30px;background:linear-gradient(160deg,rgba(27,39,63,.82),rgba(19,28,47,.9));border:1px solid rgba(146,169,208,.2);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 80px rgba(255,59,92,.08),0 0 0 1px rgba(255,255,255,.03) inset;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.gx-c{position:absolute;width:20px;height:20px;border:2px solid rgba(255,90,110,.8);pointer-events:none}
+.gx-c.tl{top:-2px;left:-2px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.gx-c.tr{top:-2px;right:-2px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.gx-c.bl{bottom:-2px;left:-2px;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.gx-c.br{bottom:-2px;right:-2px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.gate-card::before{content:'';position:absolute;top:0;left:12%;right:12%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,59,92,.85),rgba(58,214,208,.6),transparent);border-radius:2px}
+.brandline{display:flex;align-items:center;justify-content:center;gap:10px}
+.brandline i{display:block;width:34px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ff3b5c,#ff7a90);box-shadow:0 0 14px rgba(255,59,92,.55)}
+.brandline span{font-size:11px;letter-spacing:.22em;color:#ff7a90;font-weight:700}
+.gate-title{margin-top:16px;font-size:clamp(24px,6.4vw,32px);font-weight:800;letter-spacing:.05em;color:#f2f6ff;text-shadow:0 0 30px rgba(120,180,255,.35),0 2px 12px rgba(0,0,0,.5)}
+.gate-chips{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.gate-chips span{font-size:11px;letter-spacing:.06em;padding:4px 12px;border-radius:999px;border:1px solid rgba(146,169,208,.25);background:rgba(19,28,47,.85);color:#91a3c0}
+.gate-chips span b{color:#3ad6d0;font-weight:700}
+.gate-sub{color:#91a3c0;font-size:12.5px;margin:16px 0 22px;line-height:1.8}
+#gatePwd{width:100%;font:inherit;font-size:16px;padding:13px 16px;border:1px solid rgba(146,169,208,.28);border-radius:12px;background:rgba(10,15,29,.8);color:#eaf0fb;outline:none;text-align:center;letter-spacing:.3em;transition:.2s}
+#gatePwd::placeholder{letter-spacing:.12em;color:#5f7194}
+#gatePwd:focus{border-color:rgba(255,59,92,.7);box-shadow:0 0 0 4px rgba(255,59,92,.13),0 0 30px rgba(255,59,92,.14)}
+.gate-btn{position:relative;width:100%;margin-top:14px;font:inherit;font-size:15px;font-weight:700;letter-spacing:.3em;text-indent:.3em;padding:14px;border:0;border-radius:12px;cursor:pointer;color:#fff;overflow:hidden;background:linear-gradient(90deg,#e0243e,#9c1228);box-shadow:0 10px 32px rgba(224,36,62,.4),0 0 0 1px rgba(255,120,140,.3) inset;transition:.2s}
+.gate-btn::after{content:'';position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:gx-shine 2.6s ease-in-out infinite}
+@keyframes gx-shine{0%{left:-70%}45%{left:130%}100%{left:130%}}
+.gate-btn:hover{transform:translateY(-1px);box-shadow:0 14px 40px rgba(224,36,62,.5),0 0 0 1px rgba(255,120,140,.45) inset}
+.gate-btn[disabled]{opacity:.55;cursor:wait;transform:none}
+.gate-msg{min-height:18px;margin-top:12px;color:#ff7a90;font-size:12.5px;letter-spacing:.05em}
+.gx-foot{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.4em;color:#52617f;z-index:3}
 html.locked body>.wrap{visibility:hidden}
 .gate.shake .gate-card{animation:gsh .3s}
 @keyframes gsh{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
@@ -238,16 +258,24 @@ html.locked body>.wrap{visibility:hidden}
 .installbtn[hidden]{display:none}
 </style></head>
 <body><div class="gate" id="gate">
+  <div class="gx-grid"></div>
+  <div class="gx-stars"></div>
+  <div class="gx-orb gx-o1"></div>
+  <div class="gx-orb gx-o2"></div>
+  <div class="gx-ring"><i></i><i></i><i></i></div>
   <div class="gate-card">
-    <div class="gate-mark"><i></i>CONCH · 制袋分厂</div>
+    <span class="gx-c tl"></span><span class="gx-c tr"></span><span class="gx-c bl"></span><span class="gx-c br"></span>
+    <div class="brandline"><i></i><span>CONCH · 制袋分厂</span></div>
     <div class="gate-title">八公司生产数据看板</div>
-    <div class="gate-sub">数据经 AES-256 加密 · 安全通道解密<br>输入正确一次，本设备自动记住<br>下次打开无需再输密码</div>
+    <div class="gate-chips"><span><b>AES-256</b> 加密</span><span><b>8</b> 家公司</span><span>安全接入</span></div>
+    <div class="gate-sub">生产数据中台 · 密码验证后解密进入<br>输入正确一次，本设备自动记住，下次秒进</div>
     <form id="gateForm" autocomplete="off">
       <input id="gatePwd" type="password" maxlength="32" placeholder="请输入访问密码" autocomplete="off">
       <button class="gate-btn" type="submit" id="gateBtn">解 密 进 入</button>
     </form>
     <div class="gate-msg" id="gateMsg"></div>
   </div>
+  <div class="gx-foot">CONCH SMART DASHBOARD · 制袋分厂生产数据中台</div>
 </div>
 <!-- 密文改为独立文件 data/dashboard.enc 用 fetch 加载：2.4MB 内嵌进 HTML 会被GitHub Pages/CDN截断导致解密失败 -->
 
