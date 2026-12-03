@@ -132,6 +132,31 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .etoggle:hover{background:rgba(255,59,92,.18)}
 .edetail{display:none;margin-top:14px}
 .edetail.open{display:block}
+/* 详情页 · 生产运行速览 */
+.rungrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.runbox{min-width:0}
+.runbox .rbt{font-size:11px;color:var(--muted);font-weight:650;margin-bottom:11px;letter-spacing:.02em}
+.shiftrow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.shiftrow .sn{width:28px;font-size:11px;color:var(--muted);flex:none}
+.shiftrow .st{flex:1;height:8px;background:rgba(146,169,208,.14);border-radius:4px;overflow:hidden;min-width:30px}
+.shiftrow .st i{display:block;height:100%;border-radius:4px}
+.shiftrow .sv{width:78px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shiftrow .sr{width:46px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.machdist{display:flex;flex-direction:column;gap:7px}
+.machdist div{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.machdist b{color:var(--ink);font-variant-numeric:tabular-nums}
+.machdist i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px}
+.trendstrip{display:flex;align-items:flex-end;gap:4px;height:56px;margin-top:8px}
+.trendstrip div{flex:1;background:linear-gradient(180deg,var(--cyan),#2f6fa8);border-radius:2px 2px 0 0;min-height:2px;position:relative;box-shadow:0 0 7px rgba(58,214,208,.18)}
+.trendstrip span{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted);white-space:nowrap}
+.runhint{margin-top:14px;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px 18px}
+.runhint b{color:var(--ink);font-variant-numeric:tabular-nums}
+/* 详情页 · 克重模块 */
+.gsmtop{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.gsmbig .gv{font-size:34px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsmbig .gu{font-size:12px;color:var(--muted);margin-left:6px}
+.gsmrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:900px){.rungrid{grid-template-columns:1fr}.gsmrow{grid-template-columns:1fr 1fr}}
 .board{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;align-items:start}
 .span12{grid-column:span 12}.span8{grid-column:span 8}.span4{grid-column:span 4}.span7{grid-column:span 7}.span5{grid-column:span 5}
 .mod{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:var(--shadow);backdrop-filter:blur(12px);animation:fadeUp .42s ease both;min-width:0}
@@ -236,25 +261,45 @@ html.locked body>.wrap{visibility:hidden}
   <span class="back" onclick="showOverview()">← 返回七家总览</span>
   <div class="dtitle" id="dtitle"></div><div class="dsub" id="dsub"></div>
   <div class="kpis" id="dkpi"></div>
-  <div class="sec">
-    <div class="sec-h"><h2>制袋机 · 机台明细（按需展开）</h2><span>默认每种机台一行，选定机台才展开逐日逐班次</span></div>
-    <div class="panel">
-      <div class="filters">
-        <label>机台 <select id="fMach" onchange="renderMach()"></select></label>
-        <label>班次 <select id="fShift" onchange="renderMach()"></select></label>
-        <label>日期 <select id="fDate" onchange="renderMach()"></select></label>
+  <div class="board" style="margin-bottom:18px">
+    <div class="mod span12">
+      <div class="mh"><h3>生产运行速览</h3><span>三班产能 · 机台分布 · 逐日走势 · 产出结构</span></div>
+      <div class="rungrid">
+        <div class="runbox"><div class="rbt">三班产量与废品率</div><div id="dshift"></div></div>
+        <div class="runbox"><div class="rbt">机台产量分布</div><div id="dmachdist"></div></div>
+        <div class="runbox"><div class="rbt">逐日产量走势</div><div id="ddays"></div></div>
       </div>
-      <div id="dmach"></div>
+      <div id="dyield"></div>
     </div>
   </div>
-  <div class="grid2">
-    <div class="sec">
-      <div class="sec-h"><h2>涂覆机 · 料耗与用料</h2><span>原料、配比原文保留</span></div>
-      <div class="panel"><div id="dcoat"></div></div>
+  <div class="sec">
+    <div class="sec-h"><h2>制袋机 · 机台绩效明细</h2><span>可按机台 / 班次 / 日期筛选，点机台行展开逐班明细</span></div>
+    <div class="panel">
+      <div class="etoggle" id="mtoggle" onclick="toggleMachPanel()" style="margin:0 0 12px">▾ 收起机台明细（先看运行速览）</div>
+      <div id="mbody">
+        <div class="filters">
+          <label>机台 <select id="fMach" onchange="renderMach()"></select></label>
+          <label>班次 <select id="fShift" onchange="renderMach()"></select></label>
+          <label>日期 <select id="fDate" onchange="renderMach()"></select></label>
+        </div>
+        <div id="dmach"></div>
+      </div>
     </div>
-    <div class="sec">
-      <div class="sec-h"><h2>印刷机 · 袋长与幅宽</h2><span>按有值行平均</span></div>
-      <div class="panel"><div id="dprint"></div></div>
+  </div>
+  <div class="board" style="margin-bottom:18px">
+    <div class="mod span12">
+      <div class="mh"><h3>质量 · 在线平方克重</h3><span>合计重量÷合计米数 · 开幅与圆织分开核算</span></div>
+      <div id="dgsm"></div>
+    </div>
+  </div>
+  <div class="board" style="margin-bottom:18px">
+    <div class="mod span7">
+      <div class="mh"><h3>涂覆机 · 料耗与配料</h3><span>原料、配比原文保留</span></div>
+      <div id="dcoat"></div>
+    </div>
+    <div class="mod span5">
+      <div class="mh"><h3>印刷机 · 规格执行</h3><span>按有值行平均</span></div>
+      <div id="dprint"></div>
     </div>
   </div>
   <div class="sec">
@@ -272,7 +317,7 @@ html.locked body>.wrap{visibility:hidden}
       </div>
     </div>
   </div>
-  <div class="note">口径：制袋机单耗＝Σ制袋机用电量÷Σ制袋机总产量（kWh/万条），只算制袋机、不含涂覆/印刷等其他设备；废品率＝Σ废品数÷Σ总产量；班产＝Σ总产量÷班次数。上方「机台明细」模块可按下表机台、班次、日期逐层筛选，单价类指标无电量记录显示「—」。下方「机台能耗」模块是全厂各工序用电分析，工序单耗只在本工序内比，与上面的制袋机单耗口径不同。</div>
+  <div class="note">口径：制袋机单耗＝Σ制袋机用电量÷Σ制袋机总产量（kWh/万条），只算制袋机、不含涂覆/印刷等其他设备；废品率＝Σ废品数÷Σ总产量；班产＝Σ总产量÷班次数；净产量占比＝Σ净产量÷Σ总产量。运行速览中的三班、机台、逐日数据均由同一批制袋机班次记录汇总，比率一律先求和再相除、不取各行平均。机台明细可收起；用电模块是全厂各工序用电分析，工序单耗只在本工序内比，与制袋机单耗口径不同。</div>
 </div>
 </div>
 <script>
@@ -368,20 +413,24 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
    card('平均班产',fmt(b.avg)+'<span class="u">条/班</span>','Σ产量÷班次')+
    card('阀页 / 底条',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2),'kg/万条，底条以贴片为准')+
    card('制袋机单耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ产量 '+fmt(b.total)+' 条':'本月无能耗数据');
-  initFilters();renderMach();
+  initFilters();renderMach();renderRun(n,d);
+  var mb=document.getElementById('mbody'),mt=document.getElementById('mtoggle');
+  if(mb)mb.style.display='block';if(mt)mt.textContent='▾ 收起机台明细（先看运行速览）';
   var ed=document.getElementById('edetail');if(ed)ed.classList.remove('open');
   var et=document.getElementById('etoggle');if(et)et.textContent='▸ 展开用电明细（工序 / 机台 × 班次 / 24 小时）';
   var am=c.amounts, cols=[['聚丙烯',am['聚丙烯用量']],['聚乙烯',am['聚乙烯用量']],['改性料',am['改性料用量']],['其他',am['其他用量']]];
-  var g=d.gsm||{gsm:null,width:null,kg:0,meters:0,n:0,gsm_kf:null,gsm_zz:null};
+  var g=d.gsm||{gsm:null,width:null,kg:0,meters:0,n:0,gsm_kf:null,gsm_zz:null,kf:0,kf_kg:0,kf_m:0,zz_n:0,zz_kg:0,zz_m:0,jie_added:0};
+  document.getElementById('dgsm').innerHTML=
+   '<div class="gsmtop"><div class="mini">在线平方克重 · 合计重量÷合计米数（涂覆米数核减50，接卷不单列）<div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅500×'+fmt(g.kf_m)+'m ＋ 圆织'+fmt(g.width,0)+'×2×'+fmt(g.zz_m)+'m]':'该公司无可用布卷重量，暂不计算')+'</div></div><div class="gsmbig"><span class="gv">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'</span><span class="gu">g/m²</span></div></div>'+
+   '<div class="gsmrow">'+
+     sub('开幅布（不×2，500）',(g.gsm_kf!==null?fmt(g.gsm_kf,2):'—')+' g/m²','Σ'+fmt(g.kf_kg)+'kg ÷ '+fmt(g.kf_m)+'m')+
+     sub('圆织布（×2，'+fmt(g.width,0)+(g.width_note?' 按500':'')+'）',(g.gsm_zz!==null?fmt(g.gsm_zz,2):'—')+' g/m²','Σ'+fmt(g.zz_kg)+'kg ÷ '+fmt(g.zz_m)+'m')+
+     sub('布卷样本',fmt(g.n,0)+' 卷','开幅 '+fmt(g.kf,0)+' / 圆织 '+fmt(g.zz_n,0)+(g.jie_added?' · 接卷补 '+fmt(g.jie_added,0)+' 段':''))+
+   '</div>';
   document.getElementById('dcoat').innerHTML=
-   '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)"><div><div class="mini">在线平方克重 · 合计重量÷合计米数（涂覆米数核减50，接卷不单列）</div><div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅500×'+fmt(g.kf_m)+'m + 圆织'+fmt(g.width,0)+'×2×'+fmt(g.zz_m)+'m]，'+fmt(g.n,0)+' 卷(开幅'+fmt(g.kf,0)+'/圆织'+fmt(g.zz_n,0)+')':'该公司无可用布卷重量，暂不计算')+'</div></div><div style="font-size:30px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'<span class="mini" style="margin-left:5px">g/m²</span></div></div>'+
-   '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">'+
-     sub('开幅布(不×2，500)',(g.gsm_kf!==null?fmt(g.gsm_kf,2):'—')+' g/m²','Σ'+fmt(g.kf_kg)+'kg÷'+fmt(g.kf_m)+'m')+
-     sub('圆织布(×2，'+fmt(g.width,0)+(g.width_note?' 按500':'')+')',(g.gsm_zz!==null?fmt(g.gsm_zz,2):'—')+' g/m²','Σ'+fmt(g.zz_kg)+'kg÷'+fmt(g.zz_m)+'m')+
-   '</div>'+
-   '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px"><div><div class="mini">料耗 · 四类用量合计÷净产量</div><div class="mini" style="margin-top:3px">'+fmt(c.amount_total)+' kg ÷ '+fmt(c.net)+' 米</div></div><div style="font-size:30px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums">'+fmt(c.consume,2)+'<span class="mini" style="margin-left:5px">kg/万米</span></div></div>'+
+   '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px"><div><div class="mini">料耗 · 四类用量合计÷净产量</div><div class="mini" style="margin-top:3px">'+fmt(c.amount_total)+' kg ÷ '+fmt(c.net)+' 米 · '+fmt(c.shifts)+' 个班次</div></div><div style="font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">'+fmt(c.consume,2)+'<span class="mini" style="margin-left:5px">kg/万米</span></div></div>'+
    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">'+cols.map(function(x){return sub(x[0],fmt(x[1])+' kg','')}).join('')+'</div>'+
-   '<div class="mini" style="margin-bottom:4px">主用配料（原料 / 配比原文，一字不改）</div>'+
+   '<div class="mini" style="margin-bottom:4px">主用配料（原料 / 配比原文，一字不改） · 共 '+c.mix.length+' 种</div>'+
    (c.mix.length?c.mix.map(function(x){return '<div class="mix"><b>'+x.raw+'</b>　配比 '+x.ratio+'　<span class="muted">'+x.n+' 班</span></div>'}).join(''):'<div class="muted">本月无涂覆机数据</div>');
   document.getElementById('dprint').innerHTML=
    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">'+
@@ -389,7 +438,10 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
    sub('幅宽均值',fmt(p.width_avg,1)+' mm',p.width_n+' 行有值')+
    sub('袋长众数',fmt(p.len_mode,0)+' mm','最常出现')+
    sub('幅宽众数',fmt(p.width_mode,0)+' mm','最常出现')+'</div>'+
-   '<div class="mini" style="margin-top:10px">按有值行算术平均；该厂从未填写的规格显示「—」，不写 0、不套用别厂。</div>';
+   '<div class="subhead">规格执行与填报</div>'+
+   sub('本月印刷机记录',fmt(p.shifts)+' 班次','袋长有值 '+p.len_n+' 行 · 幅宽有值 '+p.width_n+' 行')+
+   '<div style="margin-top:8px">'+sub('主力规格',fmt(p.len_mode,0)+' × '+fmt(p.width_mode,0)+' mm','袋长众数 × 幅宽众数')+'</div>'+
+   '<div class="mini" style="margin-top:10px">填报率：袋长 '+(p.shifts?Math.round(p.len_n/p.shifts*100):0)+'% · 幅宽 '+(p.shifts?Math.round(p.width_n/p.shifts*100):0)+'%。规格按有值行算术平均；该厂从未填写的显示「—」，不写 0、不套用别厂。</div>';
   // 用电概览（默认展示，明细折叠）
   var PC=['#c8102e','#2f6fa8','#0f766e','#b45309','#7c3aed','#64748b'];
   var procs=(e&&e.by_process)||[];
@@ -425,6 +477,31 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
    '<div class="muted">本月无能耗数据（能耗缓存自 2026-10 起）</div>';
   window.scrollTo(0,0);
 }
+function renderRun(n,d){
+  var rows=d.detail||[],b=d.bag;
+  var SH=['夜班','早班','中班'],COL=['#3ad6d0','#ff3b5c','#ffb84d'];
+  var bys={};rows.forEach(function(x){var q=bys[x.s]||(bys[x.s]={p:0,w:0,c:0});q.p+=x.p;q.w+=x.w;q.c++});
+  var mx=Math.max.apply(null,SH.map(function(s){return (bys[s]||{}).p||0}).concat([1]));
+  document.getElementById('dshift').innerHTML=SH.map(function(s,i){var q=bys[s]||{p:0,w:0,c:0};
+    return '<div class="shiftrow"><span class="sn">'+s+'</span><span class="st"><i style="width:'+Math.round(q.p/mx*100)+'%;background:'+COL[i]+'"></i></span><span class="sv">'+fmt(q.p)+' 条</span><span class="sr">'+pct(q.p?q.w/q.p:null)+'</span></div>'
+  }).join('')+'<div class="mini" style="margin-top:7px">条形＝产量，右侧＝废品率 · 先求和再相除</div>';
+  var bym={};rows.forEach(function(x){var q=bym[x.m]||(bym[x.m]={p:0,w:0,c:0});q.p+=x.p;q.w+=x.w;q.c++});
+  var ms=Object.keys(bym).sort(function(a,c){return bym[c].p-bym[a].p});
+  var MC=['#3ad6d0','#ff3b5c','#ffb84d','#7c3aed','#2ee6a8','#64748b'];
+  document.getElementById('dmachdist').innerHTML=ms.length?ms.map(function(m,i){var q=bym[m];
+    return '<div><i style="background:'+MC[i%MC.length]+'"></i>'+m+' <b>'+fmt(q.p)+'</b> 条 · '+(b.total?Math.round(q.p/b.total*100):0)+'% · 废品 '+pct(q.p?q.w/q.p:null)+'</div>'
+  }).join(''):'<div class="muted">暂无机台明细</div>';
+  var byd={};rows.forEach(function(x){var q=byd[x.d]||(byd[x.d]={p:0,w:0});q.p+=x.p;q.w+=x.w});
+  var ds=Object.keys(byd).sort(),dmx=Math.max.apply(null,ds.map(function(dd){return byd[dd].p}).concat([1]));
+  document.getElementById('ddays').innerHTML=ds.length?'<div class="trendstrip">'+ds.map(function(dd){var q=byd[dd];
+    return '<div style="height:'+Math.max(5,Math.round(q.p/dmx*100))+'%" title="'+dd+' '+fmt(q.p)+' 条 · 废品率 '+pct(q.p?q.w/q.p:null)+'"><span>'+dd.slice(5)+'</span></div>'
+  }).join('')+'</div><div class="mini" style="margin-top:18px">共 '+ds.length+' 天 · 最高 '+fmt(dmx)+' 条/天</div>':'<div class="muted">暂无逐日数据</div>';
+  var best=ms.slice().sort(function(a,c){return bym[c].p/bym[c].c-bym[a].p/bym[a].c})[0];
+  var worst=ms.slice().sort(function(a,c){return (bym[c].p?bym[c].w/bym[c].p:0)-(bym[a].p?bym[a].w/bym[a].p:0)})[0];
+  document.getElementById('dyield').innerHTML='<div class="runhint"><span>总产量 <b>'+fmt(b.total)+'</b> 条</span><span>净产量 <b>'+fmt(b.net)+'</b> 条（'+(b.total?(b.net/b.total*100).toFixed(1):'—')+'%）</span><span>废品 <b>'+fmt(b.waste)+'</b> 条（'+(b.total?(b.waste/b.total*100).toFixed(2):'—')+'%）</span><span>班产最高 <b>'+(best||'—')+'</b></span><span>废品率最高 <b>'+(worst||'—')+'</b></span></div>';
+}
+function toggleMachPanel(){var b=document.getElementById('mbody'),t=document.getElementById('mtoggle');
+  var open=b.style.display!=='none';b.style.display=open?'none':'block';t.textContent=open?'▸ 展开机台明细（机台 / 班次 / 日期筛选）':'▾ 收起机台明细（先看运行速览）'}
 var DETAIL_ROWS=[],OPEN_MACH='';
 function detailRows(){var d=D.data[curName][cur];return (d.detail||[]).filter(function(x){
   var fm=document.getElementById('fMach').value, fs=document.getElementById('fShift').value, fd=document.getElementById('fDate').value;
