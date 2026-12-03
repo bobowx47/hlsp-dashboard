@@ -1,4 +1,4 @@
-const CACHE='hlsp-dash-v5-fetch';
+const CACHE='hlsp-dash-v6-direct';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -10,6 +10,8 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET')return;
+  // 密文二进制文件绝不经过 SW：clone/缓存 1.8MB 会让 fetch 卡几十秒（桌面端打不开的根因）
+  if(req.url.indexOf('dashboard.enc')>=0)return;
   e.respondWith(
     fetch(req,{cache:'no-store'}).then(resp=>{
       if(resp&&resp.ok){const cp=resp.clone();caches.open(CACHE).then(c=>c.put(req,cp))}

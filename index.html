@@ -465,10 +465,11 @@ function pillColor(r){if(r===null||r===undefined)return '#c9c6c0';return r>=0.04
     deferred.userChoice.then(function(){deferred=null;btn.hidden=true;});
   });
   window.addEventListener('appinstalled',function(){if(btn)btn.hidden=true;});
+  // 不再注册 Service Worker：本看板数据每日更新且加密，离线缓存只会留下旧/半截数据导致解密失败。
+  // 主动注销旧 SW 并清缓存，修掉桌面 app 打不开的问题。
   if('serviceWorker' in navigator){
-    window.addEventListener('load',function(){
-      navigator.serviceWorker.register('./sw.js').catch(function(){});
-    });
+    navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){});
+    if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('hlsp-dash')===0)caches.delete(k)})}).catch(function(){})}
   }
 })();
 </script>
