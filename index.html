@@ -205,7 +205,7 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="8fcdd1af8c9b61422749dbc4a5d40ae0"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="69948ee7695901a15c55aca9ed6126df"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;color:#eaf0fb;background:linear-gradient(160deg,#090e1a,#0e1628 46%,#0a1020)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(980px 460px at 10% -12%,rgba(58,214,208,.13),transparent 60%),radial-gradient(820px 420px at 100% -6%,rgba(255,59,92,.16),transparent 58%),radial-gradient(680px 520px at 50% 115%,rgba(35,120,255,.12),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%)}
@@ -469,10 +469,10 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
   var am=c.amounts, cols=[['聚丙烯',am['聚丙烯用量']],['聚乙烯',am['聚乙烯用量']],['改性料',am['改性料用量']],['其他',am['其他用量']]];
   var g=d.gsm||{gsm:null,width:null,kg:0,meters:0,n:0,gsm_kf:null,gsm_zz:null,kf:0,kf_kg:0,kf_m:0,zz_n:0,zz_kg:0,zz_m:0,jie_added:0};
   document.getElementById('dgsm').innerHTML=
-   '<div class="gsmtop"><div class="mini">在线平方克重 · 合计重量÷合计米数（涂覆米数核减50，圆织每卷扣管芯2kg，接卷不单列）<div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅500×'+fmt(g.kf_m)+'m ＋ 圆织'+fmt(g.width,0)+'×2×'+fmt(g.zz_m)+'m]':'该公司无可用布卷重量，暂不计算')+'</div></div><div class="gsmbig"><span class="gv">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'</span><span class="gu">g/m²</span></div></div>'+
+   '<div class="gsmtop"><div class="mini">在线平方克重 · 合计重量÷合计米数（涂覆米数核减50，开幅与圆织每卷均扣管芯2kg，接卷不单列）<div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅500×'+fmt(g.kf_m)+'m ＋ 圆织'+fmt(g.width,0)+'×2×'+fmt(g.zz_m)+'m]':'该公司无可用布卷重量，暂不计算')+'</div></div><div class="gsmbig"><span class="gv">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'</span><span class="gu">g/m²</span></div></div>'+
    '<div class="gsmrow">'+
-     sub('开幅布（不×2，500）',(g.gsm_kf!==null?fmt(g.gsm_kf,2):'—')+' g/m²','Σ'+fmt(g.kf_kg)+'kg ÷ '+fmt(g.kf_m)+'m')+
-     sub('圆织布（×2，'+fmt(g.width,0)+(g.width_note?' 按500':'')+'）',(g.gsm_zz!==null?fmt(g.gsm_zz,2):'—')+' g/m²','Σ'+fmt(g.zz_kg)+'kg（已扣管芯'+fmt(g.core_deduct||0)+'kg）÷ '+fmt(g.zz_m)+'m')+
+     sub('开幅布（不×2，500）',(g.gsm_kf!==null?fmt(g.gsm_kf,2):'—')+' g/m²','Σ'+fmt(g.kf_kg)+'kg（已扣管芯'+fmt(g.kf_core_deduct||0)+'kg）÷ '+fmt(g.kf_m)+'m')+
+     sub('圆织布（×2，'+fmt(g.width,0)+(g.width_note?' 按500':'')+'）',(g.gsm_zz!==null?fmt(g.gsm_zz,2):'—')+' g/m²','Σ'+fmt(g.zz_kg)+'kg（已扣管芯'+fmt(g.zz_core_deduct||0)+'kg）÷ '+fmt(g.zz_m)+'m')+
      sub('布卷样本',fmt(g.n,0)+' 卷','开幅 '+fmt(g.kf,0)+' / 圆织 '+fmt(g.zz_n,0)+(g.jie_added?' · 接卷补 '+fmt(g.jie_added,0)+' 段':''))+
    '</div>';
   document.getElementById('dcoat').innerHTML=
