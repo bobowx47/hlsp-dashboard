@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>八公司生产数据看板</title>
+<title>塑品智造数据中枢</title>
 <style>
 :root{--bg:#0a0f1d;--surface:rgba(19,28,47,.86);--surface2:rgba(27,39,63,.88);--ink:#eaf0fb;--muted:#91a3c0;--line:rgba(146,169,208,.16);--brand:#ff3b5c;--brand2:#ff7a90;--cyan:#3ad6d0;--good:#2ee6a8;--warn:#ffb84d;--bad:#ff5f75;--shadow:0 12px 34px rgba(0,0,0,.28);--shadow-lg:0 20px 52px rgba(0,0,0,.42)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -211,7 +211,7 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="5c425c2779263c0a6752ab9ef7b5a4bb"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="7df3225bca1f7a9353979810701a2b78"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;color:#eaf0fb;background:linear-gradient(160deg,#090e1a,#0e1628 46%,#0a1020)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(980px 460px at 10% -12%,rgba(58,214,208,.13),transparent 60%),radial-gradient(820px 420px at 100% -6%,rgba(255,59,92,.16),transparent 58%),radial-gradient(680px 520px at 50% 115%,rgba(35,120,255,.12),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%)}
@@ -271,7 +271,7 @@ html.locked body>.wrap{visibility:hidden}
   <div class="gate-card">
     <span class="gx-c tl"></span><span class="gx-c tr"></span><span class="gx-c bl"></span><span class="gx-c br"></span>
     <div class="brandline"><i></i><span>CONCH · 制袋分厂</span></div>
-    <div class="gate-title">八公司生产数据看板</div>
+    <div class="gate-title">塑品智造数据中枢</div>
     <div class="gate-chips"><span><b>AES-256</b> 加密</span><span><b>8</b> 家公司</span><span>安全接入</span></div>
     <form id="gateForm" autocomplete="off">
       <input id="gatePwd" type="password" maxlength="32" placeholder="请输入访问密码" autocomplete="off">
@@ -285,7 +285,7 @@ html.locked body>.wrap{visibility:hidden}
 
 <div class="wrap">
 <header>
-  <div><div class="brandline"><i></i><span>CONCH · 制袋分厂</span></div><h1>八公司生产数据看板</h1><div class="sub" id="sub"></div></div>
+  <div><div class="brandline"><i></i><span>CONCH · 制袋分厂</span></div><h1>塑品智造数据中枢</h1><div class="sub" id="sub"></div></div>
   <div style="display:flex;gap:8px;align-items:center"><button class="installbtn" id="installBtn" hidden>安装到桌面</button><select id="month"></select></div>
 </header>
 <div id="overview">
