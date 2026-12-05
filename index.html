@@ -211,7 +211,7 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="358d166c0e5660b82ec6daf8cc72231f"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="6c3144ba2f0a6038e9680b8de12dd69d"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;color:#eaf0fb;background:linear-gradient(160deg,#090e1a,#0e1628 46%,#0a1020)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(980px 460px at 10% -12%,rgba(58,214,208,.13),transparent 60%),radial-gradient(820px 420px at 100% -6%,rgba(255,59,92,.16),transparent 58%),radial-gradient(680px 520px at 50% 115%,rgba(35,120,255,.12),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%)}
@@ -711,6 +711,24 @@ function pillColor(r){if(r===null||r===undefined)return '#c9c6c0';return r>=0.04
 
 <script>
 (function(){
+  // 页面壳自动更新：若浏览器/CDN 仍缓存旧版 index.html，自动重载到线上最新版本。
+  // 带 ?v= 版本号绕过 HTML 缓存；sessionStorage 标记防止极端情况下反复重载。
+  (function(){
+    var mv=document.querySelector('meta[name="dash-ver"]');
+    var mine=(mv&&mv.content)||'';
+    if(!mine)return;
+    function check(){
+      fetch('data/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})
+        .then(function(v){
+          if(!v||!v.version||v.version===mine)return;
+          var f='hlsp_shell_reloaded_'+mine;
+          try{if(sessionStorage.getItem(f))return;sessionStorage.setItem(f,'1')}catch(e){}
+          location.replace(location.pathname+'?v='+v.version);
+        }).catch(function(){});
+    }
+    check();
+    setInterval(check,15*60*1000);
+  })();
   var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2';
   // 明文缓存键必须带密文版本号：数据一更新，旧明文缓存自动失效，避免「页面是新版、数据是旧版」
   (function(){var mv=document.querySelector('meta[name="dash-ver"]');if(mv&&mv.content){
