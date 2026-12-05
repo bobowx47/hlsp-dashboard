@@ -211,7 +211,7 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="6c3144ba2f0a6038e9680b8de12dd69d"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="16d78001f2f7e5e8f9beec186d401134"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;color:#eaf0fb;background:linear-gradient(160deg,#090e1a,#0e1628 46%,#0a1020)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(980px 460px at 10% -12%,rgba(58,214,208,.13),transparent 60%),radial-gradient(820px 420px at 100% -6%,rgba(255,59,92,.16),transparent 58%),radial-gradient(680px 520px at 50% 115%,rgba(35,120,255,.12),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%)}
@@ -364,9 +364,10 @@ html.locked body>.wrap{visibility:hidden}
       <div class="edetail" id="edetail">
         <div class="subhead">分班次用电</div>
         <div id="eshift"></div>
-        <div class="subhead">机台 × 班次用电明细 <span class="mini" style="font-weight:400">单位 kWh · 可按日期 / 机台筛选 · 无记录班次显示「—」</span></div>
+        <div class="subhead">机台 × 班次用电明细 <span class="mini" style="font-weight:400">单位 kWh · 可按日期区间 / 机台筛选 · 无记录班次显示「—」</span></div>
         <div class="filters" id="efilter" style="margin-bottom:10px">
-          <label>日期 <select id="efDate" onchange="renderEMach()"></select></label>
+          <label>起始日期 <select id="efDate" onchange="renderEMach()"></select></label>
+          <label>结束日期 <select id="efTo" onchange="renderEMach()"></select></label>
           <label>机台 <select id="efMach" onchange="renderEMach()"></select></label>
         </div>
         <div id="emach"></div>
@@ -538,14 +539,18 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
 var _eData=null;
 function initEFilters(e){
   _eData=e;
-  var fd=document.getElementById('efDate'),fm=document.getElementById('efMach');
-  if(!fd||!fm)return;
+  var fd=document.getElementById('efDate'),ft=document.getElementById('efTo'),fm=document.getElementById('efMach');
+  if(!fd||!ft||!fm)return;
   var rows=(e&&e.day_machine)||[];
   var days=[],machs=[];
   rows.forEach(function(r){uniquePush(days,r[0]);uniquePush(machs,r[1])});
   days.sort();machs.sort();
-  fd.innerHTML='<option value="">全部日期</option>'+days.map(function(d){return '<option value="'+d+'">'+d+'</option>'}).join('');
+  var dayOpts='<option value="">全部日期</option>'+days.map(function(d){return '<option value="'+d+'">'+d+'</option>'}).join('');
+  fd.innerHTML=dayOpts; ft.innerHTML=dayOpts;
+  // 每次进入详情默认全区间
+  fd.value=''; ft.value='';
   fm.innerHTML='<option value="">全部机台</option>'+machs.map(function(m){return '<option value="'+m+'">'+m+'</option>'}).join('');
+  fm.value='';
 }
 function uniquePush(arr,v){if(arr.indexOf(v)<0)arr.push(v)}
 function renderEMach(e){
@@ -563,9 +568,11 @@ function renderEMach(e){
     box.innerHTML='<div class="muted">本月无能耗数据</div>';return;
   }
   if(!e){box.innerHTML='<div class="muted">本月无能耗数据</div>';return}
-  var fd=document.getElementById('efDate'),fm=document.getElementById('efMach');
-  var dsel=fd?fd.value:'',msel=fm?fm.value:'';
-  var rows=e.day_machine.filter(function(r){return (!dsel||r[0]===dsel)&&(!msel||r[1]===msel)});
+  var fd=document.getElementById('efDate'),ft=document.getElementById('efTo'),fm=document.getElementById('efMach');
+  var dfrom=fd?fd.value:'',dto=ft?ft.value:'',msel=fm?fm.value:'';
+  // 起止颠倒时自动对调，避免选出空区间
+  if(dfrom&&dto&&dfrom>dto){var _t=dfrom;dfrom=dto;dto=_t;if(fd)fd.value=dfrom;if(ft)ft.value=dto}
+  var rows=e.day_machine.filter(function(r){return (!dfrom||r[0]>=dfrom)&&(!dto||r[0]<=dto)&&(!msel||r[1]===msel)});
   var SH=['夜班','早班','中班'],machs={},tot=0,bs={'夜班':0,'早班':0,'中班':0};
   rows.forEach(function(r){
     var m=r[1],s=r[2],k=r[4];
@@ -577,13 +584,14 @@ function renderEMach(e){
   // 按当前筛选范围汇总各机台各工序产量（制袋=净产量→万条，涂覆/印刷→万米），单耗=Σ电量÷Σ产量
   var qty={};
   (e.day_qty||[]).forEach(function(q){
-    if((!dsel||q[0]===dsel)&&(!msel||q[1]===msel)){
+    if((!dfrom||q[0]>=dfrom)&&(!dto||q[0]<=dto)&&(!msel||q[1]===msel)){
       var kk=q[1]+'|'+q[2];qty[kk]=(qty[kk]||0)+q[3];
     }
   });
   var bagK=0,bagQ=0;   // 合计行单耗只取制袋工序（与整月制袋机单耗同口径）
   var names=Object.keys(machs).sort(function(a,b){return machs[b].total-machs[a].total});
-  var scope=(dsel?dsel:'全部日期')+' · '+(msel?msel:'全部机台');
+  var dlabel=(dfrom&&dto)?(dfrom+' ~ '+dto):(dfrom?('自 '+dfrom+' 起'):(dto?('至 '+dto+' 止'):'全部日期'));
+  var scope=dlabel+' · '+(msel?msel:'全部机台');
   var h='<div class="mini" style="margin-bottom:6px">当前范围：<b style="color:var(--ink)">'+scope+'</b> · '+rows.length+' 行 · 合计 <b style="color:var(--ink)">'+fmt(tot,1)+'</b> kWh</div>';
   if(!names.length){box.innerHTML=h+'<div class="muted">所选范围无用电记录</div>';return}
   h+='<table><thead><tr><th>机台</th><th>工序</th><th>夜班</th><th>早班</th><th>中班</th><th>合计 kWh</th><th>本工序单耗<br>kWh/万产量</th><th>占比</th></tr></thead><tbody>';
