@@ -211,7 +211,7 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="aa955e417fafbc04012a10e310c4d293"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="b151c576a3b0f0eea323921c83cdb9e8"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;color:#eaf0fb;background:linear-gradient(160deg,#090e1a,#0e1628 46%,#0a1020)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(980px 460px at 10% -12%,rgba(58,214,208,.13),transparent 60%),radial-gradient(820px 420px at 100% -6%,rgba(255,59,92,.16),transparent 58%),radial-gradient(680px 520px at 50% 115%,rgba(35,120,255,.12),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%)}
@@ -551,7 +551,18 @@ function uniquePush(arr,v){if(arr.indexOf(v)<0)arr.push(v)}
 function renderEMach(e){
   if(e===undefined)e=_eData;
   var box=document.getElementById('emach');if(!box)return;
-  if(!e||!e.day_machine||!e.day_machine.length){box.innerHTML='<div class="muted">本月无能耗数据</div>';return}
+  // 兜底：数据版本较旧（无逐日明细）时退回整月机台汇总，避免空白
+  if(e&&(!e.day_machine||!e.day_machine.length)){
+    if(e.by_machine&&e.by_machine.length){
+      var h0='<div class="mini" style="margin-bottom:6px">当前范围：<b style="color:var(--ink)">整月汇总</b> · '+e.by_machine.length+' 台 · 合计 <b style="color:var(--ink)">'+fmt(e.shift_kwh,1)+'</b> kWh　<span class="muted">（数据为整月口径，请刷新页面获取逐日明细）</span></div>';
+      h0+='<table><thead><tr><th>机台</th><th>工序</th><th>夜班</th><th>早班</th><th>中班</th><th>合计 kWh</th><th>占比</th></tr></thead><tbody>';
+      e.by_machine.forEach(function(m){h0+='<tr><td>'+m.name+'</td><td>'+m.proc+'</td><td>'+fmt(m.shifts['夜班'],1)+'</td><td>'+fmt(m.shifts['早班'],1)+'</td><td>'+fmt(m.shifts['中班'],1)+'</td><td><b>'+fmt(m.total,1)+'</b></td><td>'+(m.share===null?'—':(m.share*100).toFixed(1)+'%')+'</td></tr>'});
+      h0+='</tbody><tfoot><tr><td>合计</td><td>'+e.by_machine.length+' 台</td><td>'+fmt((e.by_shift['夜班']||{}).kwh,1)+'</td><td>'+fmt((e.by_shift['早班']||{}).kwh,1)+'</td><td>'+fmt((e.by_shift['中班']||{}).kwh,1)+'</td><td>'+fmt(e.shift_kwh,1)+'</td><td>100%</td></tr></tfoot></table>';
+      box.innerHTML=h0;return;
+    }
+    box.innerHTML='<div class="muted">本月无能耗数据</div>';return;
+  }
+  if(!e){box.innerHTML='<div class="muted">本月无能耗数据</div>';return}
   var fd=document.getElementById('efDate'),fm=document.getElementById('efMach');
   var dsel=fd?fd.value:'',msel=fm?fm.value:'';
   var rows=e.day_machine.filter(function(r){return (!dsel||r[0]===dsel)&&(!msel||r[1]===msel)});
@@ -690,6 +701,8 @@ function pillColor(r){if(r===null||r===undefined)return '#c9c6c0';return r>=0.04
 <script>
 (function(){
   var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2';
+  // 明文缓存键必须带密文版本号：数据一更新，旧明文缓存自动失效，避免「页面是新版、数据是旧版」
+  (function(){var mv=document.querySelector('meta[name="dash-ver"]');if(mv&&mv.content)KEY+='_'+mv.content;})();
   var LSK='hlsp_dash_key_v1';
   function b64(u8){var s='';for(var i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
   function unb64(x){var bin=atob(x),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
