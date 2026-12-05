@@ -205,7 +205,7 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="fdbc54131575d6bcfbd2097d90ea1ab9"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="a9039ba6f73e54cb73df178f4a73522c"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;color:#eaf0fb;background:linear-gradient(160deg,#090e1a,#0e1628 46%,#0a1020)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(980px 460px at 10% -12%,rgba(58,214,208,.13),transparent 60%),radial-gradient(820px 420px at 100% -6%,rgba(255,59,92,.16),transparent 58%),radial-gradient(680px 520px at 50% 115%,rgba(35,120,255,.12),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 95% 85% at 50% 42%,#000 25%,transparent 80%)}
@@ -358,7 +358,11 @@ html.locked body>.wrap{visibility:hidden}
       <div class="edetail" id="edetail">
         <div class="subhead">分班次用电</div>
         <div id="eshift"></div>
-        <div class="subhead">机台 × 班次用电明细 <span class="mini" style="font-weight:400">单位 kWh · 无记录班次显示「—」</span></div>
+        <div class="subhead">机台 × 班次用电明细 <span class="mini" style="font-weight:400">单位 kWh · 可按日期 / 机台筛选 · 无记录班次显示「—」</span></div>
+        <div class="filters" id="efilter" style="margin-bottom:10px">
+          <label>日期 <select id="efDate" onchange="renderEMach()"></select></label>
+          <label>机台 <select id="efMach" onchange="renderEMach()"></select></label>
+        </div>
         <div id="emach"></div>
         <div class="subhead">24 小时用电分布</div>
         <div id="denergy"></div>
@@ -513,17 +517,56 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
     return '<div class="shiftcard"><div class="l">'+s+' · '+v.rows+' 行</div><div class="n">'+fmt(v.kwh,1)+'<small>kWh</small></div><div class="b"><i style="width:'+Math.round(p)+'%"></i></div><div class="mini" style="margin-top:5px">占全厂用电 '+p.toFixed(1)+'%</div></div>'}).join('')+'</div>'+
    '<div class="proclist">'+e.by_process.map(function(x){return '<span>'+x.name+' <b>'+fmt(x.kwh,1)+'</b> kWh · '+(x.unit===null?'单耗 —':'单耗 '+fmt(x.unit,1)+' kWh/万'+(x.name==='制袋'?'条':'米'))+'</span>'}).join('')+'</div>':
    '<div class="muted">本月无能耗数据（能耗缓存自 2026-10 起）</div>';
-  document.getElementById('emach').innerHTML=e&&e.by_machine.length?
-   '<table><thead><tr><th>机台</th><th>工序</th><th>夜班</th><th>早班</th><th>中班</th><th>合计 kWh</th><th>本工序单耗<br>kWh/万产量</th><th>占比</th></tr></thead><tbody>'+
-   e.by_machine.map(function(m){return '<tr><td>'+m.name+'</td><td>'+m.proc+'</td><td>'+fmt(m.shifts['夜班'],1)+'</td><td>'+fmt(m.shifts['早班'],1)+'</td><td>'+fmt(m.shifts['中班'],1)+'</td><td><b>'+fmt(m.total,1)+'</b></td><td>'+fmt(m.unit,1)+'</td><td>'+(m.share===null?'—':(m.share*100).toFixed(1)+'%')+'</td></tr>'}).join('')+
-   '</tbody><tfoot><tr><td>合计</td><td>'+e.by_machine.length+' 台</td><td>'+fmt((e.by_shift['夜班']||{}).kwh,1)+'</td><td>'+fmt((e.by_shift['早班']||{}).kwh,1)+'</td><td>'+fmt((e.by_shift['中班']||{}).kwh,1)+'</td><td>'+fmt(e.shift_kwh,1)+'</td><td>—</td><td>100%</td></tr></tfoot></table>':
-   '<div class="muted">本月无能耗数据</div>';
+  // 初始化用电明细筛选下拉（日期 / 机台），再按当前选择渲染表格
+  initEFilters(e);
+  renderEMach(e);
   document.getElementById('denergy').innerHTML=e?
    '<div class="mini">班次表合计 <b style="color:var(--ink)">'+fmt(e.shift_kwh,2)+'</b> kWh ＝ 小时表合计 <b style="color:var(--ink)">'+fmt(e.hour_kwh,2)+'</b> kWh　·　'+e.shift_rows+' 班次行 / '+e.hour_rows+' 小时行</div>'+
    '<div class="hourwrap"><div class="hours">'+e.hours.map(function(v,h){var m=Math.max.apply(null,e.hours.concat([1]));
     return '<div style="height:'+Math.max(2,Math.round(v/m*100))+'%" title="'+h+'时 '+fmt(v,2)+' kWh"><span>'+h+'</span></div>'}).join('')+'</div></div>':
    '<div class="muted">本月无能耗数据（能耗缓存自 2026-10 起）</div>';
   window.scrollTo(0,0);
+}
+// ===== 机台用电明细：按日期 / 机台筛选（逐日逐机台，来自 day_machine 基线）=====
+var _eData=null;
+function initEFilters(e){
+  _eData=e;
+  var fd=document.getElementById('efDate'),fm=document.getElementById('efMach');
+  if(!fd||!fm)return;
+  var rows=(e&&e.day_machine)||[];
+  var days=[],machs=[];
+  rows.forEach(function(r){uniquePush(days,r[0]);uniquePush(machs,r[1])});
+  days.sort();machs.sort();
+  fd.innerHTML='<option value="">全部日期</option>'+days.map(function(d){return '<option value="'+d+'">'+d+'</option>'}).join('');
+  fm.innerHTML='<option value="">全部机台</option>'+machs.map(function(m){return '<option value="'+m+'">'+m+'</option>'}).join('');
+}
+function uniquePush(arr,v){if(arr.indexOf(v)<0)arr.push(v)}
+function renderEMach(e){
+  if(e===undefined)e=_eData;
+  var box=document.getElementById('emach');if(!box)return;
+  if(!e||!e.day_machine||!e.day_machine.length){box.innerHTML='<div class="muted">本月无能耗数据</div>';return}
+  var fd=document.getElementById('efDate'),fm=document.getElementById('efMach');
+  var dsel=fd?fd.value:'',msel=fm?fm.value:'';
+  var rows=e.day_machine.filter(function(r){return (!dsel||r[0]===dsel)&&(!msel||r[1]===msel)});
+  var SH=['夜班','早班','中班'],machs={},tot=0,bs={'夜班':0,'早班':0,'中班':0};
+  rows.forEach(function(r){
+    var m=r[1],s=r[2],k=r[4];
+    var x=machs[m]||(machs[m]={proc:{},shifts:{'夜班':0,'早班':0,'中班':0},total:0});
+    x.proc[r[3]]=(x.proc[r[3]]||0)+k;
+    if(s in x.shifts)x.shifts[s]+=k;
+    x.total+=k;tot+=k;if(s in bs)bs[s]+=k;
+  });
+  var names=Object.keys(machs).sort(function(a,b){return machs[b].total-machs[a].total});
+  var scope=(dsel?dsel:'全部日期')+' · '+(msel?msel:'全部机台');
+  var h='<div class="mini" style="margin-bottom:6px">当前范围：<b style="color:var(--ink)">'+scope+'</b> · '+rows.length+' 行 · 合计 <b style="color:var(--ink)">'+fmt(tot,1)+'</b> kWh</div>';
+  if(!names.length){box.innerHTML=h+'<div class="muted">所选范围无用电记录</div>';return}
+  h+='<table><thead><tr><th>机台</th><th>工序</th><th>夜班</th><th>早班</th><th>中班</th><th>合计 kWh</th><th>占比</th></tr></thead><tbody>';
+  names.forEach(function(m){
+    var x=machs[m],proc=Object.keys(x.proc).sort(function(a,b){return x.proc[b]-x.proc[a]})[0]||'—';
+    h+='<tr><td>'+m+'</td><td>'+proc+'</td><td>'+fmt(x.shifts['夜班'],1)+'</td><td>'+fmt(x.shifts['早班'],1)+'</td><td>'+fmt(x.shifts['中班'],1)+'</td><td><b>'+fmt(x.total,1)+'</b></td><td>'+(tot?(x.total/tot*100).toFixed(1)+'%':'—')+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td>合计</td><td>'+names.length+' 台</td><td>'+fmt(bs['夜班'],1)+'</td><td>'+fmt(bs['早班'],1)+'</td><td>'+fmt(bs['中班'],1)+'</td><td>'+fmt(tot,1)+'</td><td>100%</td></tr></tfoot></table>';
+  box.innerHTML=h;
 }
 function renderRun(n,d){
   var rows=d.detail||[],b=d.bag;
