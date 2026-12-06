@@ -366,7 +366,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="7e5e60e3373a723d0307b81f543eab36"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="295841c635b639f76282ccd91ff24b5e"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1169,7 +1169,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=630061;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=630130;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
@@ -1200,26 +1200,31 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     document.documentElement.classList.add('unlocked');
     gate.style.display='none';
   }
+  function wantVer(){var mv=document.querySelector('meta[name="dash-ver"]');return (mv&&mv.content)||'';}
   function start(txt){
     try{D=JSON.parse(txt);}catch(e){msg.textContent='数据解析失败';return false;}
+    // 版本校验：拒绝渲染旧缓存命中（如 CDN 未刷新的旧密文），避免"页面新、数据旧"
+    var wv=wantVer();
+    if(wv && D.meta && D.meta.dv && D.meta.dv!==wv){msg.textContent='检测到旧缓存，正在重新获取…';return false;}
     try{M=D.meta.months.slice().reverse();cur=D.meta.months[D.meta.months.length-1];}catch(e){msg.textContent='月份初始化失败：'+e.message;return false;}
     try{init();}catch(e){msg.textContent='看板渲染失败：'+e.message;return false;}
     try{sessionStorage.setItem(KEY,txt);}catch(e){}
     open();return true;
   }
   // 同一标签页刷新不重复解密（明文只在内存 sessionStorage，关标签即失效）
-  try{var cached=sessionStorage.getItem(KEY);if(cached&&start(cached))return;}catch(e){}
+  // start 内置版本校验：若缓存的是旧版本数据，start 返回 false，这里顺手清掉旧缓存继续走解密
+  try{var cached=sessionStorage.getItem(KEY);if(cached){if(start(cached))return;try{sessionStorage.removeItem(KEY)}catch(e){}}}catch(e){}
   document.documentElement.classList.add('locked');
   // 本设备记住了钥匙（首次输对密码后保存）：直接解密秒进，不再问密码
-  var saved=loadKey();
-  if(saved&&saved.length===32){
-    msg.textContent='正在自动登录…';
-    getCipher().then(function(o){
-      return decrypt(o.raw,saved).catch(function(err){
-        if(!o.inline)throw err;
-        return getRemote().then(function(raw){return decrypt(raw,saved)});
-      });
-    }).catch(function(){
+    var saved=loadKey();
+    if(saved&&saved.length===32){
+      msg.textContent='正在自动登录…';
+      getCipher().then(function(o){
+        return decryptAndStart(o.raw,saved).catch(function(err){
+          if(!o.inline)throw err;
+          return getRemote().then(function(raw){return decryptAndStart(raw,saved)});
+        });
+      }).catch(function(){
       // 钥匙失效（如密码已更换）：清掉，退回输密码界面
       clearKey();msg.textContent='';
       try{inp.focus();}catch(e){}
@@ -1314,7 +1319,9 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       return out.buffer;
     });
   }
-  // 六路竞速：整文件(4条) + 分段(2条)，任一成功即返回，全部失败才报错
+  // 八路竞速：整文件(4条) + 分段(4条)，任一"长度正确"的才胜出，全部失败才报错。
+  // 关键：CDN 可能缓存旧版本密文（长度与本页 ENC_SIZE 不符）——只按"先下载成功"取用会把旧数据当最新，
+  // 曾导致看板显示旧缓存（设备运行记录为空）。这里以本页期望的密文长度为准挡掉陈旧线路。
   function fetchEnc(ver){
     var q='?v='+encodeURIComponent(ver||Date.now());
     var lines=[];
@@ -1323,11 +1330,22 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       if(!base)lines.push(partLine(base,q,ENC_SIZE)); // 源站分段兜底
     });
     lines.push(partLine(CDN_LIST[0],q,ENC_SIZE)); // CDN 分段也试一条
+    lines.push(partLine(CDN_LIST[1],q,ENC_SIZE)); // fastly 分段再试一条
     msg.textContent='正在下载加密数据（多线路加速）…';
+    // 每条线路先做"长度==本页密文长度"校验：长度不符即判该线路失败（多半是 CDN 旧缓存）
+    function checked(p){
+      return p.then(function(ab){
+        if(!ab||ab.byteLength!==ENC_SIZE)throw new Error('线路数据版本不符');
+        return ab;
+      });
+    }
     return new Promise(function(resolve,reject){
-      var left=lines.length,lastErr=null;
-      lines.forEach(function(p){
-        p.then(function(ab){resolve(ab)},function(err){lastErr=err;if(--left===0)reject(lastErr||new Error('所有线路失败'))});
+      var left=lines.length,lastErr=null,done=false;
+      lines.forEach(function(raw){
+        var p=checked(raw);
+        p.then(function(ab){if(!done){done=true;resolve(ab)}},function(err){
+          lastErr=err;if(--left===0&&!done){done=true;reject(lastErr||new Error('所有线路失败'))}
+        });
       });
     });
   }
@@ -1357,7 +1375,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
         return crypto.subtle.deriveBits({name:'PBKDF2',salt:hexBytes(SALT),iterations:ITER,hash:'SHA-256'},base,256);
       }).then(function(bits){saveKey(bits);return keyFromBits(bits)});
   }
-  function decrypt(raw,keyBits){
+  // 解密密文 -> 明文文本；不直接渲染，交由上层做版本校验后决定用不用
+  function decryptText(raw,keyBits){
     if(raw.length<13)return Promise.reject(new Error('密文不完整'));
     var kp=keyBits?Promise.resolve(keyFromBits(keyBits)):keyFromPassword();
     return kp
@@ -1365,10 +1384,21 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       .then(function(plain){
         var u8=new Uint8Array(plain);
         var ready=(u8[0]===0x1f&&u8[1]===0x8b)?ungzip(u8):Promise.resolve(new TextDecoder().decode(u8));
-        return ready.then(function(txt){
-          if(!start(txt))throw new Error('解密结果异常');
-        });
+        return ready;
       });
+  }
+  // 明文是否为本页 dash-ver 对应的最新版本：命中 dv 校验才算有效
+  function isFresh(txt){
+    var wv=wantVer(); if(!wv)return true;
+    try{var d=JSON.parse(txt);if(d&&d.meta&&d.meta.dv)return d.meta.dv===wv;}catch(e){}
+    return false;
+  }
+  // 若浏览器已记住钥匙（saved）：解密后校验版本，过旧则退回输密码界面让用户重新走线路竞速
+  function decryptAndStart(raw,keyBits){
+    return decryptText(raw,keyBits).then(function(txt){
+      if(!isFresh(txt))throw new Error('版本过旧');
+      if(!start(txt))throw new Error('解密结果异常');
+    });
   }
   form.addEventListener('submit',function(e){
     e.preventDefault();
@@ -1379,10 +1409,10 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     }
     btn.disabled=true; msg.textContent='正在解密，请稍候…';
     getCipher().then(function(o){
-      return decrypt(o.raw).catch(function(err){
+      return decryptAndStart(o.raw).catch(function(err){
         if(!o.inline)throw err;
         msg.textContent='页面内数据校验失败，正在从文件恢复…';
-        return getRemote().then(function(raw){return decrypt(raw)});
+        return getRemote().then(function(raw){return decryptAndStart(raw)});
       });
     })
       .then(function(){btn.disabled=false})
