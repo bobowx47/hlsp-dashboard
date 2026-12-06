@@ -366,7 +366,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="295841c635b639f76282ccd91ff24b5e"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="6f5f2ce7a446febcb78e1a7c7f8df699"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -605,7 +605,7 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" style="margin-bottom:18px">
     <div class="mod span12">
-      <div class="mh"><h3>设备运行情况 · 前一天</h3><span id="devsub">截止日各机台三班产量 / 运行时长 / 维修情况</span></div>
+      <div class="mh"><h3>设备故障情况 · 前一天</h3><span id="devsub">截止日仅列有故障文字的机台</span></div>
       <div id="ddev"></div>
     </div>
   </div>
@@ -748,24 +748,22 @@ function sub(l,n,f){return '<div class="subcard"><div class="l">'+l+'</div><div 
 function renderDev(n){
   var box=document.getElementById('ddev'),subEl=document.getElementById('devsub');
   var ds=(D.meta.dev_status||{}),day=(ds.data||{})[n]||[],cut=ds.cutoff||D.meta.cutoff;
-  if(subEl)subEl.textContent='数据截止 '+cut+' · 各机台三班产量 / 运行时长 / 维修情况（制袋机按净产量，涂覆·印刷按米）';
+  if(subEl)subEl.textContent='数据截止 '+cut+' · 仅列有故障记录的机台';
   if(!box)return;
-  if(!day.length){box.innerHTML='<div class="muted">该公司无 '+cut+' 设备运行记录</div>';return;}
+  if(!day.length){box.innerHTML='<div class="muted">该公司 '+cut+' 无设备故障记录</div>';return;}
   day=day.slice().sort(function(a,b){return String(a['机台']).localeCompare(String(b['机台']),'zh-CN')});
-  var head='<div class="dtablewrap"><table class="dtable"><thead><tr><th>机台</th><th>单位</th><th>夜班产量</th><th>早班产量</th><th>中班产量</th><th>日产量累计</th><th>运行时长(h)</th><th>维修情况</th></tr></thead><tbody>';
-  var rows='',tNight=0,tMorn=0,tMid=0,tDay=0,tRun=0,nMaint=0;
+  var faults=[];
   day.forEach(function(r){
     var mr=String(r['维修情况']||'').trim();
-    if(mr)nMaint++;
-    tNight+=(Number(r['夜班产量'])||0);tMorn+=(Number(r['早班产量'])||0);tMid+=(Number(r['中班产量'])||0);
-    tDay+=(Number(r['日产量累计'])||0);tRun+=(Number(r['设备运行时长(h)'])||0);
-    rows+='<tr><td><b>'+(r['机台']||'—')+'</b></td><td>'+(r['单位']||'—')+'</td>'+
-      '<td class="num">'+fmt(r['夜班产量'])+'</td><td class="num">'+fmt(r['早班产量'])+'</td>'+
-      '<td class="num">'+fmt(r['中班产量'])+'</td><td class="num"><b>'+fmt(r['日产量累计'])+'</b></td>'+
-      '<td class="num">'+fmt(r['设备运行时长(h)'],1)+'</td>'+
-      '<td class="devmaint">'+(mr?mr.replace(/；/g,'；<br>'):'<span class="muted">—</span>')+'</td></tr>';
+    if(mr)faults.push([String(r['机台']||'—'),mr]);
   });
-  var foot='</tbody><tfoot><tr><td>合计</td><td>'+day.length+' 台</td><td class="num">'+fmt(tNight)+'</td><td class="num">'+fmt(tMorn)+'</td><td class="num">'+fmt(tMid)+'</td><td class="num">'+fmt(tDay)+'</td><td class="num">'+fmt(tRun,1)+'</td><td>'+nMaint+' 台有维修记录</td></tr></tfoot></table></div>';
+  if(!faults.length){box.innerHTML='<div class="muted">该公司 '+cut+' 无设备故障记录</div>';return;}
+  var head='<div class="dtablewrap"><table class="dtable"><thead><tr><th>机台</th><th>设备故障情况</th></tr></thead><tbody>';
+  var rows='';
+  faults.forEach(function(f){
+    rows+='<tr><td><b>'+f[0]+'</b></td><td class="devmaint">'+f[1].replace(/；/g,'；<br>').replace(/\n/g,'<br>')+'</td></tr>';
+  });
+  var foot='</tbody><tfoot><tr><td>合计</td><td>'+faults.length+' 台有故障记录</td></tr></tfoot></table></div>';
   box.innerHTML=head+rows+foot;
 }
 function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energy;curName=n;
