@@ -366,7 +366,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="e622c910e114cf7cf7efe2820a96813f"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="3ff1e428a87829bb42b4dac62b477462"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -629,6 +629,12 @@ html.locked body>.wrap{visibility:hidden}
       <div id="dgsm"></div>
     </div>
   </div>
+  <div class="board" style="margin-bottom:18px" id="makerboard">
+    <div class="mod span12">
+      <div class="mh"><h3>质量 · 分厂家平方克重（芜湖）</h3><span>有为 / 新天下 / 东关 · 开幅布归新天下</span></div>
+      <div id="dmakergsm"></div>
+    </div>
+  </div>
   <div class="board" style="margin-bottom:18px">
     <div class="mod span7">
       <div class="mh"><h3>涂覆机 · 料耗与配料</h3><span>原料、配比原文保留</span></div>
@@ -790,6 +796,29 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
      sub('圆织布（×2，'+fmt(g.width,1)+(g.width_note?' 按500兜底':' 幅宽均值')+'）',(g.gsm_zz!==null?fmt(g.gsm_zz,2):'—')+' g/m²','Σ'+fmt(g.zz_kg)+'kg（已核减'+fmt(g.zz_core_deduct||0)+'kg＝管芯3＋称重差异5/卷）÷ '+fmt(g.zz_m)+'m')+
      sub('布卷样本',fmt(g.n,0)+' 卷','开幅 '+fmt(g.kf,0)+' / 圆织 '+fmt(g.zz_n,0)+(g.jie_added?' · 接卷补 '+fmt(g.jie_added,0)+' 段':''))+
    '</div>';
+  // 分厂家平方克重：仅芜湖、有 maker_gsm 数据时展示，其余 7 家隐藏整个面板
+  var mkboard=document.getElementById('makerboard');
+  if(n==='芜湖'&&d.maker_gsm){
+    mkboard.style.display='block';
+    var mg=d.maker_gsm, cv=mg._cover||{valid:0,assigned:0};
+    var mkOrder=['有为','新天下','东关'];
+    var mh='<div class="mini" style="margin-bottom:10px">同口径（合计重量÷合计米数，开幅扣3kg/卷、圆织扣8kg/卷、幅宽按印刷机均值、接卷按尾号并米数）· 厂家由机台投入涂覆机类别还原，开幅布全部归新天下　|　有效布卷 '+fmt(cv.valid,0)+' 卷，已归属 '+fmt(cv.assigned,0)+' 卷'+(cv.valid?(cv.assigned===cv.valid?'（100%）':'（'+Math.round(cv.assigned/cv.valid*100)+'%）'):'')+'</div>';
+    mh+='<div class="gsmrow">';
+    mkOrder.forEach(function(mk){
+      var x=mg[mk];
+      if(!x){mh+=sub(mk,'—','本月无该厂家布卷');return;}
+      var f2=function(v){return v!==null&&v!==undefined?fmt(v,2):'—'};
+      var extra=[];
+      if(x.gsm_kf!==null)extra.push('开幅 '+f2(x.gsm_kf));
+      if(x.gsm_zz!==null)extra.push('圆织 '+f2(x.gsm_zz));
+      mh+=sub(mk,f2(x.gsm)+' g/m²',extra.join(' / ')+' · '+fmt(x.n,0)+'卷 · Σ'+fmt(x.kg)+'kg÷'+fmt(x.meters)+'m');
+    });
+    mh+='</div>';
+    document.getElementById('dmakergsm').innerHTML=mh;
+  }else{
+    mkboard.style.display='none';
+    document.getElementById('dmakergsm').innerHTML='';
+  }
   document.getElementById('dcoat').innerHTML=
    '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px"><div><div class="mini">料耗 · 四类用量合计÷净产量</div><div class="mini" style="margin-top:3px">'+fmt(c.amount_total)+' kg ÷ '+fmt(c.net)+' 米 · '+fmt(c.shifts)+' 个班次</div></div><div style="font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">'+fmt(c.consume,2)+'<span class="mini" style="margin-left:5px">kg/万米</span></div></div>'+
    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">'+cols.map(function(x){return sub(x[0],fmt(x[1])+' kg','')}).join('')+'</div>'+
@@ -1167,7 +1196,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=644572;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=646851;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
