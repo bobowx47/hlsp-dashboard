@@ -19,7 +19,7 @@ header:after{content:"";position:absolute;left:0;bottom:-1px;width:110px;height:
 h1{font-size:31px;font-weight:700;letter-spacing:-.025em;text-shadow:0 2px 22px rgba(58,214,208,.10)}
 .sub{color:var(--muted);font-size:12px;margin-top:6px}
 select{font:inherit;font-size:13px;padding:9px 32px 9px 13px;border:1px solid var(--line);border-radius:10px;background:rgba(19,28,47,.92);color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
-.kpis{display:grid;grid-template-columns:1.7fr repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:1.7fr repeat(5,1fr);gap:14px;margin-bottom:18px}
 .kpi{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:.18s;backdrop-filter:blur(12px);animation:fadeUp .42s ease both}
 .kpi:before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),transparent 70%);opacity:.7}
 .kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:rgba(146,169,208,.3)}
@@ -366,7 +366,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="3ff1e428a87829bb42b4dac62b477462"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="5bf10d62ebfdb56a07c169d40fb5f30a"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -727,8 +727,9 @@ function init(){var s=document.getElementById('month');
 function rows(){return D.companies.map(function(n){return {n:n,d:D.data[n][cur]}})}
 function card(l,v,f,hero,sv,sc){var sp=(sv&&sv.length>1)?spark(sv,sc||'#c8102e'):'';return '<div class="kpi'+(hero?' hero':'')+'"><div class="k">'+l+'</div><div class="v">'+v+'</div><div class="f">'+(f||'')+'</div>'+sp+'</div>'}
 function render(){showOverview();var rs=rows();
-  var P=0,N=0,W=0,K=0,S=0;rs.forEach(function(x){P+=x.d.bag.total;N+=x.d.bag.net;W+=x.d.bag.waste;S+=x.d.bag.shifts;if(x.d.energy)K+=x.d.energy.bag_kwh||0});
+  var P=0,N=0,W=0,K=0,S=0,H=0;rs.forEach(function(x){P+=x.d.bag.total;N+=x.d.bag.net;W+=x.d.bag.waste;S+=x.d.bag.shifts;H+=x.d.bag.hi35||0;if(x.d.energy)K+=x.d.energy.bag_kwh||0});
   var sRate=mseries(function(ds){var p=0,w=0;ds.forEach(function(d){p+=d.bag.total;w+=d.bag.waste});return p?w/p:0});
+  var sHi=mseries(function(ds){var h=0,s=0;ds.forEach(function(d){h+=d.bag.hi35||0;s+=d.bag.shifts||0});return s?h/s:0});
   var sUnit=mseries(function(ds){var p=0,k=0;ds.forEach(function(d){p+=d.bag.net;if(d.energy)k+=d.energy.bag_kwh||0});return p&&k?k/p*10000:null});
   var sNet=mseries(function(ds){return ds.reduce(function(a,d){return a+d.bag.net},0)});
   var sAvg=mseries(function(ds){var p=0,s=0;ds.forEach(function(d){p+=d.bag.net;s+=d.bag.shifts});return s?p/s:0});
@@ -737,16 +738,17 @@ function render(){showOverview();var rs=rows();
    card('制袋机单耗',N&&K?fmt(K/N*10000,1)+'<span class="u">kWh/万条</span>':'—',(K?'Σ制袋机用电 '+fmt(K,2)+' kWh ÷ Σ净产量 '+fmt(N)+' 条':'本月无能耗数据')+delta(sUnit,false),false,sUnit,'#ff7a90')+
    card('八家净产量',fmt(N)+'<span class="u">条</span>','制袋机班次主表（已扣废品）',false,sNet,'#3ad6d0')+
    card('平均班产',fmt(S?N/S:null)+'<span class="u">条/班</span>','Σ净产量 '+fmt(N)+' ÷ '+fmt(S)+' 班次'+delta(sAvg,true),false,sAvg,'#2ee6a8')+
+   card('≥3.5万条班次占比',S?pct(H/S):'—','净产量≥3.5万 '+fmt(H)+' ÷ '+fmt(S)+' 班次'+delta(sHi,true),false,sHi,'#ffb84d')+
    card('数据覆盖','8 家 · 8 张表','每家独立，互不合并');
   var bad=rs.filter(function(x){return x.d.bag.rate!==null&&x.d.bag.rate>=0.04});
   document.getElementById('alert').innerHTML=bad.length?
    '<div class="alert bad"><span class="mk">!</span><div><b>异常提示</b>　'+bad.map(function(x){return x.n+' '+pct(x.d.bag.rate)}).join('、')+' 废品率偏高（≥4%），点开可看机台明细</div></div>':
    '<div class="alert good"><span class="mk">✓</span><div>本月八家废品率均低于 4%，无异常。</div></div>';
   renderTrend();renderInsights();renderRank();
-  var h='<table><thead><tr><th>公司</th><th>班次</th><th>净产量</th><th>班产<br>条/班</th><th>废品数</th><th>废品率</th><th>阀页消耗<br>kg/万条</th><th>底条消耗<br>kg/万条</th><th>料耗<br>kg/万米</th><th>在线平方克重<br>g/m²</th><th>制袋机电耗<br>kWh/万条</th></tr></thead><tbody>';
+  var h='<table><thead><tr><th>公司</th><th>班次</th><th>净产量</th><th>班产<br>条/班</th><th>≥3.5万条<br>班次占比</th><th>废品数</th><th>废品率</th><th>阀页消耗<br>kg/万条</th><th>底条消耗<br>kg/万条</th><th>料耗<br>kg/万米</th><th>在线平方克重<br>g/m²</th><th>制袋机电耗<br>kWh/万条</th></tr></thead><tbody>';
   rs.forEach(function(x){var b=x.d.bag,c=x.d.coat,g=x.d.gsm;
-   h+='<tr><td>'+x.n+'</td><td>'+b.shifts+'</td><td>'+fmt(b.net)+'</td><td>'+fmt(b.avg)+'</td><td>'+fmt(b.waste)+'</td><td>'+pill(b.rate)+'</td><td>'+fmt(b.valve_cons,2)+'</td><td>'+fmt(b.patch_cons,2)+'</td><td>'+fmt(c.consume,2)+'</td><td>'+(g&&g.gsm!==null?fmt(g.gsm,2):'—')+'</td><td>'+fmt(x.d.energy?x.d.energy.unit:null,1)+'</td></tr>'});
-  h+='</tbody><tfoot><tr><td>合计</td><td>'+S+'</td><td>'+fmt(N)+'</td><td>'+fmt(S?N/S:null)+'</td><td>'+fmt(W)+'</td><td>'+pct(W/P)+'</td><td colspan="4">电耗＝Σ制袋机用电÷Σ制袋机净产量（不含其他设备）；废品率＝Σ废品÷Σ总产量；阀页/底条消耗＝Σ使用量÷Σ净产量；比率均先求和再相除，非各行平均。平方克重＝合计重量÷合计米数（先求和再相除）；开幅不×2按500、圆织按实填幅宽×2</td><td>'+fmt(N&&K?K/N*10000:null,1)+'</td></tr></tfoot></table>';
+   h+='<tr><td>'+x.n+'</td><td>'+b.shifts+'</td><td>'+fmt(b.net)+'</td><td>'+fmt(b.avg)+'</td><td>'+(b.hi35_rate!==null&&b.hi35_rate!==undefined?pct(b.hi35_rate)+' <span class="mini">'+fmt(b.hi35,0)+'/'+fmt(b.shifts,0)+'</span>':'—')+'</td><td>'+fmt(b.waste)+'</td><td>'+pill(b.rate)+'</td><td>'+fmt(b.valve_cons,2)+'</td><td>'+fmt(b.patch_cons,2)+'</td><td>'+fmt(c.consume,2)+'</td><td>'+(g&&g.gsm!==null?fmt(g.gsm,2):'—')+'</td><td>'+fmt(x.d.energy?x.d.energy.unit:null,1)+'</td></tr>'});
+  h+='</tbody><tfoot><tr><td>合计</td><td>'+S+'</td><td>'+fmt(N)+'</td><td>'+fmt(S?N/S:null)+'</td><td>'+(S?pct(H/S):'—')+' <span class="mini">'+fmt(H,0)+'/'+fmt(S,0)+'</span></td><td>'+fmt(W)+'</td><td>'+pct(W/P)+'</td><td colspan="4">电耗＝Σ制袋机用电÷Σ制袋机净产量（不含其他设备）；废品率＝Σ废品÷Σ总产量；阀页/底条消耗＝Σ使用量÷Σ净产量；比率均先求和再相除，非各行平均。≥3.5万条班次占比＝净产量≥3.5万的班次数÷总班次；平方克重＝合计重量÷合计米数（先求和再相除）；开幅不×2按500、圆织按实填幅宽×2</td><td>'+fmt(N&&K?K/N*10000:null,1)+'</td></tr></tfoot></table>';
   document.getElementById('table').innerHTML=h;
 }
 function showOverview(){document.getElementById('overview').style.display='block';document.getElementById('detail').style.display='none';window.scrollTo(0,0)}
@@ -780,6 +782,7 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
    card('废品率',pct(b.rate),'Σ废品 '+fmt(b.waste)+' ÷ Σ总产量 '+fmt(b.total),true)+
    card('净产量',fmt(b.net)+'<span class="u">条</span>',b.shifts+' 个班次（已扣废品）')+
    card('平均班产',fmt(b.avg)+'<span class="u">条/班</span>','Σ净产量÷班次')+
+   card('≥3.5万条班次占比',b.hi35_rate!==null&&b.hi35_rate!==undefined?pct(b.hi35_rate):'—','达标 '+fmt(b.hi35,0)+' ÷ '+fmt(b.shifts,0)+' 班次（净产量≥3.5万）')+
    card('阀页 / 底条',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2),'kg/万条，底条以贴片为准')+
    card('制袋机单耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ净产量 '+fmt(b.net)+' 条':'本月无能耗数据');
   initFilters();renderMach();renderRun(n,d);renderDev(n);
@@ -1196,7 +1199,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=646851;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=647773;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
