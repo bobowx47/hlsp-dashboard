@@ -389,7 +389,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="a4f122c6dce8a6d608d7eab5d26a631a"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="1c5e00729f07c438c078fe546d2849bd"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -633,13 +633,9 @@ html.locked body>.wrap{visibility:hidden}
     </div>
   </div>
   <div class="board" style="margin-bottom:18px">
-    <div class="mod span7">
+    <div class="mod span12">
       <div class="mh"><h3>设备运行效率</h3><span>小时产量 = Σ净产量 ÷ Σ运行时长</span></div>
       <div id="druneff"></div>
-    </div>
-    <div class="mod span5">
-      <div class="mh"><h3>产品结构 · 主力品牌规格</h3><span>按净产量排序</span></div>
-      <div id="dproducts"></div>
     </div>
   </div>
   <div class="board" style="margin-bottom:18px">
@@ -838,18 +834,6 @@ function renderRunEff(n,d){
       return '<div class="mr"><span class="mn">'+m.name+'</span><span class="mb"><i style="width:'+Math.round((m.perh||0)/mx*100)+'%;background:#3ad6d0"></i></span><span class="mv">'+fmt(m.perh)+' 条/h</span><span class="mp">'+fmt(m.hours,0)+'h</span></div>'
     }).join('')+'</div><div class="mini" style="margin-top:10px">小时产量＝该机台Σ净产量÷Σ运行时长；按小时产量排序</div>';
 }
-function renderProducts(n,d){
-  var box=document.getElementById('dproducts');if(!box)return;
-  var p=d.products;
-  if(!p||(!p.brands.length&&!p.specs.length)){box.innerHTML='<div class="muted">本月无产品结构数据</div>';return;}
-  function block(title,items,kinds,unit){
-    if(!items.length)return '';
-    var mx=items[0].net||1;
-    return '<div class="rbt" style="font-size:11px;color:var(--muted);font-weight:650;margin:0 0 7px">'+title+' <span style="font-weight:400">（共 '+fmt(kinds,0)+' 种，列前 '+items.length+'）</span></div><div class="mrank" style="margin-bottom:14px">'+
-      items.map(function(x){return '<div class="mr"><span class="mn" title="'+x.name+'">'+x.name+'</span><span class="mb"><i style="width:'+Math.round(x.net/mx*100)+'%;background:#7c3aed"></i></span><span class="mv">'+fmt(x.net)+'</span><span class="mp">条</span></div>'}).join('')+'</div>';
-  }
-  box.innerHTML=block('主力品牌（按净产量）',p.brands,p.brand_kinds)+block('主力规格（按净产量）',p.specs,p.spec_kinds);
-}
 function renderProcess(n,d){
   var box=document.getElementById('dprocess');if(!box)return;
   var p=d.process;
@@ -897,7 +881,7 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
    card('≥3.5万条班次占比',b.hi35_rate!==null&&b.hi35_rate!==undefined?pct(b.hi35_rate):'—','达标 '+fmt(b.hi35,0)+' ÷ '+fmt(b.shifts,0)+' 班次（净产量≥3.5万）')+
    card('阀页 / 底条',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2),'kg/万条，底条以贴片为准')+
    card('制袋机单耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ净产量 '+fmt(b.net)+' 条':'本月无能耗数据');
-  initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProducts(n,d);renderProcess(n,d);renderDev(n);
+  initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderDev(n);
   var mb=document.getElementById('mbody'),mt=document.getElementById('mtoggle');
   if(mb)mb.style.display='block';if(mt)mt.textContent='▾ 收起机台明细（先看运行速览）';
   var ed=document.getElementById('edetail');if(ed)ed.classList.remove('open');
@@ -1315,7 +1299,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703746;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703744;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
