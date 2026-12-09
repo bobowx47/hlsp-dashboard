@@ -236,6 +236,20 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .rank .rw .pill{text-align:center}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
+/* 侧边分公司导航（仅详情页显示） */
+#sidenav{display:none}
+body.detail-mode #sidenav{display:block;position:fixed;left:0;top:0;bottom:0;width:158px;z-index:30;background:linear-gradient(180deg,rgba(16,24,42,.97),rgba(10,16,30,.97));border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.3);padding:16px 10px;overflow-y:auto;backdrop-filter:blur(14px)}
+body.detail-mode .wrap{margin-left:158px}
+.snav-h{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700;padding:2px 8px 10px}
+.snav-all{display:block;width:100%;text-align:left;padding:9px 10px;margin-bottom:12px;border:1px solid var(--line);border-radius:9px;background:rgba(146,169,208,.06);color:var(--brand2);font-size:12px;font-weight:650;cursor:pointer;font-family:inherit}
+.snav-all:hover{background:rgba(255,59,92,.12);border-color:rgba(255,59,92,.4)}
+.snav-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:8px 10px;margin-bottom:5px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;transition:.14s;font-family:inherit}
+.snav-item:hover{background:rgba(146,169,208,.09);color:var(--ink)}
+.snav-item.on{background:linear-gradient(90deg,rgba(255,59,92,.18),rgba(58,214,208,.1));border-color:rgba(255,59,92,.38);color:var(--ink)}
+.snav-item .nm{font-size:13px;font-weight:650}
+.snav-item .meta{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.snav-item.on .meta{color:var(--brand2)}
+@media(max-width:1100px){body.detail-mode #sidenav{position:sticky;top:0;left:auto;width:auto;bottom:auto;display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);box-shadow:none}.snav-h{display:none}.snav-all{width:auto;flex:0 0 auto;margin:0}.snav-item{width:auto;flex:0 0 auto;margin:0;padding:6px 10px}.snav-item .meta{display:none}body.detail-mode .wrap{margin-left:0}}
 </style>
 
 <style id="ckCss">
@@ -389,7 +403,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="1c5e00729f07c438c078fe546d2849bd"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="fd19632028179f93a4817d7a5c28532b"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -583,6 +597,7 @@ html.locked body>.wrap{visibility:hidden}
 </div>
 </div>
 
+<nav id="sidenav"><div class="snav-h">分公司导航</div><button class="snav-all" onclick="showOverview()">← 八家总览</button><div id="snavlist"></div></nav>
 <div class="wrap">
 <header>
   <div><div class="brandline"><i></i><span>CONCH · 制袋分厂</span></div><h1>塑品智造数据中枢</h1><div class="sub" id="sub"></div></div>
@@ -761,7 +776,7 @@ function renderRank(){var rs=rows(),sorted=rs.slice().sort(function(a,b){return 
 function init(){var s=document.getElementById('month');
   M.forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m+(m===D.meta.months[D.meta.months.length-1]?'（最新）':'');s.appendChild(o)});
   var o=document.createElement('option');o.value='ALL';o.textContent='全部累计（8–12月）';s.appendChild(o);s.value=cur;
-  s.onchange=function(){cur=this.value;render()};
+  s.onchange=function(){cur=this.value;render();if(document.body.classList.contains('detail-mode')&&curName)showDetail(curName)};
   document.getElementById('sub').textContent='数据截止 '+D.meta.cutoff+' · 生成 '+D.meta.generated+' · 只读本地缓存，不写智联表';
   render();
 }
@@ -792,7 +807,15 @@ function render(){showOverview();var rs=rows();
   h+='</tbody><tfoot><tr><td>合计</td><td>'+S+'</td><td>'+fmt(N)+'</td><td>'+fmt(S?N/S:null)+'</td><td>'+(S?pct(H/S):'—')+' <span class="mini">'+fmt(H,0)+'/'+fmt(S,0)+'</span></td><td>'+fmt(W)+'</td><td>'+pct(W/P)+'</td><td colspan="4">电耗＝Σ制袋机用电÷Σ制袋机净产量（不含其他设备）；废品率＝Σ废品÷Σ总产量；阀页/底条消耗＝Σ使用量÷Σ净产量；比率均先求和再相除，非各行平均。≥3.5万条班次占比＝净产量≥3.5万的班次数÷总班次；平方克重＝合计重量÷合计米数（先求和再相除）；开幅不×2按500、圆织按实填幅宽×2</td><td>'+fmt(N&&K?K/N*10000:null,1)+'</td></tr></tfoot></table>';
   document.getElementById('table').innerHTML=h;
 }
-function showOverview(){document.getElementById('overview').style.display='block';document.getElementById('detail').style.display='none';window.scrollTo(0,0)}
+function renderSidenav(){
+  var box=document.getElementById('snavlist');if(!box)return;
+  box.innerHTML=D.companies.map(function(n){
+    var b=D.data[n][cur]&&D.data[n][cur].bag;
+    var meta=(b&&b.avg!=null)?fmt(b.avg,0)+' 条/班':'—';
+    return '<button class="snav-item'+(n===curName?' on':'')+'" title="'+n+' 班产 '+meta+'" onclick="showDetail(\''+n+'\')"><span class="nm">'+n+'</span><span class="meta">'+meta+'</span></button>';
+  }).join('');
+}
+function showOverview(){document.body.classList.remove('detail-mode');document.getElementById('overview').style.display='block';document.getElementById('detail').style.display='none';window.scrollTo(0,0)}
 function sub(l,n,f){return '<div class="subcard"><div class="l">'+l+'</div><div class="n">'+n+'</div><div class="mini">'+(f||'')+'</div></div>'}
 function renderTeam(n,d){
   var box=document.getElementById('dteam'),sub=document.getElementById('teamsub');
@@ -871,6 +894,7 @@ function renderDev(n){
   box.innerHTML=head+rows+foot;
 }
 function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energy;curName=n;
+  document.body.classList.add('detail-mode');renderSidenav();
   document.getElementById('overview').style.display='none';document.getElementById('detail').style.display='block';
   document.getElementById('dtitle').textContent=n;
   document.getElementById('dsub').textContent=cur+' · 数据截止 '+D.meta.cutoff;
@@ -1299,7 +1323,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703744;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703743;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
