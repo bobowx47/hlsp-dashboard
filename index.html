@@ -85,6 +85,11 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .back{color:var(--brand2);cursor:pointer;font-size:12px;display:inline-block;margin-bottom:10px;font-weight:600}
 .dtitle{font-size:27px;font-weight:700;letter-spacing:-.025em}
 .dsub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.dviewbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:-6px 0 16px;padding:9px 14px;background:linear-gradient(90deg,rgba(255,59,92,.09),rgba(58,214,208,.04));border:1px solid var(--line);border-radius:11px}
+.dviewtag{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--ink)}
+.dviewtag i{width:4px;height:17px;border-radius:2px;background:linear-gradient(180deg,var(--brand2),var(--brand));box-shadow:0 0 9px rgba(255,59,92,.5)}
+.dviewhint{font-size:10.5px;color:var(--muted)}
+@media(max-width:900px){.dviewhint{display:none}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .subcard{background:linear-gradient(160deg,rgba(31,45,71,.9),rgba(19,29,48,.9));border:1px solid var(--line);border-radius:10px;padding:12px 13px}
 .subcard .l{font-size:11px;color:var(--muted)}
@@ -422,7 +427,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="5b69d9bac007e4e710a6c1c1f0a9f145"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="b2a6622aa71c120da5e4019133481a34"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -619,7 +624,7 @@ html.locked body>.wrap{visibility:hidden}
 <nav id="tocnav">
   <div class="toc-h"><div class="tk"><i></i><span>CONCH · 制袋分厂</span></div><div class="tt">本页内容导航</div><div class="tc" id="toccur"></div></div>
   <div class="toc-scroll" id="toclist"></div>
-  <div class="toc-f">点击目录项<b>快速跳转</b>对应模块<br>滚动页面时自动高亮当前位置</div>
+  <div class="toc-f">点击目录项<b>单独查看</b>对应模块<br>一次只显示一个，避免长页翻找</div>
 </nav>
 <div class="wrap">
 <header>
@@ -652,6 +657,7 @@ html.locked body>.wrap{visibility:hidden}
 <div id="detail">
   <span class="back" onclick="showOverview()">← 返回八家总览</span>
   <div class="dtitle" id="dtitle"></div><div class="dsub" id="dsub"></div>
+  <div class="dviewbar"><div class="dviewtag"><i></i><span id="dviewtitle">核心指标</span></div><div class="dviewhint">点左侧目录切换模块 · 一次只看一个，页面更清爽</div></div>
   <div class="kpis" id="dkpi"></div>
   <div class="board" id="sec-run" style="margin-bottom:18px">
     <div class="mod span12">
@@ -846,7 +852,7 @@ var TOC_ICONS={
 };
 // [锚点id, 名称, 图标, 分组]
 var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
-var TOC_BOUND=false,TOC_LOCK=0;
+var TOC_CUR='dkpi';
 function tocItems(){return TOC_ITEMS.filter(function(x){return x[0]!=='makerboard'||curName==='芜湖'})}
 function tocSvg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(TOC_ICONS[k]||'')+'</svg>'}
 function renderToc(){
@@ -859,24 +865,21 @@ function renderToc(){
     html+='<button class="toc-item" data-id="'+x[0]+'" onclick="tocGo(\''+x[0]+'\')">'+tocSvg(x[2])+'<span>'+x[1]+'</span><i class="toc-dot"></i></button>';
   });
   box.innerHTML=html;
-  if(!TOC_BOUND){window.addEventListener('scroll',function(){if(document.body.classList.contains('detail-mode'))updateTocActive()},{passive:true});TOC_BOUND=true}
-  updateTocActive();
 }
 function setTocActive(id){[].forEach.call(document.querySelectorAll('.toc-item'),function(b){b.classList.toggle('on',b.getAttribute('data-id')===id)})}
-function updateTocActive(){
-  if(Date.now()<TOC_LOCK)return; // 点击跳转动画期间锁定，避免滚动事件抢改高亮
-  var items=tocItems();if(!items.length)return;
-  var y=window.pageYOffset+130, act=items[0][0];
-  items.forEach(function(x){var el=document.getElementById(x[0]);if(el&&el.getBoundingClientRect().top+window.pageYOffset<=y)act=x[0]});
-  // 滚到页面底部时强制高亮最后一项（末尾模块进不了顶部检测带）
-  if(window.innerHeight+window.pageYOffset>=document.documentElement.scrollHeight-45)act=items[items.length-1][0];
-  setTocActive(act);
-}
+// 单模块视图：点击目录项只显示该模块，其余全部隐藏（不再滚动长页）
 function tocGo(id){
-  var el=document.getElementById(id);if(!el)return;
-  setTocActive(id);TOC_LOCK=Date.now()+900;
-  var top=el.getBoundingClientRect().top+window.pageYOffset-(window.innerWidth<=1100?52:14);
-  window.scrollTo({top:top,behavior:'smooth'});
+  var items=tocItems(),found=false;
+  items.forEach(function(x){
+    var el=document.getElementById(x[0]);if(!el)return;
+    if(x[0]===id){el.style.display='';found=true}else{el.style.display='none'}
+  });
+  // 分厂家平方克重：非芜湖即便目录无此项也强制隐藏，避免残留
+  var mb=document.getElementById('makerboard');if(mb&&curName!=='芜湖')mb.style.display='none';
+  if(!found)return;
+  TOC_CUR=id;setTocActive(id);
+  var vt=document.getElementById('dviewtitle');if(vt){for(var i=0;i<TOC_ITEMS.length;i++){if(TOC_ITEMS[i][0]===id){vt.textContent=TOC_ITEMS[i][1];break}}}
+  window.scrollTo(0,0);
 }
 function showOverview(){document.body.classList.remove('detail-mode');document.getElementById('overview').style.display='block';document.getElementById('detail').style.display='none';window.scrollTo(0,0)}
 function sub(l,n,f){return '<div class="subcard"><div class="l">'+l+'</div><div class="n">'+n+'</div><div class="mini">'+(f||'')+'</div></div>'}
@@ -1056,6 +1059,8 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
    '<div class="hourwrap"><div class="hours">'+e.hours.map(function(v,h){var m=Math.max.apply(null,e.hours.concat([1]));
     return '<div style="height:'+Math.max(2,Math.round(v/m*100))+'%" title="'+h+'时 '+fmt(v,2)+' kWh"><span>'+h+'</span></div>'}).join('')+'</div></div>':
    '<div class="muted">本月无能耗数据（能耗缓存自 2026-10 起）</div>';
+  // 单模块视图：默认只显示「核心指标」，切公司时也回到第一项
+  tocGo('dkpi');
   window.scrollTo(0,0);
 }
 // ===== 机台用电明细：按日期 / 机台筛选（逐日逐机台，来自 day_machine 基线）=====
@@ -1386,7 +1391,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703746;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703748;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
