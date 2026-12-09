@@ -205,6 +205,23 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .pcell .pf{font-size:10px;color:var(--muted)}
 .pcell.bad{border-color:rgba(255,95,117,.45);background:rgba(255,95,117,.07)}
 .pcell.bad .pf{color:var(--bad)}
+.ztitle{font-size:11px;font-weight:650;color:var(--cyan);margin:12px 0 7px;display:flex;align-items:center;gap:8px}
+.ztitle:first-child{margin-top:2px}
+.ztitle:after{content:"";flex:1;height:1px;background:var(--line)}
+.zgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.zcell{background:rgba(146,169,208,.06);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
+.zcell .zl{font-size:10px;color:var(--muted)}
+.zcell .zv{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin:3px 0 1px}
+.zcell .zf{font-size:9.5px;color:var(--muted)}
+.zcell.bad{border-color:rgba(255,95,117,.45);background:rgba(255,95,117,.07)}
+.zcell.bad .zf{color:var(--bad)}
+.staffrow{display:grid;grid-template-columns:70px 1fr 96px 72px;gap:12px;align-items:center;padding:9px 11px;margin-bottom:7px;border-radius:9px;background:rgba(146,169,208,.06);border:1px solid var(--line)}
+.staffrow .sl{font-size:12px;font-weight:650}
+.staffrow .sbar{height:10px;background:rgba(146,169,208,.14);border-radius:5px;overflow:hidden}
+.staffrow .sbar i{display:block;height:100%;border-radius:5px}
+.staffrow .sv{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.staffrow .sd{text-align:right;font-size:11px;color:var(--muted)}
+@media(max-width:900px){.zgrid{grid-template-columns:repeat(4,1fr)}.staffrow{grid-template-columns:62px 1fr 84px}}
 @media(max-width:900px){.shiftgrid{grid-template-columns:1fr}.runlower{grid-template-columns:1fr}.gsmrow{grid-template-columns:1fr 1fr}.teamgrid{grid-template-columns:1fr 1fr}.procgrid{grid-template-columns:1fr 1fr}}
 .board{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;align-items:start}
 .span12{grid-column:span 12}.span8{grid-column:span 8}.span4{grid-column:span 4}.span7{grid-column:span 7}.span5{grid-column:span 5}
@@ -428,7 +445,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="b346828098387d2f042cf5d0db7c8c80"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="b319adb64c2afee2c1ce0f034e694dcd"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -689,6 +706,18 @@ html.locked body>.wrap{visibility:hidden}
       <div id="dprocess"></div>
     </div>
   </div>
+  <div class="board" id="sec-ctemp" style="margin-bottom:18px">
+    <div class="mod span12">
+      <div class="mh"><h3>涂覆机 · 挤出温度曲线</h3><span>14 段加热区 · 主流设定(众数) · 中位 · 录入异常标记</span></div>
+      <div id="dctemp"></div>
+    </div>
+  </div>
+  <div class="board" id="sec-staff" style="margin-bottom:18px">
+    <div class="mod span12">
+      <div class="mh"><h3>每班人员配置</h3><span>单/双/三人标准配置 · 按班次统计（不拆个人）</span></div>
+      <div id="dstaff"></div>
+    </div>
+  </div>
   <div class="board" id="sec-dev" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3>设备故障情况 · 前一天</h3><span id="devsub">截止日仅列有故障文字的机台</span></div>
@@ -849,10 +878,12 @@ var TOC_ICONS={
   grid2:'<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>',
   layers:'<path d="M12 2L2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>',
   printer:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/>',
-  zap:'<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>'
+  zap:'<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>',
+  thermo:'<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
 };
 // [锚点id, 名称, 图标, 分组]
-var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
+var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-ctemp','涂覆温度曲线','thermo','现场管理'],['sec-staff','每班人员配置','users','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
 var TOC_CUR='dkpi';
 function tocItems(){return TOC_ITEMS.filter(function(x){return x[0]!=='makerboard'||curName==='芜湖'||curName==='宁昌'})}
 function tocSvg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(TOC_ICONS[k]||'')+'</svg>'}
@@ -939,6 +970,46 @@ function renderProcess(n,d){
       '<div class="pf">'+(bad?'<b style="color:var(--bad)">录入异常 '+fmt(x.bad,0)+' 班次</b>':'录入正常')+' · 有效 '+fmt(x.n,0)+'</div></div>'
   }).join('')+'</div><div class="mini" style="margin-top:11px">主流设定取众数（该参数最常填值）；中位作参考。录入异常＝明显超出物理合理区间（温度 200~750℃、风压 20~80、速度 0~100），仅标记不删数，提示核对源头录入。</div>';
 }
+function renderCoatTemp(n,d){
+  var box=document.getElementById('dctemp');if(!box)return;
+  var t=d.coat_temp;
+  if(!t||!t.zones||!t.zones.some(function(z){return z.items.some(function(x){return x.n>0})})){
+    box.innerHTML='<div class="muted">本月无涂覆机温度数据（该公司未采集 z 系列分区温度）</div>';return;
+  }
+  var html='';
+  t.zones.forEach(function(z){
+    html+='<div class="ztitle">'+z.name+'</div><div class="zgrid">';
+    z.items.forEach(function(x){
+      var bad=x.bad>0;
+      html+='<div class="zcell'+(bad?' bad':'')+'"><div class="zl">'+x.fld+'</div>'+
+        '<div class="zv">'+(x.mode!==null?fmt(x.mode,0):'—')+'<span class="mini" style="margin-left:2px">℃</span></div>'+
+        '<div class="zf">'+(x.n?'中位 '+fmt(x.median,0)+(bad?' · 异常'+fmt(x.bad,0):''):'无数据')+'</div></div>';
+    });
+    html+='</div>';
+  });
+  html+='<div class="mini" style="margin-top:11px">14 段加热区按进料段→机筒段→模头段排列；主流设定取众数，中位作参考。录入异常＝超出物理合理区间（'+fmt(t.lo,0)+'~'+fmt(t.hi,0)+'℃），仅标记不删数，提示核对源头录入。英德等未采集该数据的公司显示「无数据」。</div>';
+  box.innerHTML=html;
+}
+function renderStaff(n,d){
+  var box=document.getElementById('dstaff');if(!box)return;
+  var s=d.staff;
+  if(!s||!s.shifts){box.innerHTML='<div class="muted">本月无人员配置数据</div>';return;}
+  function row(label,cnt,rate,color){
+    return '<div class="staffrow"><div class="sl">'+label+'</div>'+
+      '<div class="sbar"><i style="width:'+(rate!==null?(rate*100).toFixed(1):0)+'%;background:'+color+'"></i></div>'+
+      '<div class="sv">'+(rate!==null?pct(rate):'—')+'</div>'+
+      '<div class="sd">'+fmt(cnt,0)+' 班次</div></div>';
+  }
+  var html='<div style="display:flex;gap:22px;flex-wrap:wrap;margin-bottom:13px">'+
+    '<div><div class="mini">总班次</div><div style="font-size:23px;font-weight:700;font-variant-numeric:tabular-nums">'+fmt(s.shifts,0)+'</div></div>'+
+    '<div><div class="mini">双人及以上配置率</div><div style="font-size:23px;font-weight:700;font-variant-numeric:tabular-nums">'+(s.dual_plus_rate!==null?pct(s.dual_plus_rate):'—')+'</div></div>'+
+    '<div><div class="mini">三人标准配置</div><div style="font-size:23px;font-weight:700;font-variant-numeric:tabular-nums">'+fmt(s.three,0)+' <span class="mini">班次</span></div></div></div>';
+  html+=row('三人配置',s.three,s.three_rate,'#2ee6a8');
+  html+=row('双人配置',s.two,s.two_rate,'#3ad6d0');
+  html+=row('单人配置',s.one,s.one_rate,'#ffb84d');
+  html+='<div class="mini" style="margin-top:11px">按班次统计主操/副操填写情况：三人＝主操+副操1+副操2齐全，双人＝主操+副操1，单人＝仅主操。主操为多人连写且不稳定，无法可靠拆分个人，故只做班次层面的配置结构，不排个人榜。</div>';
+  box.innerHTML=html;
+}
 function renderDev(n){
   var box=document.getElementById('ddev'),subEl=document.getElementById('devsub');
   var ds=(D.meta.dev_status||{}),day=(ds.data||{})[n]||[],cut=ds.cutoff||D.meta.cutoff;
@@ -972,7 +1043,7 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
    card('≥3.5万条班次占比',b.hi35_rate!==null&&b.hi35_rate!==undefined?pct(b.hi35_rate):'—','达标 '+fmt(b.hi35,0)+' ÷ '+fmt(b.shifts,0)+' 班次（净产量≥3.5万）')+
    card('阀页 / 底条',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2),'kg/万条，底条以贴片为准')+
    card('制袋机单耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ净产量 '+fmt(b.net)+' 条':'本月无能耗数据');
-  initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderDev(n);
+  initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderCoatTemp(n,d);renderStaff(n,d);renderDev(n);
   var mb=document.getElementById('mbody'),mt=document.getElementById('mtoggle');
   if(mb)mb.style.display='block';if(mt)mt.textContent='▾ 收起机台明细（先看运行速览）';
   var ed=document.getElementById('edetail');if(ed)ed.classList.remove('open');
@@ -1397,7 +1468,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=704483;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=716329;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
