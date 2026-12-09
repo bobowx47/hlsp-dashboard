@@ -177,6 +177,10 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .gsmbig .gu{font-size:12px;color:var(--muted);margin-left:6px}
 .gsmrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .teamgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sechead{display:flex;align-items:baseline;gap:11px;margin:2px 0 9px;padding-left:10px;border-left:3px solid #3ad6d0}
+.sechead b{font-size:14px;color:var(--ink)}
+.sechead span{font-size:11px;color:var(--muted)}
+.secgap{height:18px}
 .tcard{background:linear-gradient(160deg,rgba(31,45,71,.9),rgba(19,29,48,.9));border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden}
 .tcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tc)}
 .tcard.top:before{background:linear-gradient(180deg,#2ee6a8,#3ad6d0)}
@@ -385,7 +389,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="39475b29cddbff59ee9025b760daa016"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="a4f122c6dce8a6d608d7eab5d26a631a"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -798,19 +802,31 @@ function renderTeam(n,d){
   var box=document.getElementById('dteam'),sub=document.getElementById('teamsub');
   if(!box)return;
   var t=d.team||{teams:[]};
+  // 单组四班对决（7 家原逻辑 / 芜湖每个工段复用）
+  function grid(items){
+    var best=items[0];
+    return '<div class="teamgrid">'+items.map(function(x,i){
+      var g=i===0?'标兵':'第'+(i+1);
+      return '<div class="tcard'+(i===0?' top':'')+'" style="--tc:'+(i===0?'#2ee6a8':'rgba(146,169,208,.35)')+'">'+
+        '<div class="tr"><span class="tn">'+x.name+'</span><span class="tg">'+g+'</span></div>'+
+        '<div class="tv">'+fmt(x.avg)+'<small>条/班</small></div>'+
+        '<div class="tm"><span>净产量 <b>'+fmt(x.net)+'</b></span>'+
+        '<span>废品率 <b>'+(x.rate!==null?pct(x.rate):'—')+'</b></span>'+
+        '<span>≥3.5万 <b>'+(x.hi35_rate!==null?pct(x.hi35_rate):'—')+'</b></span>'+
+        '<span>'+fmt(x.shifts,0)+' 班次</span></div></div>'
+    }).join('')+'</div><div class="mini" style="margin-top:11px">班产＝Σ净产量÷班次数；废品率＝Σ废品÷Σ总产量；≥3.5万占比＝净产量≥3.5万条班次数÷总班次 · 冠军 <b style="color:var(--ink)">'+best.name+'</b>（'+fmt(best.avg)+' 条/班）</div>';
+  }
+  // 芜湖（12-09 厂长定）：按工段分开统计，一工段1#-3#/二工段4#-6#/三工段7#-9#，每工段四班对决
+  if(t.sections&&t.sections.length){
+    if(sub)sub.textContent='按工段分组 · 每工段四班对决 · 班产排名 / 废品率 / ≥3.5万达标率';
+    box.innerHTML=t.sections.map(function(s,i){
+      return '<div class="sechead"><b>'+s.name+'</b><span>'+s.range+' 机台 · '+fmt(s.machine_n,0)+' 台 · '+fmt(s.teams.reduce(function(a,x){return a+x.shifts},0),0)+' 班次 · 冠军 '+s.teams[0].name+'</span></div>'+grid(s.teams)+(i<t.sections.length-1?'<div class="secgap"></div>':'');
+    }).join('');
+    return;
+  }
   if(sub)sub.textContent='四班净产量 / 班产 / 废品率 / ≥3.5万达标率 · 红黑榜按班产排名';
   if(!t.teams||!t.teams.length){box.innerHTML='<div class="muted">本月无班组数据</div>';return;}
-  var best=t.teams[0];
-  box.innerHTML='<div class="teamgrid">'+t.teams.map(function(x,i){
-    var g=i===0?'标兵':'第'+(i+1);
-    return '<div class="tcard'+(i===0?' top':'')+'" style="--tc:'+(i===0?'#2ee6a8':'rgba(146,169,208,.35)')+'">'+
-      '<div class="tr"><span class="tn">'+x.name+'</span><span class="tg">'+g+'</span></div>'+
-      '<div class="tv">'+fmt(x.avg)+'<small>条/班</small></div>'+
-      '<div class="tm"><span>净产量 <b>'+fmt(x.net)+'</b></span>'+
-      '<span>废品率 <b>'+(x.rate!==null?pct(x.rate):'—')+'</b></span>'+
-      '<span>≥3.5万 <b>'+(x.hi35_rate!==null?pct(x.hi35_rate):'—')+'</b></span>'+
-      '<span>'+fmt(x.shifts,0)+' 班次</span></div></div>'
-  }).join('')+'</div><div class="mini" style="margin-top:11px">班产＝Σ净产量÷班次数；废品率＝Σ废品÷Σ总产量；≥3.5万占比＝净产量≥3.5万条班次数÷总班次 · 冠军 <b style="color:var(--ink)">'+best.name+'</b>（'+fmt(best.avg)+' 条/班）</div>';
+  box.innerHTML=grid(t.teams);
 }
 function renderRunEff(n,d){
   var box=document.getElementById('druneff');if(!box)return;
@@ -1299,7 +1315,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=698501;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703746;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
