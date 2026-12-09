@@ -236,20 +236,17 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .rank .rw .pill{text-align:center}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.wrap{padding:18px}.kpis{grid-template-columns:repeat(2,1fr)}.kpi.hero{grid-column:span 2}.grid2{grid-template-columns:1fr}.cos{grid-template-columns:repeat(2,1fr)}.span8,.span4,.span7,.span5{grid-column:span 12}.rank .rw{grid-template-columns:46px 1fr 84px 64px}.rank .rw .pill{display:none}}
-/* 侧边分公司导航（仅详情页显示） */
-#sidenav{display:none}
-body.detail-mode #sidenav{display:block;position:fixed;left:0;top:0;bottom:0;width:158px;z-index:30;background:linear-gradient(180deg,rgba(16,24,42,.97),rgba(10,16,30,.97));border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.3);padding:16px 10px;overflow-y:auto;backdrop-filter:blur(14px)}
-body.detail-mode .wrap{margin-left:158px}
-.snav-h{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700;padding:2px 8px 10px}
-.snav-all{display:block;width:100%;text-align:left;padding:9px 10px;margin-bottom:12px;border:1px solid var(--line);border-radius:9px;background:rgba(146,169,208,.06);color:var(--brand2);font-size:12px;font-weight:650;cursor:pointer;font-family:inherit}
-.snav-all:hover{background:rgba(255,59,92,.12);border-color:rgba(255,59,92,.4)}
-.snav-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:8px 10px;margin-bottom:5px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;transition:.14s;font-family:inherit}
-.snav-item:hover{background:rgba(146,169,208,.09);color:var(--ink)}
-.snav-item.on{background:linear-gradient(90deg,rgba(255,59,92,.18),rgba(58,214,208,.1));border-color:rgba(255,59,92,.38);color:var(--ink)}
-.snav-item .nm{font-size:13px;font-weight:650}
-.snav-item .meta{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
-.snav-item.on .meta{color:var(--brand2)}
-@media(max-width:1100px){body.detail-mode #sidenav{position:sticky;top:0;left:auto;width:auto;bottom:auto;display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);box-shadow:none}.snav-h{display:none}.snav-all{width:auto;flex:0 0 auto;margin:0}.snav-item{width:auto;flex:0 0 auto;margin:0;padding:6px 10px}.snav-item .meta{display:none}body.detail-mode .wrap{margin-left:0}}
+/* 详情页 · 页内内容目录导航（仅详情页显示） */
+#tocnav{display:none}
+body.detail-mode #tocnav{display:block;position:fixed;left:0;top:0;bottom:0;width:150px;z-index:30;background:linear-gradient(180deg,rgba(16,24,42,.97),rgba(10,16,30,.97));border-right:1px solid var(--line);box-shadow:8px 0 30px rgba(0,0,0,.3);padding:18px 10px;overflow-y:auto;backdrop-filter:blur(14px)}
+body.detail-mode .wrap{margin-left:150px}
+.toc-h{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700;padding:2px 8px 11px}
+.toc-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 9px;margin-bottom:4px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;transition:.14s;font-size:12px;font-family:inherit;line-height:1.35}
+.toc-item:before{content:"";width:5px;height:5px;border-radius:50%;background:rgba(146,169,208,.4);flex:0 0 auto}
+.toc-item:hover{background:rgba(146,169,208,.09);color:var(--ink)}
+.toc-item.on{background:linear-gradient(90deg,rgba(255,59,92,.18),rgba(58,214,208,.1));border-color:rgba(255,59,92,.38);color:var(--ink);font-weight:650}
+.toc-item.on:before{background:var(--brand);box-shadow:0 0 8px var(--brand)}
+@media(max-width:1100px){body.detail-mode #tocnav{position:sticky;top:0;left:auto;width:auto;bottom:auto;display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding:9px 12px;border-right:0;border-bottom:1px solid var(--line);box-shadow:none}.toc-h{display:none}.toc-item{width:auto;flex:0 0 auto;margin:0;padding:6px 10px;white-space:nowrap}body.detail-mode .wrap{margin-left:0}}
 </style>
 
 <style id="ckCss">
@@ -403,7 +400,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="fd19632028179f93a4817d7a5c28532b"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="ee2c96159280eb0407d3c77bf11e75d0"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -597,7 +594,7 @@ html.locked body>.wrap{visibility:hidden}
 </div>
 </div>
 
-<nav id="sidenav"><div class="snav-h">分公司导航</div><button class="snav-all" onclick="showOverview()">← 八家总览</button><div id="snavlist"></div></nav>
+<nav id="tocnav"><div class="toc-h">本页内容</div><div id="toclist"></div></nav>
 <div class="wrap">
 <header>
   <div><div class="brandline"><i></i><span>CONCH · 制袋分厂</span></div><h1>塑品智造数据中枢</h1><div class="sub" id="sub"></div></div>
@@ -630,7 +627,7 @@ html.locked body>.wrap{visibility:hidden}
   <span class="back" onclick="showOverview()">← 返回八家总览</span>
   <div class="dtitle" id="dtitle"></div><div class="dsub" id="dsub"></div>
   <div class="kpis" id="dkpi"></div>
-  <div class="board" style="margin-bottom:18px">
+  <div class="board" id="sec-run" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3>生产运行速览</h3><span>三班产能 · 机台分布 · 逐日走势 · 产出结构</span></div>
       <div class="shiftgrid" id="dshift"></div>
@@ -641,31 +638,31 @@ html.locked body>.wrap{visibility:hidden}
       <div id="dyield"></div>
     </div>
   </div>
-  <div class="board" style="margin-bottom:18px">
+  <div class="board" id="sec-team" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3>班组红黑榜 · 四班对决</h3><span id="teamsub">班产排名 · 废品率 · 3.5万条达标率</span></div>
       <div id="dteam"></div>
     </div>
   </div>
-  <div class="board" style="margin-bottom:18px">
+  <div class="board" id="sec-eff" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3>设备运行效率</h3><span>小时产量 = Σ净产量 ÷ Σ运行时长</span></div>
       <div id="druneff"></div>
     </div>
   </div>
-  <div class="board" style="margin-bottom:18px">
+  <div class="board" id="sec-proc" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3>工艺参数执行</h3><span>主流设定(众数) · 中位 · 录入异常标记</span></div>
       <div id="dprocess"></div>
     </div>
   </div>
-  <div class="board" style="margin-bottom:18px">
+  <div class="board" id="sec-dev" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3>设备故障情况 · 前一天</h3><span id="devsub">截止日仅列有故障文字的机台</span></div>
       <div id="ddev"></div>
     </div>
   </div>
-  <div class="sec">
+  <div class="sec" id="sec-mach">
     <div class="sec-h"><h2>制袋机 · 机台绩效明细</h2><span>可按机台 / 班次 / 日期筛选，点机台行展开逐班明细</span></div>
     <div class="panel">
       <div class="etoggle" id="mtoggle" onclick="toggleMachPanel()" style="margin:0 0 12px">▾ 收起机台明细（先看运行速览）</div>
@@ -679,7 +676,7 @@ html.locked body>.wrap{visibility:hidden}
       </div>
     </div>
   </div>
-  <div class="board" style="margin-bottom:18px">
+  <div class="board" id="sec-gsm" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3>质量 · 在线平方克重</h3><span>合计重量÷合计米数 · 开幅与圆织分开核算</span></div>
       <div id="dgsm"></div>
@@ -691,7 +688,7 @@ html.locked body>.wrap{visibility:hidden}
       <div id="dmakergsm"></div>
     </div>
   </div>
-  <div class="board" style="margin-bottom:18px">
+  <div class="board" id="sec-coat" style="margin-bottom:18px">
     <div class="mod span7">
       <div class="mh"><h3>涂覆机 · 料耗与配料</h3><span>原料、配比原文保留</span></div>
       <div id="dcoat"></div>
@@ -701,7 +698,7 @@ html.locked body>.wrap{visibility:hidden}
       <div id="dprint"></div>
     </div>
   </div>
-  <div class="sec">
+  <div class="sec" id="sec-energy">
     <div class="sec-h"><h2>机台用电 · 概览</h2><span>制袋机单耗见上方 KPI · 此处为全厂各工序用电分布</span></div>
     <div class="panel">
       <div id="esum"></div>
@@ -776,7 +773,7 @@ function renderRank(){var rs=rows(),sorted=rs.slice().sort(function(a,b){return 
 function init(){var s=document.getElementById('month');
   M.forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m+(m===D.meta.months[D.meta.months.length-1]?'（最新）':'');s.appendChild(o)});
   var o=document.createElement('option');o.value='ALL';o.textContent='全部累计（8–12月）';s.appendChild(o);s.value=cur;
-  s.onchange=function(){cur=this.value;render();if(document.body.classList.contains('detail-mode')&&curName)showDetail(curName)};
+  s.onchange=function(){cur=this.value;render()};
   document.getElementById('sub').textContent='数据截止 '+D.meta.cutoff+' · 生成 '+D.meta.generated+' · 只读本地缓存，不写智联表';
   render();
 }
@@ -807,13 +804,34 @@ function render(){showOverview();var rs=rows();
   h+='</tbody><tfoot><tr><td>合计</td><td>'+S+'</td><td>'+fmt(N)+'</td><td>'+fmt(S?N/S:null)+'</td><td>'+(S?pct(H/S):'—')+' <span class="mini">'+fmt(H,0)+'/'+fmt(S,0)+'</span></td><td>'+fmt(W)+'</td><td>'+pct(W/P)+'</td><td colspan="4">电耗＝Σ制袋机用电÷Σ制袋机净产量（不含其他设备）；废品率＝Σ废品÷Σ总产量；阀页/底条消耗＝Σ使用量÷Σ净产量；比率均先求和再相除，非各行平均。≥3.5万条班次占比＝净产量≥3.5万的班次数÷总班次；平方克重＝合计重量÷合计米数（先求和再相除）；开幅不×2按500、圆织按实填幅宽×2</td><td>'+fmt(N&&K?K/N*10000:null,1)+'</td></tr></tfoot></table>';
   document.getElementById('table').innerHTML=h;
 }
-function renderSidenav(){
-  var box=document.getElementById('snavlist');if(!box)return;
-  box.innerHTML=D.companies.map(function(n){
-    var b=D.data[n][cur]&&D.data[n][cur].bag;
-    var meta=(b&&b.avg!=null)?fmt(b.avg,0)+' 条/班':'—';
-    return '<button class="snav-item'+(n===curName?' on':'')+'" title="'+n+' 班产 '+meta+'" onclick="showDetail(\''+n+'\')"><span class="nm">'+n+'</span><span class="meta">'+meta+'</span></button>';
+/* 页内内容目录：按详情页模块顺序，点击平滑滚动，滚动时高亮当前模块 */
+var TOC_ITEMS=[['dkpi','核心指标'],['sec-run','生产运行速览'],['sec-team','班组红黑榜'],['sec-eff','设备运行效率'],['sec-proc','工艺参数执行'],['sec-dev','设备故障情况'],['sec-mach','机台绩效明细'],['sec-gsm','在线平方克重'],['makerboard','分厂家平方克重'],['sec-coat','涂覆 / 印刷'],['sec-energy','机台用电']];
+var TOC_BOUND=false,TOC_LOCK=0;
+function tocItems(){return TOC_ITEMS.filter(function(x){return x[0]!=='makerboard'||curName==='芜湖'})}
+function renderToc(){
+  var box=document.getElementById('toclist');if(!box)return;
+  // 分厂家平方克重仅芜湖有该模块，其余公司不列此项
+  box.innerHTML=tocItems().map(function(x){
+    return '<button class="toc-item" data-id="'+x[0]+'" onclick="tocGo(\''+x[0]+'\')">'+x[1]+'</button>';
   }).join('');
+  if(!TOC_BOUND){window.addEventListener('scroll',function(){if(document.body.classList.contains('detail-mode'))updateTocActive()},{passive:true});TOC_BOUND=true}
+  updateTocActive();
+}
+function setTocActive(id){[].forEach.call(document.querySelectorAll('.toc-item'),function(b){b.classList.toggle('on',b.getAttribute('data-id')===id)})}
+function updateTocActive(){
+  if(Date.now()<TOC_LOCK)return; // 点击跳转动画期间锁定，避免滚动事件抢改高亮
+  var items=tocItems();if(!items.length)return;
+  var y=window.pageYOffset+130, act=items[0][0];
+  items.forEach(function(x){var el=document.getElementById(x[0]);if(el&&el.getBoundingClientRect().top+window.pageYOffset<=y)act=x[0]});
+  // 滚到页面底部时强制高亮最后一项（末尾模块进不了顶部检测带）
+  if(window.innerHeight+window.pageYOffset>=document.documentElement.scrollHeight-45)act=items[items.length-1][0];
+  setTocActive(act);
+}
+function tocGo(id){
+  var el=document.getElementById(id);if(!el)return;
+  setTocActive(id);TOC_LOCK=Date.now()+900;
+  var top=el.getBoundingClientRect().top+window.pageYOffset-(window.innerWidth<=1100?52:14);
+  window.scrollTo({top:top,behavior:'smooth'});
 }
 function showOverview(){document.body.classList.remove('detail-mode');document.getElementById('overview').style.display='block';document.getElementById('detail').style.display='none';window.scrollTo(0,0)}
 function sub(l,n,f){return '<div class="subcard"><div class="l">'+l+'</div><div class="n">'+n+'</div><div class="mini">'+(f||'')+'</div></div>'}
@@ -894,7 +912,7 @@ function renderDev(n){
   box.innerHTML=head+rows+foot;
 }
 function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energy;curName=n;
-  document.body.classList.add('detail-mode');renderSidenav();
+  document.body.classList.add('detail-mode');renderToc();
   document.getElementById('overview').style.display='none';document.getElementById('detail').style.display='block';
   document.getElementById('dtitle').textContent=n;
   document.getElementById('dsub').textContent=cur+' · 数据截止 '+D.meta.cutoff;
@@ -1323,7 +1341,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703743;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=703746;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
