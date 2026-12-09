@@ -221,6 +221,22 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 .staffrow .sbar i{display:block;height:100%;border-radius:5px}
 .staffrow .sv{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .staffrow .sd{text-align:right;font-size:11px;color:var(--muted)}
+.stgrp{margin-bottom:20px}
+.stgrp:last-child{margin-bottom:0}
+.stgh{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.stgh .stgi{width:6px;height:16px;border-radius:3px;flex:none}
+.stgh b{font-size:13px;font-weight:750}
+.stgh .stgn{font-size:11px;color:var(--muted)}
+.staffgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.shiftcard{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:rgba(146,169,208,.05)}
+.shiftcard .scname{font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.shiftcard .scname .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.stbar{display:grid;grid-template-columns:46px 1fr 40px 48px;gap:8px;align-items:center;margin-bottom:6px;font-size:11px}
+.stbar .l{color:var(--muted)}
+.stbar .bar{height:8px;background:rgba(146,169,208,.14);border-radius:4px;overflow:hidden}
+.stbar .bar i{display:block;height:100%;border-radius:4px}
+.stbar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.stbar .d{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:900px){.zgrid{grid-template-columns:repeat(4,1fr)}.staffrow{grid-template-columns:62px 1fr 84px}}
 @media(max-width:900px){.shiftgrid{grid-template-columns:1fr}.runlower{grid-template-columns:1fr}.gsmrow{grid-template-columns:1fr 1fr}.teamgrid{grid-template-columns:1fr 1fr}.procgrid{grid-template-columns:1fr 1fr}}
 .board{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;align-items:start}
@@ -445,7 +461,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="b319adb64c2afee2c1ce0f034e694dcd"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="99800aebf089ae847337890c58dbeaef"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -714,7 +730,7 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" id="sec-staff" style="margin-bottom:18px">
     <div class="mod span12">
-      <div class="mh"><h3>每班人员配置</h3><span>单/双/三人标准配置 · 按班次统计（不拆个人）</span></div>
+      <div class="mh"><h3>每班人员配置</h3><span>涂覆 / 印刷 / 热封 分工序 · 分机台 · 单/双/三人配置（不拆个人）</span></div>
       <div id="dstaff"></div>
     </div>
   </div>
@@ -993,21 +1009,30 @@ function renderCoatTemp(n,d){
 function renderStaff(n,d){
   var box=document.getElementById('dstaff');if(!box)return;
   var s=d.staff;
-  if(!s||!s.shifts){box.innerHTML='<div class="muted">本月无人员配置数据</div>';return;}
-  function row(label,cnt,rate,color){
-    return '<div class="staffrow"><div class="sl">'+label+'</div>'+
-      '<div class="sbar"><i style="width:'+(rate!==null?(rate*100).toFixed(1):0)+'%;background:'+color+'"></i></div>'+
-      '<div class="sv">'+(rate!==null?pct(rate):'—')+'</div>'+
-      '<div class="sd">'+fmt(cnt,0)+' 班次</div></div>';
+  if(!s||!s.groups||!s.groups.length){box.innerHTML='<div class="muted">本月无人员配置数据</div>';return;}
+  var C={coat:'#3ad6d0',print:'#7aa2ff',seal:'#2ee6a8'};
+  function bar(cnt,cntrate,color,count){
+    return '<div class="stbar"><div class="l">'+cnt+'</div>'+
+      '<div class="bar"><i style="width:'+(cntrate!==null?(cntrate*100).toFixed(1):0)+'%;background:'+color+'"></i></div>'+
+      '<div class="v">'+(cntrate!==null?pct(cntrate):'—')+'</div>'+
+      '<div class="d">'+fmt(count,0)+'班</div></div>';
   }
-  var html='<div style="display:flex;gap:22px;flex-wrap:wrap;margin-bottom:13px">'+
-    '<div><div class="mini">总班次</div><div style="font-size:23px;font-weight:700;font-variant-numeric:tabular-nums">'+fmt(s.shifts,0)+'</div></div>'+
-    '<div><div class="mini">双人及以上配置率</div><div style="font-size:23px;font-weight:700;font-variant-numeric:tabular-nums">'+(s.dual_plus_rate!==null?pct(s.dual_plus_rate):'—')+'</div></div>'+
-    '<div><div class="mini">三人标准配置</div><div style="font-size:23px;font-weight:700;font-variant-numeric:tabular-nums">'+fmt(s.three,0)+' <span class="mini">班次</span></div></div></div>';
-  html+=row('三人配置',s.three,s.three_rate,'#2ee6a8');
-  html+=row('双人配置',s.two,s.two_rate,'#3ad6d0');
-  html+=row('单人配置',s.one,s.one_rate,'#ffb84d');
-  html+='<div class="mini" style="margin-top:11px">按班次统计主操/副操填写情况：三人＝主操+副操1+副操2齐全，双人＝主操+副操1，单人＝仅主操。主操为多人连写且不稳定，无法可靠拆分个人，故只做班次层面的配置结构，不排个人榜。</div>';
+  var html='';
+  s.groups.forEach(function(g){
+    var color=C[g.key]||'#7aa2ff';
+    html+='<div class="stgrp"><div class="stgh"><div class="stgi" style="background:'+color+'"></div>'+
+      '<b>'+g.name+'</b><span class="stgn">共 '+fmt(g.shifts,0)+' 班次 · '+g.machines.length+' 台机台 · 双人及以上配置率 '+(g.dual_plus_rate!==null?pct(g.dual_plus_rate):'—')+'</span></div>';
+    html+='<div class="staffgrid">';
+    g.machines.forEach(function(m){
+      html+='<div class="shiftcard"><div class="scname"><span class="dot" style="background:'+color+'"></span>'+m.name+' <span class="mini" style="margin-left:auto;font-weight:400">'+fmt(m.shifts,0)+'班</span></div>';
+      html+=bar('三人',m.three_rate,'#2ee6a8',m.three);
+      html+=bar('双人',m.two_rate,'#3ad6d0',m.two);
+      html+=bar('单人',m.one_rate,'#ffb84d',m.one);
+      html+='</div>';
+    });
+    html+='</div></div>';
+  });
+  html+='<div class="mini" style="margin-top:6px">分涂覆 / 印刷 / 热封三工序、工序内按机台统计。热封取主操/副操1/副操2，涂覆与印刷取当班人员/当班人员1/当班人员2：三人＝三人齐全，双人＝前两格，单人＝仅第一格。人员姓名多人连写且不稳定，无法可靠拆分个人，故只做班次层面的配置结构，不排个人榜。</div>';
   box.innerHTML=html;
 }
 function renderDev(n){
@@ -1468,7 +1493,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=716329;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=741836;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
