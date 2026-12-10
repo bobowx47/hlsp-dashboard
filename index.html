@@ -464,7 +464,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="f6ea8c55b6997ad91a2651c1fb512ea1"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="f271455f196a6a0e8710fe81844c1297"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -759,7 +759,7 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" id="sec-gsm" style="margin-bottom:18px">
     <div class="mod span12">
-      <div class="mh"><h3>质量 · 在线平方克重</h3><span>合计重量÷合计米数 · 开幅与圆织分开核算</span></div>
+      <div class="mh"><h3>质量 · 在线平方克重</h3><span>合计净重÷合计面积（每卷按类别幅宽）· 开幅与圆织分开核算</span></div>
       <div id="dgsm"></div>
     </div>
   </div>
@@ -882,7 +882,7 @@ function render(){showOverview();var rs=rows();
   var h='<table><thead><tr><th>公司</th><th>班次</th><th>净产量</th><th>班产<br>条/班</th><th>≥3.5万条<br>班次占比</th><th>废品数</th><th>废品率</th><th>阀页消耗<br>kg/万条</th><th>底条消耗<br>kg/万条</th><th>料耗<br>kg/万米</th><th>在线平方克重<br>g/m²</th><th>制袋机电耗<br>kWh/万条</th></tr></thead><tbody>';
   rs.forEach(function(x){var b=x.d.bag,c=x.d.coat,g=x.d.gsm;
    h+='<tr><td>'+x.n+'</td><td>'+b.shifts+'</td><td>'+fmt(b.net)+'</td><td>'+fmt(b.avg)+'</td><td>'+(b.hi35_rate!==null&&b.hi35_rate!==undefined?pct(b.hi35_rate)+' <span class="mini">'+fmt(b.hi35,0)+'/'+fmt(b.shifts,0)+'</span>':'—')+'</td><td>'+fmt(b.waste)+'</td><td>'+pill(b.rate)+'</td><td>'+fmt(b.valve_cons,2)+'</td><td>'+fmt(b.patch_cons,2)+'</td><td>'+fmt(c.consume,2)+'</td><td>'+(g&&g.gsm!==null?fmt(g.gsm,2):'—')+'</td><td>'+fmt(x.d.energy?x.d.energy.unit:null,1)+'</td></tr>'});
-  h+='</tbody><tfoot><tr><td>合计</td><td>'+S+'</td><td>'+fmt(N)+'</td><td>'+fmt(S?N/S:null)+'</td><td>'+(S?pct(H/S):'—')+' <span class="mini">'+fmt(H,0)+'/'+fmt(S,0)+'</span></td><td>'+fmt(W)+'</td><td>'+pct(W/P)+'</td><td colspan="4">电耗＝Σ制袋机用电÷Σ制袋机净产量（不含其他设备）；废品率＝Σ废品÷Σ总产量；阀页/底条消耗＝Σ使用量÷Σ净产量；比率均先求和再相除，非各行平均。≥3.5万条班次占比＝净产量≥3.5万的班次数÷总班次；平方克重＝合计重量÷合计米数（先求和再相除）；开幅不×2按500、圆织按实填幅宽×2</td><td>'+fmt(N&&K?K/N*10000:null,1)+'</td></tr></tfoot></table>';
+  h+='</tbody><tfoot><tr><td>合计</td><td>'+S+'</td><td>'+fmt(N)+'</td><td>'+fmt(S?N/S:null)+'</td><td>'+(S?pct(H/S):'—')+' <span class="mini">'+fmt(H,0)+'/'+fmt(S,0)+'</span></td><td>'+fmt(W)+'</td><td>'+pct(W/P)+'</td><td colspan="4">电耗＝Σ制袋机用电÷Σ制袋机净产量（不含其他设备）；废品率＝Σ废品÷Σ总产量；阀页/底条消耗＝Σ使用量÷Σ净产量；比率均先求和再相除，非各行平均。≥3.5万条班次占比＝净产量≥3.5万的班次数÷总班次；平方克重＝合计净重÷合计面积（先求和再相除）；每卷按其类别幅宽（拆分自「类别」）计算，开幅不×2、圆织×2</td><td>'+fmt(N&&K?K/N*10000:null,1)+'</td></tr></tfoot></table>';
   document.getElementById('table').innerHTML=h;
 }
 /* 页内内容目录：按详情页模块顺序，点击平滑滚动，滚动时高亮当前模块 */
@@ -1077,16 +1077,16 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
   var ed=document.getElementById('edetail');if(ed)ed.classList.remove('open');
   var et=document.getElementById('etoggle');if(et)et.textContent='▸ 展开用电明细（工序 / 机台 × 班次 / 24 小时）';
   var am=c.amounts, cols=[['聚丙烯',am['聚丙烯用量']],['聚乙烯',am['聚乙烯用量']],['改性料',am['改性料用量']],['其他',am['其他用量']]];
-  var g=d.gsm||{gsm:null,width:null,kg:0,meters:0,n:0,gsm_kf:null,gsm_zz:null,kf:0,kf_kg:0,kf_m:0,zz_n:0,zz_kg:0,zz_m:0,jie_added:0};
+  var g=d.gsm||{gsm:null,width:null,kg:0,meters:0,n:0,gsm_kf:null,gsm_zz:null,kf:0,kf_kg:0,kf_m:0,zz_n:0,zz_kg:0,zz_m:0,jie_added:0,area_kf:0,area_zz:0,catw_kf:0,catw_zz:0};
   // 管芯核扣说明：芜湖、宁昌按厂家（厂长 2026-12-09 定），其余 6 家用统一 3/8 口径
   var isWh=(n==='芜湖'||n==='宁昌');
   var coreNote=isWh?'开幅：新天下2.3kg/卷（不扣称重差异）；圆织按厂家管芯＋称重差异5kg：新天下7.7kg、有为9.7kg、东关9.7kg/卷':'开幅每卷扣管芯3kg，圆织每卷扣管芯3kg＋厂家称重差异5kg＝8kg';
   var zzDeductNote=isWh?'按厂家核扣/卷':'＝管芯3＋称重差异5/卷';
   document.getElementById('dgsm').innerHTML=
-   '<div class="gsmtop"><div class="mini">在线平方克重 · 合计重量÷合计米数（涂覆米数核减50；'+coreNote+'；圆织幅宽按均值，接卷不单列）<div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅500×'+fmt(g.kf_m)+'m ＋ 圆织'+fmt(g.width,1)+'×2×'+fmt(g.zz_m)+'m]':'该公司无可用布卷重量，暂不计算')+'</div></div><div class="gsmbig"><span class="gv">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'</span><span class="gu">g/m²</span></div></div>'+
+   '<div class="gsmtop"><div class="mini">在线平方克重 · 合计净重÷合计面积（每卷按类别幅宽，涂覆米数核减50；'+coreNote+'；接卷米数并入配对卷）<div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅面积 '+fmt(g.area_kf||0,0)+'m² ＋ 圆织面积 '+fmt(g.area_zz||0,0)+'m²]':'该公司无可用布卷重量，暂不计算')+'</div></div><div class="gsmbig"><span class="gv">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'</span><span class="gu">g/m²</span></div></div>'+
    '<div class="gsmrow">'+
-     sub('开幅布（不×2，500）',(g.gsm_kf!==null?fmt(g.gsm_kf,2):'—')+' g/m²','Σ'+fmt(g.kf_kg)+'kg（已扣管芯'+fmt(g.kf_core_deduct||0)+'kg）÷ '+fmt(g.kf_m)+'m')+
-     sub('圆织布（×2，'+fmt(g.width,1)+(g.width_note?' 按500兜底':' 幅宽均值')+'）',(g.gsm_zz!==null?fmt(g.gsm_zz,2):'—')+' g/m²','Σ'+fmt(g.zz_kg)+'kg（已核减'+fmt(g.zz_core_deduct||0)+'kg'+zzDeductNote+'）÷ '+fmt(g.zz_m)+'m')+
+     sub('开幅布（不×2，逐卷幅宽）',(g.gsm_kf!==null?fmt(g.gsm_kf,2):'—')+' g/m²','Σ'+fmt(g.kf_kg)+'kg（已扣管芯'+fmt(g.kf_core_deduct||0)+'kg）÷ 面积'+fmt(g.area_kf||0,0)+'m² · '+fmt(g.catw_kf||0,0)+'/'+fmt(g.kf,0)+'卷按类别幅宽')+
+     sub('圆织布（×2，逐卷幅宽）',(g.gsm_zz!==null?fmt(g.gsm_zz,2):'—')+' g/m²','Σ'+fmt(g.zz_kg)+'kg（已核减'+fmt(g.zz_core_deduct||0)+'kg'+zzDeductNote+'）÷ 面积'+fmt(g.area_zz||0,0)+'m² · '+fmt(g.catw_zz||0,0)+'/'+fmt(g.zz_n,0)+'卷按类别幅宽')+
      sub('布卷样本',fmt(g.n,0)+' 卷','开幅 '+fmt(g.kf,0)+' / 圆织 '+fmt(g.zz_n,0)+(g.jie_added?' · 接卷补 '+fmt(g.jie_added,0)+' 段':''))+
    '</div>';
   // 分厂家平方克重：芜湖、宁昌有 maker_gsm 数据时展示，其余 6 家隐藏整个面板
@@ -1095,7 +1095,7 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
     mkboard.style.display='block';
     var mg=d.maker_gsm, cv=mg._cover||{valid:0,assigned:0};
     var mkOrder=n==='宁昌'?['有为','新天下']:['有为','新天下','东关'];
-    var mh='<div class="mini" style="margin-bottom:10px">同口径（合计重量÷合计米数，'+coreNote+'、幅宽按印刷机均值、接卷按尾号并米数）· 厂家由机台投入涂覆机类别还原，开幅布全部归新天下　|　有效布卷 '+fmt(cv.valid,0)+' 卷，已归属 '+fmt(cv.assigned,0)+' 卷'+(cv.valid?(cv.assigned===cv.valid?'（100%）':'（'+Math.round(cv.assigned/cv.valid*100)+'%）'):'')+'</div>';
+    var mh='<div class="mini" style="margin-bottom:10px">同口径（合计净重÷合计面积，每卷按类别幅宽、'+coreNote+'、接卷按尾号并米数）· 厂家由机台投入涂覆机类别还原，开幅布全部归新天下　|　有效布卷 '+fmt(cv.valid,0)+' 卷，已归属 '+fmt(cv.assigned,0)+' 卷'+(cv.valid?(cv.assigned===cv.valid?'（100%）':'（'+Math.round(cv.assigned/cv.valid*100)+'%）'):'')+'</div>';
     mh+='<div class="gsmrow mkrow">';
     var f2=function(v){return v!==null&&v!==undefined?fmt(v,2):'—'};
     mkOrder.forEach(function(mk){
@@ -1104,12 +1104,12 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
       // 新天下：开幅、圆织分开显示（厂长 2026-12-09 要求）；其余厂家各自单卡
       if(mk==='新天下'){
         mh+=sub('新天下·开幅',(x.gsm_kf!==null?f2(x.gsm_kf):'—')+' g/m²',
-          'Σ'+fmt(x.kf_kg)+'kg（已扣管芯'+fmt(x.kf_core_deduct||0)+'kg）÷ '+fmt(x.kf_m)+'m · '+fmt(x.kf,0)+'卷');
+          'Σ'+fmt(x.kf_kg)+'kg（已扣管芯'+fmt(x.kf_core_deduct||0)+'kg）÷ 面积'+fmt(x.area_kf||0,0)+'m² · '+fmt(x.kf,0)+'卷');
         mh+=sub('新天下·圆织',(x.gsm_zz!==null?f2(x.gsm_zz):'—')+' g/m²',
-          'Σ'+fmt(x.zz_kg)+'kg（已核减'+fmt(x.zz_core_deduct||0)+'kg）÷ '+fmt(x.zz_m)+'m · '+fmt(x.zz_n,0)+'卷');
+          'Σ'+fmt(x.zz_kg)+'kg（已核减'+fmt(x.zz_core_deduct||0)+'kg）÷ 面积'+fmt(x.area_zz||0,0)+'m² · '+fmt(x.zz_n,0)+'卷');
         return;
       }
-      mh+=sub(mk,f2(x.gsm)+' g/m²',fmt(x.n,0)+'卷 · Σ'+fmt(x.kg)+'kg÷'+fmt(x.meters)+'m');
+      mh+=sub(mk,f2(x.gsm)+' g/m²',fmt(x.n,0)+'卷 · Σ'+fmt(x.kg)+'kg÷面积'+fmt(x.area_all||0,0)+'m²');
     });
     mh+='</div>';
     document.getElementById('dmakergsm').innerHTML=mh;
@@ -1509,7 +1509,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=750998;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=753678;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
