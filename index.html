@@ -415,8 +415,11 @@ html,body.ck-body{margin:0}
 /* 工序占比 */
 .ck-proc{display:flex;flex-direction:column;gap:8px}
 .ck-pr{font-size:11px}
-.ck-pr .t{display:flex;justify-content:space-between;margin-bottom:4px;color:#d08a9c}
-.ck-pr .t b{font-variant-numeric:tabular-nums;color:#ffc9d2}
+.ck-pr .t{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px;color:#d08a9c}
+.ck-pr .t span{white-space:nowrap}
+.ck-pr .t em{font-style:normal;font-size:10px;opacity:.78;font-variant-numeric:tabular-nums}
+.ck-pr .t b{font-variant-numeric:tabular-nums;color:#ffc9d2;white-space:nowrap}
+.ck-pr .t b small{font-size:9px;font-weight:400;opacity:.72}
 .ck-pr .bar{height:7px;border-radius:4px;background:rgba(255,95,117,.1);overflow:hidden}
 .ck-pr .bar i{display:block;height:100%;border-radius:4px}
 /* 趋势迷你条 */
@@ -461,7 +464,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="1b9af84a1d51bb0b09758ffbd9f0f4e4"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="f6ea8c55b6997ad91a2651c1fb512ea1"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -590,7 +593,7 @@ html.locked body>.wrap{visibility:hidden}
         <div class="ck-trend" id="ckTrend"></div>
       </div>
       <div class="ck-panel">
-        <div class="ck-pt"><h3>工序用电占比</h3><span>全厂电量 · kWh</span></div>
+        <div class="ck-pt"><h3>工序电耗</h3><span>制袋/涂覆/印刷 · 电耗与用电量</span></div>
         <div class="ck-proc" id="ckProc"></div>
       </div>
     </div>
@@ -1383,11 +1386,24 @@ function ckRender(){
     document.getElementById('ckTrend').innerHTML=mons.map(function(m,i){
       var h=mx?Math.max(6,Math.round(vals[i]/mx*62)):6;
       return '<div class="ck-tb"><div class="bv">'+(vals[i]?ckFmt(vals[i]/10000,0):'—')+'</div><div class="bb" style="height:'+h+'px"></div><div class="bl">'+parseInt(m.slice(5),10)+'月</div></div>'}).join('');
-    // 工序用电占比（八家合计）
-    var proc={},tk=0;rs.forEach(function(x){var e=x.d.energy;if(!e)return;(e.by_process||[]).forEach(function(p){proc[p.name]=(proc[p.name]||0)+p.kwh;tk+=p.kwh})});
-    var pc=[['#ff5f75','#c8102e'],['#ffb84d','#d99400'],['#ff8fa1','#e0243e'],['#ffb3bf','#a3122c']];
-    document.getElementById('ckProc').innerHTML=Object.keys(proc).sort(function(a,b){return proc[b]-proc[a]}).slice(0,4).map(function(k,i){
-      var sh=tk?proc[k]/tk:0;return '<div class="ck-pr"><div class="t"><span>'+k+'</span><b>'+ckFmt(proc[k],0)+' kWh · '+(sh*100).toFixed(1)+'%</b></div><div class="bar"><i style="width:'+(sh*100).toFixed(1)+'%;background:linear-gradient(90deg,'+pc[i%4][1]+','+pc[i%4][0]+')"></i></div></div>'}).join('')||'<div style="font-size:11px;color:#9a6070">暂无能耗数据</div>';
+    // 工序电耗（制袋/涂覆/印刷三工序，八家合计）
+    // 电耗=Σ电量÷Σ产量×10000（先求和再相除，不能平均各家单耗，厂长铁律）；
+    // 用电量=Σ电量；占比=该工序电量÷全厂电量。制袋单位 kWh/万条，涂覆/印刷 kWh/万米。
+    var proc={},tk=0;
+    rs.forEach(function(x){var e=x.d.energy;if(!e)return;(e.by_process||[]).forEach(function(p){
+      tk+=p.kwh||0;
+      if(p.name!=='制袋'&&p.name!=='涂覆'&&p.name!=='印刷')return;
+      var o=proc[p.name]||(proc[p.name]={kwh:0,qty:0,has:false});
+      o.kwh+=p.kwh||0;o.qty+=(p.qty||0);o.has=true})});
+    var ORDER=['制袋','涂覆','印刷'];
+    var pc=[['#ff5f75','#c8102e'],['#ffb84d','#d99400'],['#ff8fa1','#e0243e']];
+    document.getElementById('ckProc').innerHTML=ORDER.map(function(k,i){
+      var o=proc[k];if(!o||!o.has)return '';
+      var sh=tk?o.kwh/tk:0;
+      var unit=o.qty?o.kwh*10000/o.qty:null;
+      var suffix=(k==='制袋'?'条':'米');
+      var line='<div class="ck-pr"><div class="t"><span>'+k+' <em>'+ckFmt(o.kwh,0)+' kWh · '+(sh*100).toFixed(1)+'%</em></span><b>'+(unit===null?'—':ckFmt(unit,1))+' <small>kWh/万'+suffix+'</small></b></div><div class="bar"><i style="width:'+(sh*100).toFixed(1)+'%;background:linear-gradient(90deg,'+pc[i][1]+','+pc[i][0]+')"></i></div></div>';
+      return line}).join('')||'<div style="font-size:11px;color:#9a6070">暂无能耗数据</div>';
     // 地图节点 + 总部辐射线（以芜湖总部为核心）
     var maxNet=ckMonthMax(),others=rs.filter(function(x){return x.n!=='芜湖'});
     // 总部 → 各基地：金色实线 + 向外流动光点
@@ -1493,7 +1509,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=750005;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=750998;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
