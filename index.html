@@ -464,7 +464,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="f271455f196a6a0e8710fe81844c1297"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="849ff62f530a6d557b44d0d86dcb634d"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1083,7 +1083,7 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
   var coreNote=isWh?'开幅：新天下2.3kg/卷（不扣称重差异）；圆织按厂家管芯＋称重差异5kg：新天下7.7kg、有为9.7kg、东关9.7kg/卷':'开幅每卷扣管芯3kg，圆织每卷扣管芯3kg＋厂家称重差异5kg＝8kg';
   var zzDeductNote=isWh?'按厂家核扣/卷':'＝管芯3＋称重差异5/卷';
   document.getElementById('dgsm').innerHTML=
-   '<div class="gsmtop"><div class="mini">在线平方克重 · 合计净重÷合计面积（每卷按类别幅宽，涂覆米数核减50；'+coreNote+'；接卷米数并入配对卷）<div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅面积 '+fmt(g.area_kf||0,0)+'m² ＋ 圆织面积 '+fmt(g.area_zz||0,0)+'m²]':'该公司无可用布卷重量，暂不计算')+'</div></div><div class="gsmbig"><span class="gv">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'</span><span class="gu">g/m²</span></div></div>'+
+   '<div class="gsmtop"><div class="mini">在线平方克重 · 合计净重÷合计面积（每卷按类别幅宽；宽幅布按标称一半530×2；涂覆米数核减50；'+coreNote+'；接卷米数并入配对卷）<div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅面积 '+fmt(g.area_kf||0,0)+'m² ＋ 圆织面积 '+fmt(g.area_zz||0,0)+'m²]':'该公司无可用布卷重量，暂不计算')+'</div></div><div class="gsmbig"><span class="gv">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'</span><span class="gu">g/m²</span></div></div>'+
    '<div class="gsmrow">'+
      sub('开幅布（不×2，逐卷幅宽）',(g.gsm_kf!==null?fmt(g.gsm_kf,2):'—')+' g/m²','Σ'+fmt(g.kf_kg)+'kg（已扣管芯'+fmt(g.kf_core_deduct||0)+'kg）÷ 面积'+fmt(g.area_kf||0,0)+'m² · '+fmt(g.catw_kf||0,0)+'/'+fmt(g.kf,0)+'卷按类别幅宽')+
      sub('圆织布（×2，逐卷幅宽）',(g.gsm_zz!==null?fmt(g.gsm_zz,2):'—')+' g/m²','Σ'+fmt(g.zz_kg)+'kg（已核减'+fmt(g.zz_core_deduct||0)+'kg'+zzDeductNote+'）÷ 面积'+fmt(g.area_zz||0,0)+'m² · '+fmt(g.catw_zz||0,0)+'/'+fmt(g.zz_n,0)+'卷按类别幅宽')+
@@ -1509,7 +1509,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=753678;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=753680;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
