@@ -536,7 +536,7 @@ body.ck-mode .wrap{display:none!important}
 @media(max-width:1200px){.ckc-tbl{font-size:10px}.ckc-tbl th,.ckc-tbl td{padding:5px 4px}}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="8e83fe4f94655d41103be3a3234f8bfe"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="4a094fbf86e4cf6cf9d7f4028e547936"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1376,9 +1376,9 @@ function buildBagCons(bc){
   var foot='<div class="gsmrow" style="margin-top:4px">'+
     sub('物料合计',f1(bc.mat_kg,0)+' kg','布重 ＋ 贴片 ＋ 阀页')+
     sub('制袋机净产量（分母）',f1(bc.net_out,0)+' 条','制袋机主表「净产量」合计（已扣废品）')+
-    sub('印刷米数明细行',f1(bc.inv_rows,0)+' 行','机投制袋机表 · 仅计袋数>0的布卷明细行'+(bc.sum_rows?'，已排除'+f1(bc.sum_rows,0)+'行班组汇总':'') )+
+    sub('印刷米数明细行',f1(bc.inv_rows,0)+' 行','机投制袋机表 · 仅计班组规格非空的布卷明细行'+(bc.sum_rows?'，已排除'+f1(bc.sum_rows,0)+'行整班汇总':'') )+
   '</div>';
-  var note='<div class="mini" style="margin:8px 0 4px">口径：分母＝制袋机主表「净产量」合计（已扣废品，不用总产量）；印刷米数取「机台投入制袋机」表（截图红箭头列）、只累加袋数>0的布卷明细行（班组规格空、袋数空的整班汇总行已排除，避免重复统计）；幅宽取印刷机幅宽均值，宝鸡按 500mm 兜底，广元/昌江无幅宽则整项显示「—」不估算；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2，与平方克重口径一致，先求和再相除、不取平均。</div>';
+  var note='<div class="mini" style="margin:8px 0 4px">口径：分母＝制袋机主表「净产量」合计（已扣废品，不用总产量）；印刷米数取「机台投入制袋机」表（截图红箭头列）、只累加班组规格非空的布卷明细行（规格空的整班汇总行已排除，避免重复统计；不按袋数过滤，因江华/英德真实布卷袋数列常空）；幅宽取印刷机幅宽均值，宝鸡按 500mm 兜底，广元/昌江无幅宽则整项显示「—」不估算；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2，与平方克重口径一致，先求和再相除、不取平均。</div>';
   return big+parts+foot+note;
 }
 function buildCoatGsm(cg){
@@ -1770,7 +1770,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=773359;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=773301;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
