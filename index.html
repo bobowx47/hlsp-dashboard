@@ -520,9 +520,23 @@ body.ck-mode .wrap{display:none!important}
 .ckc-slg{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:#8fc0c6;margin-top:9px}
 .ckc-slg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 @media(max-width:1050px){.ckc-grid{grid-template-columns:1fr}}
+/* 规整汇总指标表（厂长 12-11 定：要表格不要花哨图表） */
+.ckc-tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.ckc-tbl th,.ckc-tbl td{border:1px solid rgba(58,214,208,.16);padding:8px 7px;text-align:center}
+.ckc-tbl thead tr.grp th{background:rgba(14,124,138,.30);color:#9ceef0;font-weight:700;letter-spacing:.06em;border-bottom:2px solid rgba(58,214,208,.42)}
+.ckc-tbl thead tr.col th{background:rgba(10,50,64,.72);color:#bff4f6;font-weight:600;font-size:11px}
+.ckc-tbl thead tr.col th small{display:block;color:#5fa8b0;font-weight:400;font-size:9px;margin-top:2px}
+.ckc-tbl tbody td{color:#dff8fa}
+.ckc-tbl tbody tr:nth-child(even){background:rgba(10,50,64,.30)}
+.ckc-tbl tbody tr:hover{background:rgba(58,214,208,.12)}
+.ckc-tbl td.nm{text-align:left;color:#9ceef0;font-weight:700;cursor:pointer;white-space:nowrap}
+.ckc-tbl td.nm:hover{text-decoration:underline}
+.ckc-tbl td.na{color:#3f5c66}
+.ckc-tbl tfoot td{background:rgba(14,124,138,.26);color:#fff;font-weight:700;border-top:2px solid rgba(58,214,208,.45)}
+@media(max-width:1200px){.ckc-tbl{font-size:10px}.ckc-tbl th,.ckc-tbl td{padding:5px 4px}}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="30c7bb84877bac8f3276f3414a34a61f"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="fc2ae532fb53a83a8c3dd02635fcaf9f"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -733,27 +747,10 @@ html.locked body>.wrap{visibility:hidden}
   </div>
 
   <div class="ckc-panel" style="margin-top:14px">
-    <div class="ckc-pt"><h3>消耗指标总览 · 八家对照</h3><span>单位见右列 · 色深＝该指标数值相对高低 · 点公司名下钻</span></div>
-    <div id="ckcMatrix"></div>
+    <div class="ckc-pt"><h3>八家公司 · 汇总指标对比</h3><span>均为各分公司已汇总口径 · 点公司名下钻明细</span></div>
+    <div id="ckcTable"></div>
   </div>
-
-  <div class="ckc-grid">
-    <div class="ckc-panel"><div class="ckc-pt"><h3>制袋机物料消耗</h3><span>(布＋贴片＋阀页)÷净产量</span></div><div id="ckcBag"></div></div>
-    <div class="ckc-panel"><div class="ckc-pt"><h3>涂覆机料耗</h3><span>四类用量合计÷净产量</span></div><div id="ckcCoat"></div></div>
-  </div>
-  <div class="ckc-grid">
-    <div class="ckc-panel"><div class="ckc-pt"><h3>在线平方克重</h3><span>原布克重 g/m² · 开幅/圆织分开</span></div><div id="ckcGsm"></div></div>
-    <div class="ckc-panel"><div class="ckc-pt"><h3>涂层克重</h3><span>涂层消耗÷幅宽÷2×100</span></div><div id="ckcCoatGsm"></div></div>
-  </div>
-  <div class="ckc-grid">
-    <div class="ckc-panel"><div class="ckc-pt"><h3>制袋机单耗</h3><span>Σ制袋机用电÷Σ净产量</span></div><div id="ckcEnergy"></div></div>
-    <div class="ckc-panel"><div class="ckc-pt"><h3>辅料消耗</h3><span>阀页 / 底条(贴片) kg/万条</span></div><div id="ckcAux"></div></div>
-  </div>
-  <div class="ckc-grid">
-    <div class="ckc-panel"><div class="ckc-pt"><h3>涂覆四类用量结构</h3><span>聚丙烯/聚乙烯/改性料/其他 · 占比</span></div><div id="ckcCoatMix"></div></div>
-    <div class="ckc-panel"><div class="ckc-pt"><h3>制袋机物料构成</h3><span>印刷布 / 贴片 / 阀页 · 占比</span></div><div id="ckcBagMix"></div></div>
-  </div>
-  <div class="ck-foot" style="color:#5fa8b0">全部指标取看板既有口径 · 先求和再相除、非各厂平均 · 数值越高色越深 · 广元/昌江无幅宽项显示「—」不估算 · 点公司下钻机台明细</div>
+  <div class="ck-foot" style="color:#5fa8b0">数据来自各分公司汇总 · 比率类指标均先求和再相除、非各厂平均 · 合计行的制袋机物料消耗、涂层克重仅含6家（广元/昌江无幅宽不参与），其余指标含全部8家 · 广元/昌江无幅宽项显示「—」不估算 · 数据截止以顶部为准</div>
 </div>
 </div>
 
@@ -1626,127 +1623,88 @@ function ckSwitch(toCockpit){
   document.getElementById('cockpit').hidden=!CK_MODE;
   if(CK_MODE){ckRender();window.scrollTo(0,0)}
 }
-/* ===== 各公司消耗对比界面 ===== */
-var CKMETRICS=[
-  {k:'制袋机物料消耗',u:'kg/万条',key:'bagcons',dg:1,good:'low'},
-  {k:'涂覆机料耗',u:'kg/万米',key:'coat',dg:1,good:'low'},
-  {k:'在线平方克重',u:'g/m²',key:'gsm',dg:1,good:'mid'},
-  {k:'涂层克重',u:'g/m²',key:'coatgsm',dg:1,good:'mid'},
-  {k:'制袋机单耗',u:'kWh/万条',key:'energy',dg:1,good:'low'},
-  {k:'阀页消耗',u:'kg/万条',key:'valve',dg:2,good:'low'},
-  {k:'底条消耗',u:'kg/万条',key:'patch',dg:2,good:'low'}
+/* ===== 各公司消耗对比界面（深色大屏 + 汇总指标表，厂长12-11定：要表格不要图表） ===== */
+var CKCOLS=[
+  {k:'net',     t:'净产量',        u:'条',       dg:0, g:0},
+  {k:'rate',    t:'废品率',        u:'%',        dg:2, g:0, pct:true},
+  {k:'bagcons', t:'制袋机物料消耗', u:'kg/万条',  dg:2, g:1},
+  {k:'valve',   t:'阀页消耗',      u:'kg/万条',  dg:2, g:1},
+  {k:'patch',   t:'底条消耗',      u:'kg/万条',  dg:2, g:1},
+  {k:'energy',  t:'制袋机单耗',    u:'kWh/万条', dg:1, g:1},
+  {k:'coat',    t:'涂覆机料耗',    u:'kg/万米',  dg:2, g:2},
+  {k:'gsm',     t:'在线平方克重',  u:'g/m²',     dg:2, g:2},
+  {k:'coatgsm', t:'涂层克重',      u:'g/m²',     dg:2, g:2}
 ];
-function ckcVal(x,key){
+var CKGROUPS=[{t:'生产',n:2},{t:'制袋机消耗',n:4},{t:'涂覆与克重',n:3}];
+function ckcNum(v){return (v===null||v===undefined||! Number.isFinite(Number(v)))?null:Number(v)}
+function ckcVal(x,k){
   var d=x.d;if(!d)return null;
-  switch(key){
-    case 'bagcons':return (d.bag_cons&&d.bag_cons.consume!=null)?d.bag_cons.consume:null;
-    case 'coat':return (d.coat&&d.coat.consume!=null)?d.coat.consume:null;
-    case 'gsm':return (d.gsm&&d.gsm.gsm!=null)?d.gsm.gsm:null;
-    case 'coatgsm':return (d.coat_gsm&&d.coat_gsm.total!=null)?d.coat_gsm.total:null;
-    case 'energy':return (d.energy&&d.energy.unit!=null)?d.energy.unit:null;
-    case 'valve':return (d.bag&&d.bag.valve_cons!=null)?d.bag.valve_cons:null;
-    case 'patch':return (d.bag&&d.bag.patch_cons!=null)?d.bag.patch_cons:null;
+  switch(k){
+    case 'net':     return ckcNum(d.bag&&d.bag.net);
+    case 'rate':    return ckcNum(d.bag&&d.bag.rate);
+    case 'bagcons': return ckcNum(d.bag_cons&&d.bag_cons.consume);
+    case 'valve':   return ckcNum(d.bag&&d.bag.valve_cons);
+    case 'patch':   return ckcNum(d.bag&&d.bag.patch_cons);
+    case 'energy':  return ckcNum(d.energy&&d.energy.unit);
+    case 'coat':    return ckcNum(d.coat&&d.coat.consume);
+    case 'gsm':     return ckcNum(d.gsm&&d.gsm.gsm);
+    case 'coatgsm': return ckcNum(d.coat_gsm&&d.coat_gsm.total);
   }
   return null;
 }
-function ckConsRows(){
-  var rs=CK_COMPANIES.map(function(c){return {n:c[0],d:D.data[c[0]]&&D.data[c[0]][cur]}}).filter(function(x){return x.d});
-  return rs;
-}
-function ckcBar(rows,key,dg,good){
-  var vals=rows.map(function(x){return {n:x.n,v:ckcVal(x,key)}}).filter(function(x){return x.v!==null});
-  if(!vals.length)return '<div style="font-size:11px;color:#5fa8b0">无数据</div>';
-  var mx=Math.max.apply(null,vals.map(function(x){return x.v}));
-  var mn=Math.min.apply(null,vals.map(function(x){return x.v}));
-  var html='';
-  vals.sort(function(a,b){return b.v-a.v}).forEach(function(x,i){
-    var frac=mx?(x.v/mx*100):0;
-    var cls=(good==='low'&&i===0)?'hi':'';
-    var tag=(good==='low'&&i===0)?'<span style="color:#ff8fa1;font-size:9px;margin-left:5px">高</span>':
-            ((good==='low'&&i===vals.length-1&&vals.length>2)?'<span style="color:#3ad6d0;font-size:9px;margin-left:5px">省</span>':'');
-    html+='<div class="ckc-row" onclick="ckDrill2(\''+x.n+'\')"><span class="rn">'+x.n+'</span>'+
-      '<span class="rt"><i class="'+cls+'" style="width:'+frac.toFixed(1)+'%"></i></span>'+
-      '<span class="rv">'+ckFmt(x.v,dg)+'<small>'+'</small>'+tag+'</span></div>';
+/* 合计：严格先求和再相除（厂长铁律），与明细看板概览表同口径 */
+function ckcTotals(rs){
+  var t={net:0,total:0,waste:0,bcM:0,bcN:0,valve:0,patch:0,kwh:0,coatA:0,coatN:0,gsmKg:0,gsmArea:0,cgA:0,cgDen:0};
+  rs.forEach(function(x){var d=x.d,b=d.bag||{};
+    t.net+=b.net||0;t.total+=b.total||0;t.waste+=b.waste||0;
+    t.valve+=b.valve||0;t.patch+=b.patch||0;
+    if(d.energy)t.kwh+=d.energy.bag_kwh||0;
+    if(d.bag_cons&&d.bag_cons.mat_kg!=null&&d.bag_cons.net_out){t.bcM+=d.bag_cons.mat_kg;t.bcN+=d.bag_cons.net_out}
+    if(d.coat){t.coatA+=d.coat.amount_total||0;t.coatN+=d.coat.net||0}
+    if(d.gsm){t.gsmKg+=(d.gsm.kg||0)*1000;t.gsmArea+=d.gsm.area_all||0}
+    if(d.coat_gsm&&d.coat_gsm.total!=null&&d.coat_gsm.width&&d.coat){
+      t.cgA+=d.coat.amount_total||0;t.cgDen+=(d.coat.net||0)*(d.coat_gsm.width/1000)*2;
+    }
   });
-  return '<div class="ckc-rows">'+html+'</div>';
-}
-function ckcMixStack(rows,kind){
-  var segs=[],html='';
-  if(kind==='coat'){
-    segs=[['聚丙烯','#3ad6d0'],['聚乙烯','#ffcf5f'],['改性料','#ff8fa1'],['其他','#6a8fa8']];
-    var keys=['聚丙烯用量','聚乙烯用量','改性料用量','其他用量'];
-    rows.forEach(function(x){
-      var am=(x.d.coat&&x.d.coat.amounts)||{},vs=keys.map(function(k){return Number(am[k])||0}),tot=vs.reduce(function(a,b){return a+b},0);
-      if(!tot)return;
-      var bars=vs.map(function(v,i){return '<i style="width:'+(v/tot*100).toFixed(1)+'%;background:'+segs[i][1]+'" title="'+segs[i][0]+' '+ckFmt(v,0)+' kg"></i>'}).join('');
-      html+='<div class="ckc-sr"><span class="sn">'+x.n+'</span><span class="ckc-sbar">'+bars+'</span><span class="ckc-sval">'+ckFmt(tot,0)+'<small> kg</small></span></div>';
-    });
-  }else{
-    segs=[['印刷布','#3ad6d0'],['贴片','#ffcf5f'],['阀页','#ff8fa1']];
-    rows.forEach(function(x){
-      var bc=x.d.bag_cons,ba=x.d.bag;
-      if(!bc||bc.mat_kg==null||!ba)return;
-      var cloth=bc.cloth_kg||0,pian=ba.patch||0,fa=ba.valve||0,vs=[cloth,pian,fa],tot=bc.mat_kg;
-      if(!tot)return;
-      var bars=vs.map(function(v,i){return '<i style="width:'+(v/tot*100).toFixed(1)+'%;background:'+segs[i][1]+'" title="'+segs[i][0]+' '+ckFmt(v,0)+' kg"></i>'}).join('');
-      html+='<div class="ckc-sr"><span class="sn">'+x.n+'</span><span class="ckc-sbar">'+bars+'</span><span class="ckc-sval">'+ckFmt(tot,0)+'<small> kg</small></span></div>';
-    });
-  }
-  if(!html)return '<div style="font-size:11px;color:#5fa8b0">无数据</div>';
-  var lg='<div class="ckc-slg">'+segs.map(function(s){return '<span><i style="background:'+s[1]+'"></i>'+s[0]+'</span>'}).join('')+'</div>';
-  return '<div class="ckc-stack">'+html+'</div>'+lg;
+  return {
+    net:t.net,
+    rate:t.total?t.waste/t.total:null,
+    bagcons:t.bcN?t.bcM/t.bcN*10000:null,
+    valve:t.net?t.valve/t.net*10000:null,
+    patch:t.net?t.patch/t.net*10000:null,
+    energy:t.net?t.kwh/t.net*10000:null,
+    coat:t.coatN?t.coatA/t.coatN*10000:null,
+    gsm:t.gsmArea?t.gsmKg/t.gsmArea:null,
+    coatgsm:t.cgDen?t.cgA*1000/t.cgDen:null
+  };
 }
 function ckRenderCons(){
   try{
-    var rs=ckConsRows();
-    document.getElementById('ckcCut').textContent='数据截止 '+D.meta.cutoff;
-    // 月份下拉（与主页联动）
+    var rs=CK_COMPANIES.map(function(c){return {n:c[0],d:D.data[c[0]]&&D.data[c[0]][cur]}}).filter(function(x){return x.d});
+    document.getElementById('ckcCut').textContent='截止 '+D.meta.cutoff;
     var sel=document.getElementById('ckcMonth');
     if(sel&&!sel.options.length){
       D.meta.months.slice().reverse().forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o)});
       var oa=document.createElement('option');oa.value='ALL';oa.textContent='全部累计';sel.appendChild(oa);
     }
-    if(sel){sel.value=cur;sel.onchange=function(){cur=this.value;
-      var hs=document.getElementById('ckMonth');if(hs)hs.value=cur;
-      var s=document.getElementById('month');if(s)s.value=cur;
-      if(typeof render==='function')render();ckRender();ckRenderCons()}};
-    // 总览矩阵
-    var h='<table class="ckc-mt"><thead><tr><th style="text-align:left">公司</th>';
-    CKMETRICS.forEach(function(m){h+='<th>'+m.k+'<br><span style="font-weight:400;opacity:.7">'+m.u+'</span></th>'});
+    if(sel){sel.value=cur;sel.onchange=function(){cur=this.value;var hs=document.getElementById('ckMonth');if(hs)hs.value=cur;
+      var s=document.getElementById('month');if(s)s.value=cur;if(typeof render==='function')render();ckRender();ckRenderCons()}};
+    var fm=function(v,c){return (v===null||v===undefined)?'<td class="na">—</td>':'<td>'+ckFmt(c.pct?v*100:v,c.dg)+'</td>'};
+    var T=ckcTotals(rs);
+    var h='<table class="ckc-tbl"><thead><tr class="grp"><th rowspan="2" style="text-align:left">公司</th>';
+    CKGROUPS.forEach(function(g){h+='<th colspan="'+g.n+'">'+g.t+'</th>'});
+    h+='</tr><tr class="col">';
+    CKCOLS.forEach(function(c){h+='<th>'+c.t+'<small>'+c.u+'</small></th>'});
     h+='</tr></thead><tbody>';
-    var colMax={},colMin={};
-    CKMETRICS.forEach(function(m){
-      var vs=rs.map(function(x){return ckcVal(x,m.key)}).filter(function(v){return v!==null});
-      colMax[m.key]=vs.length?Math.max.apply(null,vs):0;colMin[m.key]=vs.length?Math.min.apply(null,vs):0;
-    });
     rs.forEach(function(x){
-      h+='<tr><td class="nm" style="cursor:pointer;color:#9ceef0" onclick="ckDrill2(\''+x.n+'\')">'+x.n+'</td>';
-      CKMETRICS.forEach(function(m){
-        var v=ckcVal(x,m.key),bg='',fg='';
-        if(v===null){h+='<td style="color:#3f5c66">—</td>';return}
-        var rng=colMax[m.key]-colMin[m.key],t=rng?(v-colMin[m.key])/rng:0.5;
-        bg='background:rgba(58,214,208,'+(0.06+t*0.3).toFixed(2)+')';
-        var hot=(m.good==='low'&&v===colMax[m.key]&&colMax[m.key]!==colMin[m.key]);
-        if(hot)bg='background:rgba(200,16,46,.28)';
-        fg=hot?'color:#ffb3bf':'';
-        h+='<td style="'+bg+';'+fg+'">'+ckFmt(v,m.dg)+'</td>';
-      });
+      h+='<tr><td class="nm" onclick="ckDrill2(\''+x.n+'\')">'+x.n+'</td>';
+      CKCOLS.forEach(function(c){h+=fm(ckcVal(x,c.k),c)});
       h+='</tr>';
     });
-    h+='</tbody></table>';
-    document.getElementById('ckcMatrix').innerHTML=h;
-    // 各分组条形
-    document.getElementById('ckcBag').innerHTML=ckcBar(rs,'bagcons',1,'low');
-    document.getElementById('ckcCoat').innerHTML=ckcBar(rs,'coat',1,'low');
-    document.getElementById('ckcGsm').innerHTML=ckcBar(rs,'gsm',1,'mid');
-    document.getElementById('ckcCoatGsm').innerHTML=ckcBar(rs,'coatgsm',1,'mid');
-    document.getElementById('ckcEnergy').innerHTML=ckcBar(rs,'energy',1,'low');
-    document.getElementById('ckcAux').innerHTML=
-      '<div style="font-size:10px;color:#8fc0c6;margin-bottom:5px">阀页消耗</div>'+ckcBar(rs,'valve',2,'low')+
-      '<div style="font-size:10px;color:#8fc0c6;margin:10px 0 5px">底条（贴片）消耗</div>'+ckcBar(rs,'patch',2,'low');
-    // 结构堆叠
-    document.getElementById('ckcCoatMix').innerHTML=ckcMixStack(rs,'coat');
-    document.getElementById('ckcBagMix').innerHTML=ckcMixStack(rs,'bag');
+    h+='</tbody><tfoot><tr><td class="nm" style="cursor:default">八家合计</td>';
+    CKCOLS.forEach(function(c){h+=fm(T[c.k],c)});
+    h+='</tr></tfoot></table>';
+    document.getElementById('ckcTable').innerHTML=h;
   }catch(e){console.error('ckRenderCons',e)}
 }
 function ckConsOpen(){
