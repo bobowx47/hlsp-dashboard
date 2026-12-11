@@ -609,7 +609,7 @@ body.ck-mode .wrap{display:none!important}
 @media(max-width:720px){.ckm-grid{grid-template-columns:1fr}}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="7b80d0ee7b854424600d5bdab3e48550"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="8a15c78b84c02918487d546af906e407"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1876,8 +1876,11 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=773310;
-  // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=773301;
+  var ENC_SHA='768ffff35caf81d910fb28844df3119b58c718c26ec941ae5f00a91a12f1ee69', CHUNK_VER='768ffff35caf81d9', CHUNK_N=12;
+  // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
+  // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
+  // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
     'https://cdn.jsdelivr.net/gh/bobowx47/hlsp-dashboard@main/',
@@ -2001,6 +2004,38 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       return resp.arrayBuffer();
     },function(err){if(timer)clearTimeout(timer);throw err;});
   }
+  // SHA256 整文校验：挡住"长度对但内容错"的混血密文（CDN 混旧片段 / 下载错位）
+  function shaOK(ab){
+    if(!ENC_SHA||!crypto.subtle.digest)return Promise.resolve(true);
+    return crypto.subtle.digest('SHA-256',ab).then(function(d){
+      var h='',u=new Uint8Array(d);for(var i=0;i<u.length;i++)h+=('0'+u[i].toString(16)).slice(-2);
+      return h===ENC_SHA;
+    }).catch(function(){return false});
+  }
+  // 物理分片下载：每个小文件 ~64KB，路径带版本号 → CDN 无旧缓存；单文件失败重试 2 次。
+  // 全部拼好后同时校验"总长度==ENC_SIZE"和"SHA256==ENC_SHA"，双保险杜绝截断/混血。
+  function chunkLine(base,ver){
+    var dir='data/enc/', parts=new Array(CHUNK_N);
+    function grab(i){
+      var name=(i<10?'0':'')+i+'.bin';
+      return fetchTO(base+dir+name+'?v='+encodeURIComponent(CHUNK_VER),12000,{cache:'no-store'}).then(function(ab){
+        if(!ab||ab.byteLength<1)throw new Error('空分片'+i);
+        parts[i]=new Uint8Array(ab);
+      });
+    }
+    var jobs=[];
+    for(var i=0;i<CHUNK_N;i++)(function(k){
+      jobs.push(grab(k).catch(function(){return grab(k)}).catch(function(){return grab(k)})); // 每片重试2次
+    })(i);
+    return Promise.all(jobs).then(function(){
+      var total=0,i;
+      for(i=0;i<CHUNK_N;i++){if(!parts[i])throw new Error('缺分片'+i);total+=parts[i].length}
+      if(total!==ENC_SIZE)throw new Error('分片总长不符');
+      var out=new Uint8Array(total),off=0;
+      for(i=0;i<CHUNK_N;i++){out.set(parts[i],off);off+=parts[i].length}
+      return shaOK(out.buffer).then(function(ok){if(!ok)throw new Error('分片校验失败');return out.buffer});
+    });
+  }
   // 整文件下载（单条线路）
   function wholeLine(base,q){return fetchTO(base+'data/dashboard.enc'+q,15000,{cache:'no-store'});}
   // 分段并行下载：把密文切成 6 段，各 100KB 左右，绕开大文件超时；服务器需支持 Range(206)
@@ -2032,18 +2067,22 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
   function fetchEnc(ver){
     var q='?v='+encodeURIComponent(ver||Date.now());
     var lines=[];
+    // ① 物理分片优先：3 CDN + 源站各一路，每路 12 个小文件并行（弱网最稳）
+    CDN_LIST.forEach(function(base){lines.push(chunkLine(base,ver))});
+    // ② 整文件 + Range 分段兜底（老浏览器/分片目录未生效时使用）
     CDN_LIST.forEach(function(base){
       lines.push(wholeLine(base,q));
-      if(!base)lines.push(partLine(base,q,ENC_SIZE)); // 源站分段兜底
+      if(!base)lines.push(partLine(base,q,ENC_SIZE));
     });
-    lines.push(partLine(CDN_LIST[0],q,ENC_SIZE)); // CDN 分段也试一条
-    lines.push(partLine(CDN_LIST[1],q,ENC_SIZE)); // fastly 分段再试一条
-    msg.textContent='正在下载加密数据（多线路加速）…';
-    // 每条线路先做"长度==本页密文长度"校验：长度不符即判该线路失败（多半是 CDN 旧缓存）
+    lines.push(partLine(CDN_LIST[0],q,ENC_SIZE));
+    lines.push(partLine(CDN_LIST[1],q,ENC_SIZE));
+    msg.textContent='正在下载加密数据（分片加速）…';
+    // 每条线路必须同时满足"长度==本页密文长度"且"SHA256 与本页一致"——
+    // 只校验长度会放过 CDN 混旧片段拼出的混血密文（长度对、内容错）→ AES-GCM OperationError。
     function checked(p){
       return p.then(function(ab){
         if(!ab||ab.byteLength!==ENC_SIZE)throw new Error('线路数据版本不符');
-        return ab;
+        return shaOK(ab).then(function(ok){if(!ok)throw new Error('线路校验失败');return ab});
       });
     }
     return new Promise(function(resolve,reject){
