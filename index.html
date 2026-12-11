@@ -464,7 +464,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="b2286a2a73bc49b375c7bca2411d0717"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="a96172bdb72a697000d1d23f99259ed2"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1273,13 +1273,13 @@ function buildCoatGsm(cg){
   };
   var w=cg.width;
   var wfmt=(w===null||w===undefined)?'无幅宽':fmt(w,1);
-  return '<div class="subhead" style="margin:10px 0 7px">涂层克重 · g/m²（涂层消耗÷平均幅宽÷系数×100）</div>'+
+  return '<div class="subhead" style="margin:10px 0 7px">涂层克重 · g/m²（涂层消耗÷平均幅宽÷2×100）</div>'+
     '<div class="gsmrow" style="margin-top:0;margin-bottom:4px">'+
       one('综合（总料耗）',tv,'#4a6fa5','总料耗÷幅宽 '+wfmt+'÷2×100')+
-      one('开幅布（单层·不除2）',kv,'#2f6fa8','开幅料耗÷500×100')+
-      one('圆织布（筒布·除2）',zv,'#c8102e','圆织料耗÷幅宽 '+wfmt+'÷2×100')+
+      one('开幅布（双面）',kv,'#2f6fa8','开幅料耗÷500÷2×100')+
+      one('圆织布（双面）',zv,'#c8102e','圆织料耗÷幅宽 '+wfmt+'÷2×100')+
     '</div>'+
-    '<div class="mini" style="margin:2px 0 10px">涂层克重＝每平方米布料的涂层料克数。开幅布为单层、不除2；圆织布为筒布双面、除2，故开幅数值约为圆织的两倍属正常（口径不同，不宜直接比大小）。平均幅宽取印刷机幅宽均值，开幅按 500mm；无幅宽的公司对应项显示「—」、不估算。</div>';
+    '<div class="mini" style="margin:2px 0 10px">涂层克重＝每平方米布料的涂层料克数（g/m²）。开幅布、圆织布均正反两面涂覆、两面都用料，统一按双面÷2计算，两者同一量级、可直接比较。平均幅宽取印刷机幅宽均值，开幅按 500mm；无幅宽的公司对应项显示「—」、不估算。</div>';
 }
 function buildCoatCloth(g){
   if(!g)return '';
@@ -1551,7 +1551,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=769738;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=769441;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
