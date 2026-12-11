@@ -464,7 +464,7 @@ body.ck-mode .wrap{display:none!important}
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="a96172bdb72a697000d1d23f99259ed2"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="b9ed0146d5b5271c269f058d0594e381"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -779,6 +779,12 @@ html.locked body>.wrap{visibility:hidden}
       <div id="dprint"></div>
     </div>
   </div>
+  <div class="board" id="sec-bagcons" style="margin-bottom:18px">
+    <div class="mod span12">
+      <div class="mh"><h3>制袋机 · 物料消耗</h3><span>印刷布 + 贴片 + 阀页 ÷ 热封机总产量 · kg/万条</span></div>
+      <div id="dbagcons"></div>
+    </div>
+  </div>
   <div class="sec" id="sec-energy">
     <div class="sec-h"><h2>机台用电 · 概览</h2><span>制袋机单耗见上方 KPI · 此处为全厂各工序用电分布</span></div>
     <div class="panel">
@@ -902,7 +908,7 @@ var TOC_ICONS={
   users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
 };
 // [锚点id, 名称, 图标, 分组]
-var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-ctemp','涂覆温度曲线','thermo','现场管理'],['sec-staff','每班人员配置','users','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
+var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-ctemp','涂覆温度曲线','thermo','现场管理'],['sec-staff','每班人员配置','users','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-bagcons','制袋机物料消耗','grid2','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
 var TOC_CUR='dkpi';
 function tocItems(){return TOC_ITEMS.filter(function(x){return x[0]!=='makerboard'||curName==='芜湖'||curName==='宁昌'})}
 function tocSvg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(TOC_ICONS[k]||'')+'</svg>'}
@@ -1125,6 +1131,7 @@ function showDetail(n){var d=D.data[n][cur],b=d.bag,c=d.coat,p=d.print,e=d.energ
    buildCoatCloth(g)+
    '<div class="mini" style="margin-bottom:4px">主用配料（原料 / 配比原文，一字不改） · 共 '+c.mix.length+' 种</div>'+
    (c.mix.length?c.mix.map(function(x){return '<div class="mix"><b>'+x.raw+'</b>　配比 '+x.ratio+'　<span class="muted">'+x.n+' 班</span></div>'}).join(''):'<div class="muted">本月无涂覆机数据</div>');
+  document.getElementById('dbagcons').innerHTML=buildBagCons(d.bag_cons);
   document.getElementById('dprint').innerHTML=
    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">'+
    sub('袋长均值',fmt(p.len_avg,1)+' mm',p.len_n+' 行有值')+
@@ -1259,6 +1266,24 @@ function buildCoatKind(ck){
       one('圆织布（双面）',zc,'#c8102e',zz.amt,zz.net)+
     '</div>'+
     '<div class="mini" style="margin:2px 0 10px">分子：四类用量按每班开幅/圆织涂布面积占比分摊（两面都用料、面积统一×2）；分母：与总料耗同口径的净产量，按涂覆米数占比分摊。Σ两布种用量＝用量合计、Σ两布种净产量＝总净产量，故加权料耗＝上方总料耗。圆织双面涂布面积占比高于其米数占比，料耗略高属正常。</div>';
+}
+function buildBagCons(bc){
+  if(!bc)return '<div class="muted">本月无制袋机投入数据</div>';
+  var f1=function(v,dg){return (v===null||v===undefined)?'—':fmt(v,dg===undefined?2:dg)};
+  var cv=bc.consume;
+  var big='<div class="gsmtop"><div class="mini">制袋机物料消耗 · 每生产 1 万条袋耗用的布料＋贴片＋阀页<div class="mini" style="margin-top:3px">（印刷米数×幅宽×2×(原布克重＋涂层克重) + 贴片 + 阀页）÷ 热封机总产量 × 10000</div></div><div class="gsmbig"><span class="gv">'+(cv===null||cv===undefined?'—':fmt(cv,2))+'</span><span class="gu">kg/万条</span></div></div>';
+  var parts='<div class="gsmrow" style="margin:6px 0 4px">'+
+    sub('① 印刷布重量',f1(bc.cloth_kg,0)+' kg','印刷米数 '+f1(bc.meters,0)+' m × 幅宽 '+f1(bc.width,1)+' mm ×2（筒布展开）× 克重 '+f1(bc.w_gsm)+'+'+f1(bc.c_gsm)+' g/m²')+
+    sub('② 贴片（底条）',f1(bc.pian,0)+' kg','制袋机主表「贴片使用量」合计')+
+    sub('③ 阀页',f1(bc.fa,0)+' kg','制袋机主表「阀页使用量」合计')+
+  '</div>';
+  var foot='<div class="gsmrow" style="margin-top:4px">'+
+    sub('物料合计',f1(bc.mat_kg,0)+' kg','布重 ＋ 贴片 ＋ 阀页')+
+    sub('热封机总产量',f1(bc.total_out,0)+' 条','制袋机主表「总产量」合计（作分母）')+
+    sub('印刷米数行数',f1(bc.inv_rows,0)+' 行','机台投入制袋机表 · 「印刷米数」列')+
+  '</div>';
+  var note='<div class="mini" style="margin:8px 0 4px">口径：印刷米数取「机台投入制袋机」表（截图红箭头列）；幅宽取印刷机幅宽均值，宝鸡按 500mm 兜底，广元/昌江无幅宽则整项显示「—」不估算；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2，与平方克重口径一致，先求和再相除、不取平均。</div>';
+  return big+parts+foot+note;
 }
 function buildCoatGsm(cg){
   if(!cg)return '';
@@ -1551,7 +1576,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=769441;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=772927;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
