@@ -462,9 +462,67 @@ body.ck-mode .wrap{display:none!important}
   .ck-head{flex-wrap:wrap}
   #cockpit{position:relative}
 }
+/* ===== 各公司消耗对比（全屏层，青蓝色系区别于主页） ===== */
+#ckCons{position:fixed;inset:0;z-index:90;overflow:auto;display:none;
+  background:radial-gradient(1100px 600px at 50% -10%,rgba(20,90,110,.30),transparent 60%),
+    radial-gradient(900px 500px at 8% 100%,rgba(16,70,90,.22),transparent 60%),
+    linear-gradient(180deg,#04121f 0%,#061826 50%,#030b14 100%);
+  color:#eaf4f7;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+#ckCons.on{display:block}
+#ckCons:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+  background-image:linear-gradient(rgba(58,214,208,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(58,214,208,.05) 1px,transparent 1px);
+  background-size:46px 46px;mask-image:radial-gradient(ellipse at 50% 40%,#000 40%,transparent 88%)}
+#ckCons:after{content:"";position:absolute;left:0;right:0;top:0;height:3px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#3ad6d0 18%,#9ceef0 50%,#3ad6d0 82%,transparent);box-shadow:0 0 22px rgba(58,214,208,.8)}
+.ckc-wrap{position:relative;z-index:2;max-width:1560px;margin:0 auto;padding:18px 22px 32px}
+.ckc-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 2px 14px;border-bottom:1px solid rgba(58,214,208,.28)}
+.ckc-head h2{margin:0;font-size:clamp(18px,2vw,26px);font-weight:800;letter-spacing:.1em;
+  background:linear-gradient(180deg,#fff,#9ceef0);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 22px rgba(58,214,208,.3)}
+.ckc-head p{margin:3px 0 0;font-size:10.5px;letter-spacing:.18em;color:#5fa8b0}
+.ckc-meta{display:flex;align-items:center;gap:14px;font-size:11px;color:#7fb6bd}
+.ckc-btn{font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:#bff4f6;padding:9px 15px;
+  border:1px solid rgba(58,214,208,.5);border-radius:8px;background:rgba(10,60,74,.6);transition:.18s;white-space:nowrap}
+.ckc-btn:hover{background:rgba(58,214,208,.16);box-shadow:0 0 18px rgba(58,214,208,.3)}
+.ckc-btn.solid{background:linear-gradient(135deg,#0e7c8a,#0a4c5c);border-color:#3ad6d0;color:#fff}
+.ckc-panel{background:linear-gradient(160deg,rgba(10,42,54,.74),rgba(6,20,30,.82));border:1px solid rgba(58,214,208,.22);
+  border-radius:6px;padding:13px 15px;box-shadow:inset 0 0 28px rgba(8,54,66,.38),0 8px 26px rgba(0,0,0,.28);backdrop-filter:blur(6px)}
+.ckc-pt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.ckc-pt h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;color:#bff4f6;display:flex;align-items:center;gap:8px}
+.ckc-pt h3:before{content:"";width:3px;height:13px;background:linear-gradient(180deg,#3ad6d0,#0e7c8a);box-shadow:0 0 10px #3ad6d0}
+.ckc-pt span{font-size:10px;color:#5fa8b0}
+.ckc-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}
+.ckc-mt{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.ckc-mt th{font-weight:600;color:#7fb6bd;padding:7px 6px;border-bottom:1px solid rgba(58,214,208,.22);white-space:nowrap}
+.ckc-mt th.co{cursor:pointer;color:#d8fbff}
+.ckc-mt th.co:hover{color:#3ad6d0;text-decoration:underline}
+.ckc-mt td{text-align:center;padding:8px 6px;border-bottom:1px solid rgba(58,214,208,.09);font-variant-numeric:tabular-nums;color:#eaf4f7}
+.ckc-mt td.nm{text-align:left;color:#bfe9ee;font-weight:600;white-space:nowrap}
+.ckc-mt tr:hover td{filter:brightness(1.18)}
+.ckc-note{font-size:10px;color:#6fa8b0;margin-top:9px;line-height:1.6}
+.ckc-rows{display:flex;flex-direction:column;gap:7px}
+.ckc-row{display:grid;grid-template-columns:40px 1fr 92px;gap:9px;align-items:center;font-size:11px;cursor:pointer;padding:1px 2px;border-radius:4px}
+.ckc-row:hover{background:rgba(58,214,208,.08)}
+.ckc-row .rn{color:#d8fbff;font-weight:600}
+.ckc-row .rt{position:relative;height:15px;background:rgba(58,214,208,.08);border-radius:4px}
+.ckc-row .rt i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#0e7c8a,#3ad6d0);box-shadow:0 0 9px rgba(58,214,208,.45)}
+.ckc-row .rt i.hi{background:linear-gradient(90deg,#a3122c,#c8102e);box-shadow:0 0 9px rgba(200,16,46,.5)}
+.ckc-row .rt u{position:absolute;top:-3px;bottom:-3px;width:1px;background:#ffcf5f;opacity:.85}
+.ckc-row .rv{text-align:right;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.ckc-row .rv small{font-size:9px;color:#6fa8b0;font-weight:400;margin-left:3px}
+.ckc-sub{font-size:10px;color:#8fc0c6;margin:8px 0 3px}
+.ckc-stack{display:flex;flex-direction:column;gap:8px}
+.ckc-sr{display:grid;grid-template-columns:44px 1fr 82px;gap:9px;align-items:center;font-size:11px}
+.ckc-sr .sn{color:#d8fbff;font-weight:600}
+.ckc-sbar{display:flex;height:15px;border-radius:4px;overflow:hidden;background:rgba(58,214,208,.08)}
+.ckc-sbar i{display:block;height:100%;min-width:1px}
+.ckc-sval{text-align:right;color:#bff4f6;font-variant-numeric:tabular-nums;font-weight:700}
+.ckc-sval small{font-size:9px;font-weight:400;color:#6fa8b0}
+.ckc-slg{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:#8fc0c6;margin-top:9px}
+.ckc-slg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media(max-width:1050px){.ckc-grid{grid-template-columns:1fr}}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="ca4861695b2a73d6930bd2f405b7c9e9"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="30c7bb84877bac8f3276f3414a34a61f"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -577,6 +635,7 @@ html.locked body>.wrap{visibility:hidden}
     <div class="ck-hright">
       <div class="ck-clock"><b id="ckTime">--:--:--</b><span id="ckDate">----</span></div>
       <select class="ck-sel" id="ckMonth"></select>
+      <button class="ck-btn" onclick="ckConsOpen()" style="border-color:rgba(58,214,208,.55);color:#9ceef0;background:rgba(10,60,74,.6)">◈ 消耗对比</button>
       <button class="ck-btn solid" onclick="ckSwitch(0)">明细看板 ▸</button>
     </div>
   </div>
@@ -655,6 +714,46 @@ html.locked body>.wrap{visibility:hidden}
 
   <div class="ck-strip" id="ckStrip"></div>
   <div class="ck-foot">数据源：交接班系统本地缓存 · 只读不写智联表 · 废品率＝Σ废品÷Σ总产量 · 净产量为产量口径 · 点击任一公司下钻机台明细</div>
+</div>
+</div>
+
+<!-- ===== 各公司消耗对比（全屏层） ===== -->
+<div id="ckCons" hidden>
+<div class="ckc-wrap">
+  <div class="ckc-head">
+    <div class="ck-brand">
+      <div class="ck-mark" style="border-color:rgba(58,214,208,.75);color:#9ceef0;background:rgba(10,60,74,.55);box-shadow:0 0 24px rgba(58,214,208,.3),inset 0 0 18px rgba(58,214,208,.15)">耗</div>
+      <div class="ck-htitle"><h1 style="background:linear-gradient(180deg,#fff,#9ceef0);-webkit-background-clip:text;background-clip:text">八家公司 · 消耗对比</h1><p style="color:#5fa8b0">CONCH · 各类消耗一屏对照</p></div>
+    </div>
+    <div class="ckc-meta">
+      <span id="ckcCut" style="color:#7fb6bd"></span>
+      <select class="ck-sel" id="ckcMonth" style="border-color:rgba(58,214,208,.35);color:#bff4f6;background:rgba(10,60,74,.6)"></select>
+      <button class="ckc-btn solid" onclick="ckConsClose()">返回驾驶舱 ▸</button>
+    </div>
+  </div>
+
+  <div class="ckc-panel" style="margin-top:14px">
+    <div class="ckc-pt"><h3>消耗指标总览 · 八家对照</h3><span>单位见右列 · 色深＝该指标数值相对高低 · 点公司名下钻</span></div>
+    <div id="ckcMatrix"></div>
+  </div>
+
+  <div class="ckc-grid">
+    <div class="ckc-panel"><div class="ckc-pt"><h3>制袋机物料消耗</h3><span>(布＋贴片＋阀页)÷净产量</span></div><div id="ckcBag"></div></div>
+    <div class="ckc-panel"><div class="ckc-pt"><h3>涂覆机料耗</h3><span>四类用量合计÷净产量</span></div><div id="ckcCoat"></div></div>
+  </div>
+  <div class="ckc-grid">
+    <div class="ckc-panel"><div class="ckc-pt"><h3>在线平方克重</h3><span>原布克重 g/m² · 开幅/圆织分开</span></div><div id="ckcGsm"></div></div>
+    <div class="ckc-panel"><div class="ckc-pt"><h3>涂层克重</h3><span>涂层消耗÷幅宽÷2×100</span></div><div id="ckcCoatGsm"></div></div>
+  </div>
+  <div class="ckc-grid">
+    <div class="ckc-panel"><div class="ckc-pt"><h3>制袋机单耗</h3><span>Σ制袋机用电÷Σ净产量</span></div><div id="ckcEnergy"></div></div>
+    <div class="ckc-panel"><div class="ckc-pt"><h3>辅料消耗</h3><span>阀页 / 底条(贴片) kg/万条</span></div><div id="ckcAux"></div></div>
+  </div>
+  <div class="ckc-grid">
+    <div class="ckc-panel"><div class="ckc-pt"><h3>涂覆四类用量结构</h3><span>聚丙烯/聚乙烯/改性料/其他 · 占比</span></div><div id="ckcCoatMix"></div></div>
+    <div class="ckc-panel"><div class="ckc-pt"><h3>制袋机物料构成</h3><span>印刷布 / 贴片 / 阀页 · 占比</span></div><div id="ckcBagMix"></div></div>
+  </div>
+  <div class="ck-foot" style="color:#5fa8b0">全部指标取看板既有口径 · 先求和再相除、非各厂平均 · 数值越高色越深 · 广元/昌江无幅宽项显示「—」不估算 · 点公司下钻机台明细</div>
 </div>
 </div>
 
@@ -1527,6 +1626,140 @@ function ckSwitch(toCockpit){
   document.getElementById('cockpit').hidden=!CK_MODE;
   if(CK_MODE){ckRender();window.scrollTo(0,0)}
 }
+/* ===== 各公司消耗对比界面 ===== */
+var CKMETRICS=[
+  {k:'制袋机物料消耗',u:'kg/万条',key:'bagcons',dg:1,good:'low'},
+  {k:'涂覆机料耗',u:'kg/万米',key:'coat',dg:1,good:'low'},
+  {k:'在线平方克重',u:'g/m²',key:'gsm',dg:1,good:'mid'},
+  {k:'涂层克重',u:'g/m²',key:'coatgsm',dg:1,good:'mid'},
+  {k:'制袋机单耗',u:'kWh/万条',key:'energy',dg:1,good:'low'},
+  {k:'阀页消耗',u:'kg/万条',key:'valve',dg:2,good:'low'},
+  {k:'底条消耗',u:'kg/万条',key:'patch',dg:2,good:'low'}
+];
+function ckcVal(x,key){
+  var d=x.d;if(!d)return null;
+  switch(key){
+    case 'bagcons':return (d.bag_cons&&d.bag_cons.consume!=null)?d.bag_cons.consume:null;
+    case 'coat':return (d.coat&&d.coat.consume!=null)?d.coat.consume:null;
+    case 'gsm':return (d.gsm&&d.gsm.gsm!=null)?d.gsm.gsm:null;
+    case 'coatgsm':return (d.coat_gsm&&d.coat_gsm.total!=null)?d.coat_gsm.total:null;
+    case 'energy':return (d.energy&&d.energy.unit!=null)?d.energy.unit:null;
+    case 'valve':return (d.bag&&d.bag.valve_cons!=null)?d.bag.valve_cons:null;
+    case 'patch':return (d.bag&&d.bag.patch_cons!=null)?d.bag.patch_cons:null;
+  }
+  return null;
+}
+function ckConsRows(){
+  var rs=CK_COMPANIES.map(function(c){return {n:c[0],d:D.data[c[0]]&&D.data[c[0]][cur]}}).filter(function(x){return x.d});
+  return rs;
+}
+function ckcBar(rows,key,dg,good){
+  var vals=rows.map(function(x){return {n:x.n,v:ckcVal(x,key)}}).filter(function(x){return x.v!==null});
+  if(!vals.length)return '<div style="font-size:11px;color:#5fa8b0">无数据</div>';
+  var mx=Math.max.apply(null,vals.map(function(x){return x.v}));
+  var mn=Math.min.apply(null,vals.map(function(x){return x.v}));
+  var html='';
+  vals.sort(function(a,b){return b.v-a.v}).forEach(function(x,i){
+    var frac=mx?(x.v/mx*100):0;
+    var cls=(good==='low'&&i===0)?'hi':'';
+    var tag=(good==='low'&&i===0)?'<span style="color:#ff8fa1;font-size:9px;margin-left:5px">高</span>':
+            ((good==='low'&&i===vals.length-1&&vals.length>2)?'<span style="color:#3ad6d0;font-size:9px;margin-left:5px">省</span>':'');
+    html+='<div class="ckc-row" onclick="ckDrill2(\''+x.n+'\')"><span class="rn">'+x.n+'</span>'+
+      '<span class="rt"><i class="'+cls+'" style="width:'+frac.toFixed(1)+'%"></i></span>'+
+      '<span class="rv">'+ckFmt(x.v,dg)+'<small>'+'</small>'+tag+'</span></div>';
+  });
+  return '<div class="ckc-rows">'+html+'</div>';
+}
+function ckcMixStack(rows,kind){
+  var segs=[],html='';
+  if(kind==='coat'){
+    segs=[['聚丙烯','#3ad6d0'],['聚乙烯','#ffcf5f'],['改性料','#ff8fa1'],['其他','#6a8fa8']];
+    var keys=['聚丙烯用量','聚乙烯用量','改性料用量','其他用量'];
+    rows.forEach(function(x){
+      var am=(x.d.coat&&x.d.coat.amounts)||{},vs=keys.map(function(k){return Number(am[k])||0}),tot=vs.reduce(function(a,b){return a+b},0);
+      if(!tot)return;
+      var bars=vs.map(function(v,i){return '<i style="width:'+(v/tot*100).toFixed(1)+'%;background:'+segs[i][1]+'" title="'+segs[i][0]+' '+ckFmt(v,0)+' kg"></i>'}).join('');
+      html+='<div class="ckc-sr"><span class="sn">'+x.n+'</span><span class="ckc-sbar">'+bars+'</span><span class="ckc-sval">'+ckFmt(tot,0)+'<small> kg</small></span></div>';
+    });
+  }else{
+    segs=[['印刷布','#3ad6d0'],['贴片','#ffcf5f'],['阀页','#ff8fa1']];
+    rows.forEach(function(x){
+      var bc=x.d.bag_cons,ba=x.d.bag;
+      if(!bc||bc.mat_kg==null||!ba)return;
+      var cloth=bc.cloth_kg||0,pian=ba.patch||0,fa=ba.valve||0,vs=[cloth,pian,fa],tot=bc.mat_kg;
+      if(!tot)return;
+      var bars=vs.map(function(v,i){return '<i style="width:'+(v/tot*100).toFixed(1)+'%;background:'+segs[i][1]+'" title="'+segs[i][0]+' '+ckFmt(v,0)+' kg"></i>'}).join('');
+      html+='<div class="ckc-sr"><span class="sn">'+x.n+'</span><span class="ckc-sbar">'+bars+'</span><span class="ckc-sval">'+ckFmt(tot,0)+'<small> kg</small></span></div>';
+    });
+  }
+  if(!html)return '<div style="font-size:11px;color:#5fa8b0">无数据</div>';
+  var lg='<div class="ckc-slg">'+segs.map(function(s){return '<span><i style="background:'+s[1]+'"></i>'+s[0]+'</span>'}).join('')+'</div>';
+  return '<div class="ckc-stack">'+html+'</div>'+lg;
+}
+function ckRenderCons(){
+  try{
+    var rs=ckConsRows();
+    document.getElementById('ckcCut').textContent='数据截止 '+D.meta.cutoff;
+    // 月份下拉（与主页联动）
+    var sel=document.getElementById('ckcMonth');
+    if(sel&&!sel.options.length){
+      D.meta.months.slice().reverse().forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o)});
+      var oa=document.createElement('option');oa.value='ALL';oa.textContent='全部累计';sel.appendChild(oa);
+    }
+    if(sel){sel.value=cur;sel.onchange=function(){cur=this.value;
+      var hs=document.getElementById('ckMonth');if(hs)hs.value=cur;
+      var s=document.getElementById('month');if(s)s.value=cur;
+      if(typeof render==='function')render();ckRender();ckRenderCons()}};
+    // 总览矩阵
+    var h='<table class="ckc-mt"><thead><tr><th style="text-align:left">公司</th>';
+    CKMETRICS.forEach(function(m){h+='<th>'+m.k+'<br><span style="font-weight:400;opacity:.7">'+m.u+'</span></th>'});
+    h+='</tr></thead><tbody>';
+    var colMax={},colMin={};
+    CKMETRICS.forEach(function(m){
+      var vs=rs.map(function(x){return ckcVal(x,m.key)}).filter(function(v){return v!==null});
+      colMax[m.key]=vs.length?Math.max.apply(null,vs):0;colMin[m.key]=vs.length?Math.min.apply(null,vs):0;
+    });
+    rs.forEach(function(x){
+      h+='<tr><td class="nm" style="cursor:pointer;color:#9ceef0" onclick="ckDrill2(\''+x.n+'\')">'+x.n+'</td>';
+      CKMETRICS.forEach(function(m){
+        var v=ckcVal(x,m.key),bg='',fg='';
+        if(v===null){h+='<td style="color:#3f5c66">—</td>';return}
+        var rng=colMax[m.key]-colMin[m.key],t=rng?(v-colMin[m.key])/rng:0.5;
+        bg='background:rgba(58,214,208,'+(0.06+t*0.3).toFixed(2)+')';
+        var hot=(m.good==='low'&&v===colMax[m.key]&&colMax[m.key]!==colMin[m.key]);
+        if(hot)bg='background:rgba(200,16,46,.28)';
+        fg=hot?'color:#ffb3bf':'';
+        h+='<td style="'+bg+';'+fg+'">'+ckFmt(v,m.dg)+'</td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table>';
+    document.getElementById('ckcMatrix').innerHTML=h;
+    // 各分组条形
+    document.getElementById('ckcBag').innerHTML=ckcBar(rs,'bagcons',1,'low');
+    document.getElementById('ckcCoat').innerHTML=ckcBar(rs,'coat',1,'low');
+    document.getElementById('ckcGsm').innerHTML=ckcBar(rs,'gsm',1,'mid');
+    document.getElementById('ckcCoatGsm').innerHTML=ckcBar(rs,'coatgsm',1,'mid');
+    document.getElementById('ckcEnergy').innerHTML=ckcBar(rs,'energy',1,'low');
+    document.getElementById('ckcAux').innerHTML=
+      '<div style="font-size:10px;color:#8fc0c6;margin-bottom:5px">阀页消耗</div>'+ckcBar(rs,'valve',2,'low')+
+      '<div style="font-size:10px;color:#8fc0c6;margin:10px 0 5px">底条（贴片）消耗</div>'+ckcBar(rs,'patch',2,'low');
+    // 结构堆叠
+    document.getElementById('ckcCoatMix').innerHTML=ckcMixStack(rs,'coat');
+    document.getElementById('ckcBagMix').innerHTML=ckcMixStack(rs,'bag');
+  }catch(e){console.error('ckRenderCons',e)}
+}
+function ckConsOpen(){
+  var el=document.getElementById('ckCons');el.hidden=false;if(el.classList)el.classList.add('on');
+  ckRenderCons();window.scrollTo(0,Math.max(0,document.body.scrollTop|0));
+}
+function ckConsClose(){
+  var el=document.getElementById('ckCons');el.hidden=true;if(el.classList)el.classList.remove('on');
+}
+function ckDrill2(name){
+  ckConsClose();ckSwitch(false);
+  try{if(typeof showOverview==='function')showOverview();if(typeof showDetail==='function')showDetail(name)}catch(e){console.error(e)}
+}
 function ckDrill(name){
   ckSwitch(false);
   try{if(typeof showOverview==='function')showOverview();if(typeof showDetail==='function')showDetail(name)}catch(e){console.error(e)}
@@ -1538,7 +1771,10 @@ function ckInit(){
     D.meta.months.slice().reverse().forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o)});
     var o=document.createElement('option');o.value='ALL';o.textContent='全部累计';sel.appendChild(o);
     sel.value=cur;
-    sel.onchange=function(){cur=this.value;var s=document.getElementById('month');if(s)s.value=cur;if(typeof render==='function')render();ckRender()};
+    sel.onchange=function(){cur=this.value;var s=document.getElementById('month');if(s)s.value=cur;
+      if(typeof render==='function')render();ckRender();
+      var cs=document.getElementById('ckcMonth');if(cs)cs.value=cur;
+      var cv=document.getElementById('ckCons');if(cv&&!cv.hidden)ckRenderCons()};
   }
   // 原看板加「返回驾驶舱」按钮（幂等）
   var head=document.querySelector('.wrap header');
@@ -1576,7 +1812,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=773146;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=773144;
   // 六路下载竞速：手机 App 内置浏览器常挡 jsDelivr，源站整文件 620KB 又会超时。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
   var CDN_LIST=[
