@@ -634,7 +634,7 @@ body.ck-mode .wrap{display:none!important}
 @media(max-width:720px){.ckm-grid{grid-template-columns:1fr}}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="f81fd5ce4c414e554c0741ae5b99af05"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="7a06d21be1a69f95d9b78bafee8bfc81"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1924,12 +1924,13 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1119989;
-  var ENC_SHA='eb597ec7c9932093b7fef8edb025b5176d1e238b1cf8e2a73e002e5c9ccb5214', CHUNK_VER='eb597ec7c9932093', CHUNK_N=12;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1119997;
+  var ENC_SHA='a36008d6cb9b5cf89c8f3fa481c04eb50a7e7da62e25cdc3a9b2f64126479a86', CHUNK_VER='a36008d6cb9b5cf8', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
   // 解决：3 套 CDN + 源站整文件 + 源站 Range 分段（每段 48KB），谁先成功用谁。
+  var SOURCE='https://bobowx47.github.io/hlsp-dashboard/'; // 源站绝对地址：无论页面在哪个域名打开都能取到正确分片
   var CDN_LIST=[
     'https://cdn.jsdelivr.net/gh/bobowx47/hlsp-dashboard@main/',
     'https://fastly.jsdelivr.net/gh/bobowx47/hlsp-dashboard@main/',
@@ -2117,7 +2118,9 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     // 厂长12-12：密文涨到1.12MB后，原"8路同时竞速"在手机上一次性发起数十个请求，
     // 手机浏览器每域名并发连接数有限→全部排队超时→卡在下载提示进不去。
     // 改为「单路优先、逐路降级」：一次只跑一条线路，成功即止；失败再试下一条。
-    // 线路按实测速度排序：fastly(2s) → gcore(3.8s) → jsdelivr(5.8s) → 源站 → 各CDN分片 → Range。
+    // ★12-12实测：jsdelivr 多节点对本仓库 data/* 缓存严重污染（同一URL返回新旧不一/空文件），
+    //   而【源站分片】(同源 data/enc/*.bin，带chunk_ver版本号) 100%正确且小文件秒回；源站整文件1.12MB太慢。
+    //   故源站分片放最前，CDN整文件/分片兜底。
     // 校验：每条线路必须"长度==ENC_SIZE"且"SHA256==ENC_SHA"，挡住CDN旧缓存/混血片段。
     function checked(p){
       return p.then(function(ab){
@@ -2126,15 +2129,15 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       });
     }
     var tries=[
-      function(){return wholeLine(CDN_LIST[1],q)},   // fastly 整文件
-      function(){return wholeLine(CDN_LIST[2],q)},   // gcore 整文件
-      function(){return wholeLine(CDN_LIST[0],q)},   // jsdelivr 整文件
-      function(){return wholeLine('',q)},            // 源站整文件
+      function(){return chunkLine(SOURCE,ver)},      // 源站分片（绝对源站，实测最可靠）
       function(){return chunkLine(CDN_LIST[1],ver)}, // fastly 分片
-      function(){return chunkLine(CDN_LIST[2],ver)}, // gcore 分片
       function(){return chunkLine(CDN_LIST[0],ver)}, // jsdelivr 分片
-      function(){return partLine(CDN_LIST[1],q,ENC_SIZE)}, // fastly Range
-      function(){return partLine(CDN_LIST[0],q,ENC_SIZE)}  // jsdelivr Range
+      function(){return chunkLine(CDN_LIST[2],ver)}, // gcore 分片
+      function(){return wholeLine('',q)},            // 源站整文件
+      function(){return wholeLine(CDN_LIST[1],q)},   // fastly 整文件
+      function(){return wholeLine(CDN_LIST[0],q)},   // jsdelivr 整文件
+      function(){return wholeLine(CDN_LIST[2],q)},   // gcore 整文件
+      function(){return partLine('',q,ENC_SIZE)}     // 源站 Range 分段兜底
     ];
     function run(i,lastErr){
       if(i>=tries.length)return Promise.reject(lastErr||new Error('所有线路均失败'));
