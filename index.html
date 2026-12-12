@@ -756,7 +756,7 @@ body.ck-mode .ck-col{justify-content:flex-start}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="d1675326d615532a224e614343d132c8"><meta name="shell-ver" content="20261212-18-fillpanels"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="d1675326d615532a224e614343d132c8"><meta name="shell-ver" content="20261212-20-loginfix"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -2093,8 +2093,16 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     var myData=(dvEl&&dvEl.content)||'';        // 数据版本：决定是否重下密文
     var myShell=(svEl&&svEl.content)||'';       // 界面版本：决定是否刷新网页壳
     if(!myData&&!myShell)return;
+    function fetchVT(u){
+      var c=('AbortController' in window)?new AbortController():null;
+      var o={cache:'no-store'};if(c)o.signal=c.signal;
+      var t=c?setTimeout(function(){try{c.abort()}catch(e){}},8000):null;
+      function done(){if(t){clearTimeout(t);t=null}}
+      return fetch(u,o).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+        .then(function(j){done();return j},function(e){done();return null});
+    }
     function check(){
-      fetch('data/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})
+      fetchVT('data/version.json?t='+Date.now())
         .then(function(v){
           if(!v)return;
           var newData=v.version||'', newShell=v.shell||'';
@@ -2208,6 +2216,12 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       try{var tx=db.transaction('enc','readwrite');tx.objectStore('enc').put(v,k)}catch(e){}
     });
   }
+  function cacheDel(k){
+    return idb().then(function(db){
+      if(!db||!k)return;
+      try{db.transaction('enc','readwrite').objectStore('enc').delete(k)}catch(e){}
+    });
+  }
   function ungzip(u8){
     if(typeof DecompressionStream==='undefined')throw new Error('浏览器版本过低，请用新版 Chrome / Edge 打开');
     var stream=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -2227,17 +2241,22 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     var s=(el.textContent||'').replace(/\s/g,'');if(s.length<1000)return null;
     try{return decodeB64(s)}catch(e){return null}
   }
-  // 带超时的 fetch：某条线路卡住不会拖死整体竞速
+  // ★12-12 真·病根：旧版只在 fetch() 收到响应头后清掉定时器，正文 arrayBuffer() 卡住时
+  //   没有任何超时 → 页面一直显示"正在下载加密数据…"，竞速永远等不到失败，十分钟也进不去。
+  //   现在超时覆盖【响应头 + 正文读取】全过程；全局 ACTIVE 供总兜底一次性掐断所有线路。
+  var ACTIVE=[], DL_STOP=false;
   function fetchTO(url,ms,opts){
     var ctl=('AbortController' in window)?new AbortController():null;
     var o=opts||{};if(ctl)o.signal=ctl.signal;
-    var timer=ctl?setTimeout(function(){ctl.abort()},ms):null;
+    var timer=ctl?setTimeout(function(){try{ctl.abort()}catch(e){}},ms):null;
+    function done(){if(timer){clearTimeout(timer);timer=null}if(ctl){var i=ACTIVE.indexOf(ctl);if(i>=0)ACTIVE.splice(i,1)}}
+    if(ctl)ACTIVE.push(ctl);
     return fetch(url,o).then(function(resp){
-      if(timer)clearTimeout(timer);
       if(!resp.ok&&resp.status!==206)throw new Error('HTTP '+resp.status);
       return resp.arrayBuffer();
-    },function(err){if(timer)clearTimeout(timer);throw err;});
+    }).then(function(ab){done();return ab},function(err){done();throw err});
   }
+  function abortActive(){try{ACTIVE.slice().forEach(function(c){try{c.abort()}catch(e){}});ACTIVE.length=0}catch(e){}}
   // SHA256 整文校验：挡住"长度对但内容错"的混血密文（CDN 混旧片段 / 下载错位）
   function shaOK(ab){
     if(!ENC_SHA||!crypto.subtle.digest)return Promise.resolve(true);
@@ -2251,19 +2270,21 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
   function chunkLine(base,ver){
     var dir='data/enc/', parts=new Array(CHUNK_N);
     function grab(i){
+      if(DL_STOP)return Promise.reject(new Error('下载已停止'));
       var name=(i<10?'0':'')+i+'.bin';
-      return fetchTO(base+dir+name+'?v='+encodeURIComponent(CHUNK_VER),12000,{cache:'no-store'}).then(function(ab){
+      return fetchTO(base+dir+name+'?v='+encodeURIComponent(CHUNK_VER),8000,{cache:'no-store'}).then(function(ab){
         if(!ab||ab.byteLength<1)throw new Error('空分片'+i);
         parts[i]=new Uint8Array(ab);
       });
     }
     // 厂长12-12：一次并发12片会超出手机/源站每域名连接数上限→排队超时。改为每批4片、分3批串行。
+    // 12-12再修：正文卡住已纳入8秒超时，每片最多2次尝试，避免单线路自己耗满几分钟。
     var BATCH=4;
     function runBatch(from){
-      if(from>=CHUNK_N)return Promise.resolve();
+      if(DL_STOP||from>=CHUNK_N)return DL_STOP?Promise.reject(new Error('下载已停止')):Promise.resolve();
       var jobs=[],end=Math.min(from+BATCH,CHUNK_N);
       for(var i=from;i<end;i++)(function(k){
-        jobs.push(grab(k).catch(function(){return grab(k)}).catch(function(){return grab(k)})); // 每片重试2次
+        jobs.push(grab(k).catch(function(){return grab(k)})); // 每片最多2次尝试
       })(i);
       return Promise.all(jobs).then(function(){return runBatch(end)});
     }
@@ -2277,7 +2298,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     });
   }
   // 整文件下载（单条线路）
-  function wholeLine(base,q){return fetchTO(base+'data/dashboard.enc'+q,15000,{cache:'no-store'});}
+  function wholeLine(base,q){return fetchTO(base+'data/dashboard.enc'+q,12000,{cache:'no-store'});}
   // 分段并行下载：把密文切成 6 段，各 100KB 左右，绕开大文件超时；服务器需支持 Range(206)
   // 每段失败自动重试一次（网络抖动时单段失败是常态）
   function partLine(base,q,size){
@@ -2335,9 +2356,26 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       function(){return wholeLine(CDN_LIST[2],q)},   // gcore 整文件
       function(){return partLine('',q,ENC_SIZE)}     // 源站 Range 分段兜底
     ];
+    // ★12-12 终极兜底：整次下载最多 28 秒。超时一次性掐断所有线路并报错，
+    //   绝不出现"下载十分钟还在转"的死等；用户再点一次即可重新竞速。
+    DL_STOP=false;
+    var guardRej=null;
+    var guard=new Promise(function(_,rej){guardRej=rej});
+    var guardTimer=setTimeout(function(){
+      DL_STOP=true;abortActive();
+      if(guardRej)guardRej(new Error('网络超时'));
+    },28000);
+    function finish(p){
+      return Promise.race([p,guard]).then(function(ab){
+        clearTimeout(guardTimer);DL_STOP=false;return ab;
+      },function(err){
+        clearTimeout(guardTimer);DL_STOP=false;abortActive();throw err;
+      });
+    }
     // 每批 2 条线路同时竞速，任一条通过校验即整体成功；全批失败再进下一批。
     var BATCH=2;
     function raceBatch(from){
+      if(DL_STOP)return Promise.reject(new Error('网络超时'));
       if(from>=tries.length)return Promise.reject(new Error('所有线路均失败'));
       var end=Math.min(from+BATCH,tries.length), jobs=[];
       for(var i=from;i<end;i++)(function(k){jobs.push(checked(tries[k]()))})(i);
@@ -2350,12 +2388,13 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
           });
         });
       }).catch(function(err){
+        if(DL_STOP)throw err;
         if(!silent)msg.textContent='正在切换线路（'+Math.min(from+BATCH,tries.length)+'/'+tries.length+'）…';
         return raceBatch(end);
       });
     }
-    if(!silent)msg.textContent='正在下载加密数据…';
-    return raceBatch(0);
+    if(!silent)msg.textContent='正在下载加密数据…（28秒自动兜底）';
+    return finish(raceBatch(0));
   }
   // 厂长12-12「一次性解决加载慢」：页面打开即后台静默预取密文，输密码期间就下好，点按钮秒进。
   // 三处关键改造：
@@ -2363,18 +2402,22 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
   //  ② _dlP/_dlV 下载去重：预取与点击、重复点击共享同一个下载 Promise，绝不重复下 1.12MB；
   //  ③ IndexedDB 缓存先命中：点按钮时若预取已完成，直接返回缓存，只剩解密(<1s)。
   var _dlP=null, _dlV='';
+  function asBuf(x){
+    if(x instanceof ArrayBuffer)return x;
+    if(x&&x.buffer&&typeof x.byteLength==='number')return x.buffer.slice(x.byteOffset||0,(x.byteOffset||0)+x.byteLength);
+    return x;
+  }
   function getRemote(silent){
     return Promise.resolve().then(function(){
       var mv=document.querySelector('meta[name="dash-ver"]');
       var ver=(mv&&mv.content)||'';
-      // 缓存查询最多等 1.5 秒，异常时直接走网络，避免卡死在加载提示
-      var q=Promise.race([cacheGet(ver),new Promise(function(res){setTimeout(function(){res(null)},1500)})]);
-      return q.then(function(cached){
-        if(cached&&cached.byteLength>100)return new Uint8Array(cached);
+      // 缓存查询最多等 1.2 秒，异常时直接走网络，避免卡死在加载提示
+      var q=Promise.race([cacheGet(ver),new Promise(function(res){setTimeout(function(){res(null)},1200)})]);
+      function download(){
         // 同版本已在下载（后台预取中/用户已点）：复用同一个 Promise，不重复下载
         if(_dlP&&_dlV===ver)return _dlP;
         _dlV=ver;
-        if(!silent)msg.textContent='正在下载加密数据…';
+        if(!silent)msg.textContent='正在下载加密数据…（28秒自动兜底）';
         _dlP=fetchEnc(ver,silent).then(function(ab){
           var save=ver?cachePut(ver,ab.slice(0)):Promise.resolve();
           // 缓存写完再清标记，保证紧随其后的点击能命中缓存而非重新下载
@@ -2383,6 +2426,17 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
           });
         }).catch(function(e){_dlP=null;throw e;});
         return _dlP;
+      }
+      return q.then(function(cached){
+        // ★缓存也要过 SHA256：坏缓存/半截缓存自动删除重下，不再拿坏数据死等解密
+        if(cached&&cached.byteLength>100){
+          var ab=asBuf(cached);
+          return shaOK(ab).then(function(ok){
+            if(ok)return new Uint8Array(ab);
+            return Promise.resolve(cacheDel(ver)).catch(function(){}).then(function(){return download()});
+          });
+        }
+        return download();
       });
     });
   }
@@ -2448,7 +2502,12 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     })
       .then(function(){btn.disabled=false})
       .catch(function(err){
-        btn.disabled=false; msg.textContent='解密失败：'+(err&&err.message?err.message:err); inp.value='';
+        btn.disabled=false;
+        var em=(err&&err.message)?err.message:String(err||'');
+        var netErr=/超时|timeout|abort|线路|下载|分片|HTTP|网络/i.test(em);
+        // 网络类失败保留密码，用户直接再点一次即可换线路重试；密码类失败才清空
+        if(netErr){msg.textContent='网络超时，已断开卡住线路；请再点一次「解密进入」重试';}
+        else{msg.textContent=em?'解密失败：'+em:'密码不正确，请重新输入';inp.value='';}
         try{inp.focus();}catch(e){}
         gate.classList.remove('shake'); void gate.offsetWidth; gate.classList.add('shake');
       });
