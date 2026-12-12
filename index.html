@@ -333,22 +333,31 @@ body.detail-mode #detail .subhead{margin:12px 0 6px}
 /* 窄屏：折叠为顶部横排 */
 @media(max-width:1100px){body.detail-mode #tocnav{position:sticky;top:0;left:auto;width:auto;bottom:auto;display:block;overflow-x:auto;overflow-y:hidden;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}.toc-h,.toc-g,.toc-f{display:none}.toc-scroll{display:flex;gap:5px;padding:0;overflow:visible}.toc-item{width:auto;flex:0 0 auto;margin:0;padding:6px 10px;gap:6px}.toc-item .toc-dot{display:none}body.detail-mode .wrap{margin-left:0}}
 /* ===== 厂长 12-12 三：合理布局 + 字号放大（统一覆盖，铺满屏幕） ===== */
-body{font-size:16px;line-height:1.6}
-.kpi,.co,.mod,table,.note,.mini,.subcard,.shiftcard,.hint,.filters,.esum,.runbox,.shiftbox,.rank,.tcard,.pcell,.zcell,.staffrow,.stgh,.proclist,.subhead,.mix,.runhint{font-size:16px}
-.kpi .k{font-size:16px}.kpi .v{font-size:40px}.kpi.hero .v{font-size:60px}.kpi .u{font-size:16px}.kpi .f{font-size:16px}
-.co .v{font-size:38px}.co .nm{font-size:17px}.co .bot .meta,.co .idx,.co .v small{font-size:16px}
-table{font-size:16px}thead th{font-size:16px;padding:13px 14px}
-.sub,.dsub,.dviewhint,.mini,.note,.hint,.mix,.devmaint,.sec-h span,.subcard .l,.shiftcard .l,.filters label,.filters select,.subtable .cap,.esum .ebig .l,.esum .ebar .cap,.esum .ebreak,.runbox .rbt,.shiftbox .sl,.cap2,.ccl,.sechead span,.mini,.gsmbig .gu{font-size:16px}
-.subcard .n{font-size:22px}.shiftcard .n{font-size:25px}.esum .ebig .n{font-size:30px}.gsmbig .gv{font-size:40px}
-.brandbar .bbl,.brandbar .bb{font-size:16px}.brandbar .bb{padding:7px 16px}.brandbar .bbt{font-size:16px}
-.toc-item{font-size:15px;padding:11px 11px}.toc-g{font-size:15px}.toc-f{font-size:15px}.toc-h .tt{font-size:18px}.toc-h .tk,.toc-h .tc{font-size:14px}
-.dtitle{font-size:30px}.back,.sec-h h2{font-size:18px}
+/* ===== 厂长 12-12 四：分公司详情页字号整体再放大（1920大屏可读） ===== */
+body{font-size:17px;line-height:1.6}
+.kpi,.co,.mod,table,.note,.mini,.subcard,.shiftcard,.hint,.filters,.esum,.runbox,.shiftbox,.rank,.tcard,.pcell,.zcell,.staffrow,.stgh,.proclist,.subhead,.mix,.runhint{font-size:17px}
+.kpi .k{font-size:17px}.kpi .v{font-size:46px}.kpi.hero .v{font-size:68px}.kpi .u{font-size:17px}.kpi .f{font-size:17px}
+.co .v{font-size:42px}.co .nm{font-size:18px}.co .bot .meta,.co .idx,.co .v small{font-size:17px}
+table{font-size:17px}thead th{font-size:17px;padding:15px 16px}
+.sub,.dsub,.dviewhint,.mini,.note,.hint,.mix,.devmaint,.sec-h span,.subcard .l,.shiftcard .l,.filters label,.filters select,.subtable .cap,.esum .ebig .l,.esum .ebar .cap,.esum .ebreak,.runbox .rbt,.shiftbox .sl,.cap2,.ccl,.sechead span,.mini,.gsmbig .gu{font-size:17px}
+.subcard .n{font-size:24px}.shiftcard .n{font-size:27px}.esum .ebig .n{font-size:33px}.gsmbig .gv{font-size:44px}
+.esum .eshiftmini .v,.esum .eshiftmini .l,.tcard .tv small,.tcard .tm,.pcell .pl,.pcell .pf,.zcell .zl,.zcell .zf,.sechead b,.staffrow .sl,.staffrow .sv,.staffrow .sd,.stbar,.mrank .mr,.hours span,.daychart .db .dl,.chart text,.chart .vlabel,.ins .row,.rank .rw .nm,.rank .rw .val small,.stgh b,.stgh .stgn,.shiftcard .scname,.toc-f b{font-size:16px}
+.brandbar .bbl,.brandbar .bb{font-size:17px}.brandbar .bb{padding:8px 18px}.brandbar .bbt{font-size:17px}
+.toc-item{font-size:16px;padding:12px 11px}.toc-g{font-size:16px}.toc-f{font-size:15px}.toc-h .tt{font-size:19px}.toc-h .tk,.toc-h .tc{font-size:15px}
+.dtitle{font-size:34px}.back,.sec-h h2{font-size:20px}
+/* 分公司详情页（detail-mode 高优先级）字号同步放大 */
+body.detail-mode .wrap header h1{font-size:22px}
+body.detail-mode .wrap .back{font-size:18px}
+body.detail-mode .wrap .dtitle{font-size:34px}
+body.detail-mode .wrap .dsub{font-size:17px}
+body.detail-mode #detail .mix{font-size:17px}
+body.detail-mode #detail .mod{padding:16px 18px}
 /* 核心指标视图下方口径说明带：铺满下半屏，避免大块空白 */
-.kpinote{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(58,214,208,.07),rgba(19,28,47,.62));box-shadow:var(--shadow)}
-.kpinote .kn-t{font-size:18px;font-weight:700;color:var(--cyan);margin-bottom:13px;letter-spacing:.02em}
-.kpinote .kn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}
-.kpinote .kn{padding:12px 14px;border-radius:10px;background:rgba(146,169,208,.07);border:1px solid var(--line);font-size:15px;color:var(--muted);line-height:1.6}
-.kpinote .kn b{display:block;font-size:17px;color:var(--ink);margin-bottom:5px}
+.kpinote{margin:0 0 18px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(58,214,208,.07),rgba(19,28,47,.62));box-shadow:var(--shadow)}
+.kpinote .kn-t{font-size:21px;font-weight:700;color:var(--cyan);margin-bottom:14px;letter-spacing:.02em}
+.kpinote .kn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 18px}
+.kpinote .kn{padding:14px 16px;border-radius:10px;background:rgba(146,169,208,.07);border:1px solid var(--line);font-size:17px;color:var(--muted);line-height:1.6}
+.kpinote .kn b{display:block;font-size:19px;color:var(--ink);margin-bottom:6px}
 /* 驾驶舱左右列面板撑满高度 */
 body.ck-mode .ck-col>.ck-panel{flex:1}
 @media(max-width:900px){.kpinote .kn-grid{grid-template-columns:repeat(2,1fr)}}
@@ -652,24 +661,58 @@ body.ck-mode .wrap{display:none!important}
 .ckm-row.na .ckm-bar i{display:none}
 @media(max-width:1180px){.ckm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.ckm-grid{grid-template-columns:1fr}}
-/* ===== 厂长 12-12 三：驾驶舱字号放大 + 面板撑满，合理铺满屏幕 ===== */
+/* ===== 厂长 12-12 四：驾驶舱字号整体再放大（1920大屏可读），面板撑满铺满屏幕 ===== */
 body.ck-mode .ck-col>.ck-panel{flex:1}
-.ck-pt h3{font-size:18px}.ck-pt span{font-size:15px}
-.ck-kpi .k{font-size:16px}.ck-kpi .v{font-size:clamp(24px,2.6vw,36px)}.ck-kpi.hero .v{font-size:clamp(30px,3.4vw,48px)}
-.ck-kpi .v small{font-size:15px}.ck-kpi .f{font-size:16px}
-.ck-rr{font-size:17px}.ck-rr .ix{font-size:15px}.ck-rr .vv{font-size:17px}
-.ck-pr{font-size:17px}.ck-pr .t em{font-size:15px}.ck-pr .t b small{font-size:14px}
-.ck-tb .bv,.ck-tb .bl{font-size:14px}
-.ck-slegend{font-size:16px}.ck-legend{font-size:16px}
-.ck-cell .n{font-size:17px}.ck-cell .n em{font-size:14px}.ck-cell .v{font-size:19px}.ck-cell .v small{font-size:14px}.ck-cell .r{font-size:16px}
-.ck-nlabel{font-size:17px}.ck-nval{font-size:16px}.ck-core-lb{font-size:16px}.ck-core-sub{font-size:16px}.ck-hq-tag{font-size:15px}
-.ck-entry-tx h3{font-size:19px}.ck-entry-tx p{font-size:17px}.ck-entry-go{font-size:16px}
-.ck-hstat b{font-size:26px}.ck-hstat b em{font-size:17px}.ck-hstat span{font-size:15px}
-.ck-foot{font-size:16px}.ck-btn,.ck-sel{font-size:16px}
-.ckm-name,.ckm-val,.ckm-sub{font-size:16px}
+/* 顶栏 */
+.ck-mark{width:50px;height:50px;font-size:26px}
+.ck-htitle h1{font-size:clamp(24px,2.2vw,34px)}
+.ck-htitle p{font-size:17px}
+.ck-hmid{gap:30px}
+.ck-hstat b{font-size:30px}.ck-hstat b em{font-size:18px}.ck-hstat span{font-size:15px}
+.ck-clock b{font-size:20px}.ck-clock span{font-size:14px}
+.ck-btn,.ck-sel{font-size:17px;padding:10px 17px}
+/* 面板内边距与标题 */
+.ck-panel{padding:16px 18px}
+.ck-pt{margin-bottom:13px}.ck-pt h3{font-size:21px}.ck-pt span{font-size:17px}
+/* KPI 卡（单位与主值同行不拆行，说明文字收紧避免重叠） */
+.ck-kpis{gap:12px}
+.ck-kpi{padding:14px 15px 13px}
+.ck-kpi .k{font-size:18px}
+.ck-kpi .v{font-size:clamp(26px,2.6vw,38px);white-space:nowrap}
+.ck-kpi.hero .v{font-size:clamp(38px,4vw,54px);white-space:normal}
+.ck-kpi .v small{font-size:14px;white-space:nowrap}
+.ck-kpi .f{font-size:15px;line-height:1.4;margin-top:7px}
+/* 榜单行（放宽名次/公司列宽，放大字号防重叠） */
+.ck-rank{gap:9px}
+.ck-rr{font-size:19px;grid-template-columns:24px 52px 1fr auto;gap:9px;padding:3px 4px}
+.ck-rr .ix{font-size:16px}.ck-rr .vv{font-size:19px;min-width:60px}
+.ck-rr .bar{height:10px}
+/* 工序占比 */
+.ck-pr{font-size:19px}.ck-pr .t em{font-size:16px}.ck-pr .t b small{font-size:15px}
+.ck-pr .bar{height:9px}
+/* 趋势 / 结构图例 */
+.ck-trend{height:118px}
+.ck-tb .bv,.ck-tb .bl{font-size:15px}
+.ck-slegend{font-size:17px}.ck-legend{font-size:17px}
+/* 底部八家数据带 */
+.ck-strip{gap:11px;margin-top:15px}
+.ck-cell{padding:11px 12px}
+.ck-cell .n{font-size:19px}.ck-cell .n em{font-size:15px}
+.ck-cell .v{font-size:23px}.ck-cell .v small{font-size:15px}.ck-cell .r{font-size:17px}
+/* 地图节点标签：公司名放大、数值行收紧，避免南部密集区重叠 */
+.ck-nlabel{font-size:18px}
+.ck-nval{font-size:15px}
+.ck-core-txt{font-size:38px}.ck-core-lb{font-size:16px}.ck-core-sub{font-size:16px}.ck-hq-tag{font-size:16px}
+/* 消耗对比入口 */
+.ck-entry{padding:18px 24px}
+.ck-entry-ico{width:60px;height:60px;font-size:30px}
+.ck-entry-tx h3{font-size:21px}.ck-entry-tx p{font-size:18px}.ck-entry-go{font-size:17px}
+.ck-foot{font-size:16px}
+/* 消耗对比全屏层卡片字号 */
+.ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="534de863400fbd34812cc41bf95b6f3a"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="2cf865f4e34276a34fcfc558d1d7cf41"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1699,7 +1742,7 @@ function pillColor(r){if(r===null||r===undefined)return '#c9c6c0';return r>=0.04
 
 <script id="ckJs">
 /* ===== 驾驶舱逻辑（复用看板 D 数据，不改口径） ===== */
-var CK_COMPANIES=[["芜湖", 600, 378, "安徽芜湖 · 总部", "right"], ["宁昌", 622, 442, "安徽宁国", "right"], ["广元", 434, 359, "四川广元", "left"], ["宝鸡", 452, 327, "陕西宝鸡", "left"], ["贵定", 453, 457, "贵州贵定", "left"], ["江华", 510, 487, "湖南江华", "right"], ["英德", 534, 497, "广东英德", "right"], ["昌江", 472, 579, "海南昌江", "left"]];
+var CK_COMPANIES=[["芜湖", 600, 378, "安徽芜湖 · 总部", "right", 0], ["宁昌", 622, 442, "安徽宁国", "right", 0], ["广元", 434, 359, "四川广元", "left", 0], ["宝鸡", 452, 327, "陕西宝鸡", "left", 0], ["贵定", 453, 457, "贵州贵定", "left", 0], ["江华", 510, 487, "湖南江华", "right", -15], ["英德", 534, 497, "广东英德", "right", 15], ["昌江", 472, 579, "海南昌江", "left", 0]];
 var CK_MODE=true;
 function ckFmt(n,d){if(n===null||n===undefined||!isFinite(n))return '—';
   return Number(n).toLocaleString('zh-CN',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
@@ -1762,7 +1805,7 @@ function ckRender(){
     document.getElementById('ckNodes').innerHTML=others.map(function(x){
       var b=x.d.bag,col=ckColor(b.rate),r=7+Math.sqrt((b.net||0)/maxNet)*8;
       var lx=x.c[1]+(x.c[4]==='left'?-(r+9):(r+9)),anch=x.c[4]==='left'?'end':'start';
-      var ly=x.c[2];
+      var ly=x.c[2]+(x.c[5]||0);
       return '<g class="ck-node" onclick="ckDrill(\''+x.n+'\')">'+
         '<circle class="ck-pulse" cx="'+x.c[1]+'" cy="'+x.c[2]+'" stroke="'+col+'"/>'+
         '<circle class="ck-ring2" cx="'+x.c[1]+'" cy="'+x.c[2]+'" r="'+(r+3).toFixed(1)+'" fill="rgba(20,6,14,.85)" stroke="'+col+'" stroke-width="1.6"/>'+
@@ -1978,8 +2021,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1119987;
-  var ENC_SHA='54a083935b58914f94ec406d7fad03e99a29b6b1038bdda6a0debf5eac7c9df1', CHUNK_VER='54a083935b58914f', CHUNK_N=12;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1119990;
+  var ENC_SHA='6de90f9114181976fe0b35f2055a88ab22ade950ba7b9df5af2e591af45a8c57', CHUNK_VER='6de90f9114181976', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
