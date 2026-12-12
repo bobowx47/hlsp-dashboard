@@ -722,7 +722,7 @@ body.ck-mode .ck-col>.ck-panel{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="8ceb89df0d7ac71bddebc36b16811d57"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="d1675326d615532a224e614343d132c8"><meta name="shell-ver" content="20261212-17-versplit"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -2023,23 +2023,29 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
   // 页面壳自动更新：若浏览器/CDN 仍缓存旧版 index.html，自动重载到线上最新版本。
   // 带 ?v= 版本号绕过 HTML 缓存；sessionStorage 标记防止极端情况下反复重载。
   (function(){
-    var mv=document.querySelector('meta[name="dash-ver"]');
-    var mine=(mv&&mv.content)||'';
-    if(!mine)return;
+    var dvEl=document.querySelector('meta[name="dash-ver"]');
+    var svEl=document.querySelector('meta[name="shell-ver"]');
+    var myData=(dvEl&&dvEl.content)||'';        // 数据版本：决定是否重下密文
+    var myShell=(svEl&&svEl.content)||'';       // 界面版本：决定是否刷新网页壳
+    if(!myData&&!myShell)return;
     function check(){
       fetch('data/version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})
         .then(function(v){
-          if(!v||!v.version||v.version===mine)return;
-          var f='hlsp_shell_reloaded_'+mine;
+          if(!v)return;
+          var newData=v.version||'', newShell=v.shell||'';
+          // ★版本分离：壳或数据任一变了就刷新壳拿到新代码；但密文缓存键只认数据版本，
+          //   只改界面(newData===myData)时刷新后缓存命中、不会重下 651KB 密文。
+          if(newData===myData && newShell===myShell)return;
+          var f='hlsp_shell_reloaded_'+myData+'_'+myShell;
           try{if(sessionStorage.getItem(f))return;sessionStorage.setItem(f,'1')}catch(e){}
-          location.replace(location.pathname+'?v='+v.version);
+          location.replace(location.pathname+'?v='+newData+'&s='+newShell);
         }).catch(function(){});
     }
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=666725;
-  var ENC_SHA='7e1a7cf1d92a2398f998ac85c5bed005cb2fbcefbec580f771c11b03b0ca9e24', CHUNK_VER='7e1a7cf1d92a2398', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=666729;
+  var ENC_SHA='b33ba7acc5f5e805ea4dc8621a377919174ae058bb57f0018022922df96aab93', CHUNK_VER='b33ba7acc5f5e805', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
