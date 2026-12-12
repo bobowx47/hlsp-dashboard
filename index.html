@@ -708,11 +708,21 @@ body.ck-mode .ck-col>.ck-panel{flex:1}
 .ck-entry-ico{width:60px;height:60px;font-size:30px}
 .ck-entry-tx h3{font-size:21px}.ck-entry-tx p{font-size:18px}.ck-entry-go{font-size:17px}
 .ck-foot{font-size:16px}
+/* 涂覆布结构：八家逐家开幅/圆织占比分解（填满右列面板，风格对齐榜单） */
+.ck-kltitle{font-size:16px;color:#a05a70;letter-spacing:.05em;margin:13px 0 3px}
+.ck-klist{display:flex;flex-direction:column;gap:8px}
+.ck-kl{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:9px;font-size:18px;cursor:pointer;padding:3px 4px;border-radius:5px;transition:.15s}
+.ck-kl:hover{background:rgba(255,59,92,.1)}
+.ck-kl .kn{color:#ffe4e8;font-weight:600}
+.ck-kl .kb{height:11px;border-radius:6px;overflow:hidden;background:rgba(163,18,44,.55);display:block;border:1px solid rgba(255,95,117,.18)}
+.ck-kl .kb i{display:block;height:100%;background:linear-gradient(90deg,#c8102e,#ff5f75)}
+.ck-kl .kp{text-align:right;font-variant-numeric:tabular-nums;color:#ffc9d2;font-weight:700;white-space:nowrap}
+.ck-kl .kp em{font-style:normal;font-size:14px;color:#a05a70;font-weight:400;margin-left:5px}
 /* 消耗对比全屏层卡片字号 */
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="a8787be116f5b0f2317877081120f134"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="8ceb89df0d7ac71bddebc36b16811d57"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1832,12 +1842,15 @@ function ckRender(){
     var ar=rs.slice().sort(function(a,b){return (b.d.bag.avg||0)-(a.d.bag.avg||0)}),am=Math.max.apply(null,rs.map(function(x){return x.d.bag.avg||0}))||1;
     document.getElementById('ckAvgRank').innerHTML=ar.map(function(x,i){
       return '<div class="ck-rr" onclick="ckDrill(\''+x.n+'\')"><span class="ix">'+String(i+1).padStart(2,'0')+'</span><span class="nm">'+x.n+'</span><span class="bar"><i style="width:'+((x.d.bag.avg||0)/am*100).toFixed(0)+'%"></i></span><span class="vv">'+ckFmt(x.d.bag.avg)+'</span></div>'}).join('');
-    // 涂覆布结构（八家合计开幅/圆织米数）
-    var kf=0,zz=0;rs.forEach(function(x){var g=x.d.gsm;if(g){kf+=g.kf_m||0;zz+=g.zz_m||0}});
+    // 涂覆布结构（八家合计开幅/圆织米数 + 逐家分解，填满面板）
+    var kf=0,zz=0,kl=[];rs.forEach(function(x){var g=x.d.gsm;var a=(g&&g.kf_m)||0,b=(g&&g.zz_m)||0;kf+=a;zz+=b;if(a+b>0)kl.push([x.n,a/(a+b)*100,a])});
     var tt=kf+zz,kfp=tt?kf/tt*100:50;
+    kl.sort(function(a,b){return b[1]-a[1]});
     document.getElementById('ckStruct').innerHTML=tt?
       '<div class="ck-struct"><i class="kf" style="width:'+kfp.toFixed(1)+'%"></i><i class="zz" style="width:'+(100-kfp).toFixed(1)+'%"></i></div>'+
-      '<div class="ck-slegend"><span style="color:#ffb3bf">开幅 '+kfp.toFixed(1)+'% · '+ckFmt(kf,0)+' m</span><span style="color:#ffc9d2">圆织 '+(100-kfp).toFixed(1)+'% · '+ckFmt(zz,0)+' m</span></div>':
+      '<div class="ck-slegend"><span style="color:#ffb3bf">开幅 '+kfp.toFixed(1)+'% · '+ckFmt(kf,0)+' m</span><span style="color:#ffc9d2">圆织 '+(100-kfp).toFixed(1)+'% · '+ckFmt(zz,0)+' m</span></div>'+
+      '<div class="ck-kltitle">八家开幅布占比 · 高→低 · 点行下钻</div>'+
+      '<div class="ck-klist">'+kl.map(function(x){return '<div class="ck-kl" onclick="ckDrill(\''+x[0]+'\')"><span class="kn">'+x[0]+'</span><span class="kb"><i style="width:'+x[1].toFixed(1)+'%"></i></span><span class="kp">'+x[1].toFixed(1)+'%<em>开幅</em></span></div>'}).join('')+'</div>':
       '<div style="font-size:15px;color:#9a6070">暂无布卷米数数据</div>';
     // 底部数据带
     document.getElementById('ckStrip').innerHTML=rs.map(function(x){
@@ -2025,8 +2038,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=666711;
-  var ENC_SHA='38ac83c68e8c96a25ccafc46ff1bc418523b78e5997b70f0f3c1729bb27c2ab7', CHUNK_VER='38ac83c68e8c96a2', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=666725;
+  var ENC_SHA='7e1a7cf1d92a2398f998ac85c5bed005cb2fbcefbec580f771c11b03b0ca9e24', CHUNK_VER='7e1a7cf1d92a2398', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
