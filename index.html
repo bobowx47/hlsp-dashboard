@@ -482,6 +482,29 @@ html,body.ck-body{margin:0}
 .ck-tb .bv{font-size:11.5px;color:#ffa3b3;font-variant-numeric:tabular-nums}
 .ck-tb .bb{width:100%;max-width:34px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#ff5f75,#8f0f24);box-shadow:0 0 12px rgba(255,59,92,.35);min-height:3px}
 .ck-tb .bl{font-size:11.5px;color:#a05a70;white-space:nowrap}
+/* 12-12 补空白：趋势面板下方月度明细 */
+.ck-fill{display:flex;flex-direction:column}
+.ck-mlist{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:5px;margin-top:9px;padding-top:7px;border-top:1px solid rgba(255,95,117,.18)}
+.ck-mtab{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+.ck-mtab th{text-align:right;font-weight:500;color:#a05a70;padding:3px 4px;white-space:nowrap;border-bottom:1px solid rgba(255,95,117,.18)}
+.ck-mtab td{text-align:right;color:#fff0f2;padding:5px 4px;border-bottom:1px dashed rgba(255,95,117,.09)}
+.ck-mtab th:first-child,.ck-mtab td:first-child{text-align:left;color:#ffc9d2;font-weight:600}
+.ck-mtab tr:last-child td{border-bottom:0}
+.ck-mtab tr.on td{background:rgba(255,95,117,.12);color:#ffb3bf;font-weight:700}
+/* 12-12 补空白：工序电耗面板下方八家制袋单耗 */
+.ck-elist{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,95,117,.18)}
+.ck-etitle{font-size:16px;color:#a05a70;letter-spacing:.05em}
+.ck-energy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:1;justify-content:space-evenly}
+@media(max-width:1500px){.ck-energy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ck-erow{display:flex;flex-direction:column;gap:4px;padding:5px 8px;border:1px solid rgba(255,95,117,.16);border-radius:6px;background:rgba(74,12,26,.32);cursor:pointer;transition:.15s}
+.ck-erow:hover{background:rgba(255,59,92,.14);border-color:rgba(255,95,117,.5)}
+.ck-erow .eh{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.ck-erow .en{color:#ffe4e8;font-weight:600;white-space:nowrap;font-size:17px}
+.ck-erow .eb{height:8px;border-radius:4px;background:rgba(255,95,117,.1);overflow:hidden}
+.ck-erow .eb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8f0f24,#ff5f75);box-shadow:0 0 8px rgba(255,59,92,.35)}
+.ck-erow .ev{text-align:right;color:#ffc9d2;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:17px}
+.ck-erow.na{opacity:.45;cursor:default}
+.ck-erow.na .eb i{display:none}
 /* 结构条（开幅/圆织） */
 .ck-struct{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid rgba(255,95,117,.25);margin:6px 0 5px}
 .ck-struct i{display:block;height:100%}
@@ -662,7 +685,8 @@ body.ck-mode .wrap{display:none!important}
 @media(max-width:1180px){.ckm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.ckm-grid{grid-template-columns:1fr}}
 /* ===== 厂长 12-12 四：驾驶舱字号整体再放大（1920大屏可读），面板撑满铺满屏幕 ===== */
-body.ck-mode .ck-col>.ck-panel{flex:1}
+body.ck-mode .ck-col>.ck-panel{flex:0 0 auto}
+body.ck-mode .ck-col{justify-content:flex-start}
 /* 顶栏 */
 .ck-mark{width:50px;height:50px;font-size:26px}
 .ck-htitle h1{font-size:clamp(24px,2.2vw,34px)}
@@ -672,16 +696,19 @@ body.ck-mode .ck-col>.ck-panel{flex:1}
 .ck-clock b{font-size:20px}.ck-clock span{font-size:14px}
 .ck-btn,.ck-sel{font-size:17px;padding:10px 17px}
 /* 面板内边距与标题 */
-.ck-panel{padding:16px 18px}
-.ck-pt{margin-bottom:13px}.ck-pt h3{font-size:21px}.ck-pt span{font-size:17px}
-/* KPI 卡（单位与主值同行不拆行，说明文字收紧避免重叠） */
-.ck-kpis{gap:12px}
-.ck-kpi{padding:14px 15px 13px}
-.ck-kpi .k{font-size:18px}
-.ck-kpi .v{font-size:clamp(26px,2.6vw,38px);white-space:nowrap}
-.ck-kpi.hero .v{font-size:clamp(38px,4vw,54px);white-space:normal}
-.ck-kpi .v small{font-size:14px;white-space:nowrap}
-.ck-kpi .f{font-size:15px;line-height:1.4;margin-top:7px}
+.ck-panel{padding:10px 12px}
+.ck-pt{margin-bottom:6px}.ck-pt h3{font-size:20px}.ck-pt span{font-size:15px}
+/* KPI 卡（12-12 四小卡横排，三面板一屏内看完） */
+.ck-kpis{gap:7px}
+@media(min-width:1200px){.ck-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ck-kpi{padding:5px 7px 4px}
+.ck-kpi .k{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-kpi .v{font-size:clamp(19px,1.3vw,23px);white-space:nowrap;margin-top:1px}
+.ck-kpi.hero{grid-column:span 2;padding:6px 9px}
+@media(min-width:1200px){.ck-kpi.hero{grid-column:1/-1}}
+.ck-kpi.hero .v{font-size:clamp(25px,1.9vw,30px);white-space:normal;margin-top:2px}
+.ck-kpi .v small{font-size:12px;white-space:nowrap}
+.ck-kpi .f{font-size:11px;line-height:1.25;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 榜单行（放宽名次/公司列宽，放大字号防重叠） */
 .ck-rank{gap:9px}
 .ck-rr{font-size:19px;grid-template-columns:24px 52px 1fr auto;gap:9px;padding:3px 4px}
@@ -691,8 +718,15 @@ body.ck-mode .ck-col>.ck-panel{flex:1}
 .ck-pr{font-size:19px}.ck-pr .t em{font-size:16px}.ck-pr .t b small{font-size:15px}
 .ck-pr .bar{height:9px}
 /* 趋势 / 结构图例 */
-.ck-trend{height:118px}
-.ck-tb .bv,.ck-tb .bl{font-size:15px}
+.ck-trend{height:62px}
+.ck-tb .bv,.ck-tb .bl{font-size:12px}
+.ck-mtab{font-size:15px}.ck-mtab th,.ck-mtab td{padding:1px 4px}
+.ck-pr{font-size:15px}.ck-pr .t em{font-size:13px}
+.ck-pr .bar{height:6px}
+.ck-etitle{font-size:14px}
+.ck-erow{padding:3px 6px;gap:2px}
+.ck-erow .en,.ck-erow .ev{font-size:15px}
+.ck-erow .eb{height:6px}
 .ck-slegend{font-size:17px}.ck-legend{font-size:17px}
 /* 底部八家数据带 */
 .ck-strip{gap:11px;margin-top:15px}
@@ -722,7 +756,7 @@ body.ck-mode .ck-col>.ck-panel{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="d1675326d615532a224e614343d132c8"><meta name="shell-ver" content="20261212-17-versplit"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="d1675326d615532a224e614343d132c8"><meta name="shell-ver" content="20261212-18-fillpanels"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -848,13 +882,18 @@ html.locked body>.wrap{visibility:hidden}
         <div class="ck-pt"><h3>核心指标</h3><span id="ckCut"></span></div>
         <div class="ck-kpis" id="ckKpis"></div>
       </div>
-      <div class="ck-panel">
-        <div class="ck-pt"><h3>五个月净产量趋势</h3><span>8月 → 12月 · 单位万条</span></div>
+      <div class="ck-panel ck-fill">
+        <div class="ck-pt"><h3>五个月净产量趋势</h3><span>柱形·万条 / 下方逐月明细</span></div>
         <div class="ck-trend" id="ckTrend"></div>
+        <div class="ck-mlist"><table class="ck-mtab" id="ckMonthTab"></table></div>
       </div>
-      <div class="ck-panel">
+      <div class="ck-panel ck-fill">
         <div class="ck-pt"><h3>工序电耗</h3><span>制袋/涂覆/印刷 · 电耗与用电量</span></div>
         <div class="ck-proc" id="ckProc"></div>
+        <div class="ck-elist">
+          <div class="ck-etitle">八家制袋单耗 · 低→高 · 点行下钻</div>
+          <div class="ck-energy-grid" id="ckEnergyRows"></div>
+        </div>
       </div>
     </div>
 
@@ -1784,12 +1823,26 @@ function ckRender(){
       '<div class="ck-kpi"><div class="k">制袋机单耗</div><div class="v">'+ckFmt(N?K/N*10000:null,1)+'<small>kWh/万条</small></div><div class="f">Σ制袋机用电 '+ckFmt(K,0)+' kWh ÷ 净产量</div></div>'+
       '<div class="ck-kpi"><div class="k">平均班产</div><div class="v">'+ckFmt(avg)+'<small>条/班</small></div><div class="f">Σ净产量 ÷ '+ckFmt(S)+' 班次</div></div>'+
       '<div class="ck-kpi"><div class="k">开班总数</div><div class="v">'+ckFmt(S)+'<small>班次</small></div><div class="f">八家制袋机累计班次</div></div>';
-    // 五个月趋势（各月八家合计净产量）
-    var mons=D.meta.months.slice().reverse(),mx=0,vals=mons.map(function(m){
-      var s=0;D.companies.forEach(function(n){var b=D.data[n][m]&&D.data[n][m].bag;if(b)s+=b.net||0});mx=Math.max(mx,s);return s});
-    document.getElementById('ckTrend').innerHTML=mons.map(function(m,i){
-      var h=mx?Math.max(6,Math.round(vals[i]/mx*62)):6;
-      return '<div class="ck-tb"><div class="bv">'+(vals[i]?ckFmt(vals[i]/10000,0):'—')+'</div><div class="bb" style="height:'+h+'px"></div><div class="bl">'+parseInt(m.slice(5),10)+'月</div></div>'}).join('');
+    // 五个月趋势：柱形 + 逐月明细（跨月指标均先求和再相除，口径同核心指标）
+    var mons=D.meta.months.slice().reverse();
+    var trs=mons.map(function(m){
+      var tp=0,tw=0,tn=0,tk=0;
+      D.companies.forEach(function(n){
+        var d=D.data[n]&&D.data[n][m];if(!d)return;
+        var b=d.bag;if(b){tp+=b.total||0;tw+=b.waste||0;tn+=b.net||0}
+        if(d.energy)tk+=d.energy.bag_kwh||0;
+      });
+      return {m:m,net:tn,rate:tp?tw/tp:null,unit:tn?tk/tn*10000:null};
+    });
+    var vals=trs.map(function(x){return x.net}),mx=Math.max.apply(null,vals)||0;
+    document.getElementById('ckTrend').innerHTML=trs.map(function(x){
+      var h=mx?Math.max(6,Math.round(x.net/mx*62)):6;
+      return '<div class="ck-tb"><div class="bv">'+(x.net?ckFmt(x.net/10000,0):'—')+'</div><div class="bb" style="height:'+h+'px"></div><div class="bl">'+parseInt(x.m.slice(5),10)+'月</div></div>'}).join('');
+    document.getElementById('ckMonthTab').innerHTML=
+      '<thead><tr><th>月份</th><th>净产/万条</th><th>废品率</th><th title="kWh/万条">单耗</th></tr></thead><tbody>'+
+      trs.map(function(x){
+        return '<tr class="'+(x.m===cur?'on':'')+'"><td>'+parseInt(x.m.slice(5),10)+'月</td><td>'+ckFmt(x.net/10000,0)+'</td><td>'+ckPct(x.rate)+'</td><td>'+ckFmt(x.unit,1)+'</td></tr>'
+      }).join('')+'</tbody>';
     // 工序电耗（制袋/涂覆/印刷三工序，八家合计）
     // 电耗=Σ电量÷Σ产量×10000（先求和再相除，不能平均各家单耗，厂长铁律）；
     // 用电量=Σ电量；占比=该工序电量÷全厂电量。制袋单位 kWh/万条，涂覆/印刷 kWh/万米。
@@ -1808,6 +1861,18 @@ function ckRender(){
       var suffix=(k==='制袋'?'条':'米');
       var line='<div class="ck-pr"><div class="t"><span>'+k+' <em>'+ckFmt(o.kwh,0)+' kWh · '+(sh*100).toFixed(1)+'%</em></span><b>'+(unit===null?'—':ckFmt(unit,1))+' <small>kWh/万'+suffix+'</small></b></div><div class="bar"><i style="width:'+(sh*100).toFixed(1)+'%;background:linear-gradient(90deg,'+pc[i][1]+','+pc[i][0]+')"></i></div></div>';
       return line}).join('')||'<div style="font-size:15px;color:#9a6070">暂无能耗数据</div>';
+    // 八家制袋单耗明细（低→高，点行下钻；单耗=Σ制袋机用电÷Σ净产量×10000）
+    var eu=rs.map(function(x){var e=x.d.energy;return {n:x.n,kwh:(e&&e.bag_kwh)||0,unit:e?e.unit:null}});
+    eu.sort(function(a,b){function u(x){return (x.unit===null||x.unit===undefined||!isFinite(x.unit))?9:x.unit}return u(a)-u(b)});
+    var umax=Math.max.apply(null,eu.map(function(x){return x.unit||0}))||1;
+    document.getElementById('ckEnergyRows').innerHTML=eu.map(function(x,i){
+      var ok=(x.unit!==null&&x.unit!==undefined&&isFinite(x.unit));
+      var w=ok?Math.max(3,Math.min(100,x.unit/umax*100)):0;
+      return '<div class="ck-erow'+(ok?'':' na')+'"'+(ok?' onclick="ckDrill(\''+x.n+'\')"':'')+
+        ' title="第'+(i+1)+'名 · '+ckFmt(x.kwh,0)+' kWh · 单耗 '+(ok?ckFmt(x.unit,1):'—')+' kWh/万条">'+
+        '<div class="eh"><span class="en">'+x.n+'</span><span class="ev">'+(ok?ckFmt(x.unit,1):'—')+'</span></div>'+
+        '<div class="eb"><i style="width:'+w.toFixed(0)+'%"></i></div></div>'
+    }).join('');
     // 地图节点 + 总部辐射线（以芜湖总部为核心）
     var maxNet=ckMonthMax(),others=rs.filter(function(x){return x.n!=='芜湖'});
     // 总部 → 各基地：金色实线 + 向外流动光点
