@@ -10,7 +10,7 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(980px 460px at 10% -12%,rgba(58,214,208,.12),transparent 60%),radial-gradient(820px 420px at 100% -6%,rgba(255,59,92,.16),transparent 58%),linear-gradient(160deg,#090e1a,#0e1628 46%,#0a1020);color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(146,169,208,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.045) 1px,transparent 1px);background-size:44px 44px}
 .num{font-variant-numeric:tabular-nums}
-.wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:30px 34px 64px}
+.wrap{position:relative;z-index:1;max-width:none;margin:0 auto;padding:30px 34px 64px}
 header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:24px;position:relative}
 header:after{content:"";position:absolute;left:0;bottom:-1px;width:110px;height:2px;background:linear-gradient(90deg,var(--brand),var(--cyan),transparent)}
 .brandline{display:flex;align-items:center;gap:10px;margin-bottom:7px}
@@ -279,6 +279,23 @@ tfoot td{text-align:right;padding:13px 12px;background:rgba(255,59,92,.07);font-
 #tocnav{display:none}
 body.detail-mode #tocnav{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:188px;z-index:30;background:linear-gradient(180deg,rgba(18,27,46,.985),rgba(10,16,30,.985));border-right:1px solid var(--line);box-shadow:12px 0 40px rgba(0,0,0,.38);backdrop-filter:blur(16px)}
 body.detail-mode .wrap{margin-left:188px;margin-right:0;max-width:none}
+/* 详情页紧凑顶栏（厂长12-12）：去掉重复品牌大标题、压缩竖直占用，让模块尽量一屏看完 */
+body.detail-mode .wrap{padding-top:16px}
+body.detail-mode .wrap header{padding-bottom:8px;margin-bottom:12px;align-items:center}
+body.detail-mode .wrap header:after{display:none}
+body.detail-mode .wrap header .brandline,body.detail-mode .wrap header .sub{display:none}
+body.detail-mode .wrap header h1{font-size:16px}
+body.detail-mode .wrap .back{margin-bottom:6px;font-size:11px}
+body.detail-mode .wrap .dtitle{font-size:21px;line-height:1.2}
+body.detail-mode .wrap .dsub{margin-bottom:10px;font-size:11px}
+body.detail-mode .wrap .dviewbar{margin:0 0 12px;padding:7px 14px}
+body.detail-mode .wrap .dviewhint{display:none}
+/* 详情页模块间距收紧：让每个单模块尽量一屏看完（不影响总览页） */
+body.detail-mode #detail .board{margin-bottom:12px!important}
+body.detail-mode #detail .mod{padding:13px 15px}
+body.detail-mode #detail .mod .mh{margin-bottom:10px}
+body.detail-mode #detail .mix{padding:5px 0;font-size:11px}
+body.detail-mode #detail .subhead{margin:12px 0 6px}
 /* 顶部品牌头 */
 .toc-h{padding:21px 16px 16px;border-bottom:1px solid var(--line);position:relative;flex:0 0 auto}
 .toc-h:after{content:"";position:absolute;left:16px;bottom:-1px;width:42px;height:2px;background:linear-gradient(90deg,var(--brand),var(--cyan),transparent)}
@@ -326,7 +343,7 @@ html,body.ck-body{margin:0}
   background:linear-gradient(90deg,transparent,#ff5f75 18%,#ff7a90 50%,#ff5f75 82%,transparent);box-shadow:0 0 22px rgba(255,59,92,.8)}
 .ck-scan{position:absolute;inset:0;pointer-events:none;opacity:.32;
   background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,122,144,.045) 4px,transparent 5px)}
-.ck-wrap{position:relative;z-index:2;max-width:1720px;margin:0 auto;padding:16px 22px 26px;min-height:100%}
+.ck-wrap{position:relative;z-index:2;max-width:none;margin:0 auto;padding:16px 22px 26px;min-height:100%}
 /* 顶栏 */
 .ck-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:6px 4px 14px;position:relative}
 .ck-head:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
@@ -609,7 +626,7 @@ body.ck-mode .wrap{display:none!important}
 @media(max-width:720px){.ckm-grid{grid-template-columns:1fr}}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="16030e2333d4eaa3b26751af2822c640"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="5ddaf3e5157b0abea0df31df038665fc"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1876,8 +1893,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=780642;
-  var ENC_SHA='35446138c604150a646f74637b29f81bf50d0a3fbae86a5f7ebe64f85d24d231', CHUNK_VER='35446138c604150a', CHUNK_N=12;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=780643;
+  var ENC_SHA='a1e910387f42308cea55a490a163570acc42d2abd82abb14e7f3eba7d795f15f', CHUNK_VER='a1e910387f42308c', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
