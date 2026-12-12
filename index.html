@@ -712,7 +712,7 @@ body.ck-mode .ck-col>.ck-panel{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="2cf865f4e34276a34fcfc558d1d7cf41"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="cae3626bd1f02bb980c4dfbeea0d40b0"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1107,7 +1107,11 @@ html.locked body>.wrap{visibility:hidden}
 var D=null;
 var M=null,cur=null,curName='';
 var curBrand='汇总';
+// 内部数据键仍是 汇总/砂浆/剥离砂浆后（后端 _brands 键，改了会取不到数据）；
+// 这里只映射「显示名」：剥离砂浆后→方底袋、砂浆→砂浆袋（厂长12-12）。
 var BRAND_LABELS=['汇总','砂浆','剥离砂浆后'];
+var BRAND_VIEW={'汇总':'汇总','砂浆':'砂浆袋','剥离砂浆后':'方底袋'};
+function brandName(k){return BRAND_VIEW[k]||k}
 function renderBrandBar(n){
   var bar=document.getElementById('brandbar');if(!bar)return;
   if(n!=='江华'||!D.data['江华'][cur]||!D.data['江华'][cur]._brands){bar.style.display='none';bar.innerHTML='';return;}
@@ -1116,7 +1120,7 @@ function renderBrandBar(n){
             '砂浆':'仅砂浆/腻子品牌（含尺寸偏小的袋），单独测算',
             '剥离砂浆后':'剔除砂浆品牌后的其余产品，单独测算'};
   bar.innerHTML='<span class="bbl">品牌分类</span>'+BRAND_LABELS.map(function(x){
-    return '<button class="bb '+(x===curBrand?'on':'')+'" title="'+tip[x]+'" onclick="setBrand(\''+x+'\')">'+x+'</button>'
+    return '<button class="bb '+(x===curBrand?'on':'')+'" title="'+tip[x]+'" onclick="setBrand(\''+x+'\')">'+brandName(x)+'</button>'
   }).join('')+'<span class="bbt">'+tip[curBrand]+'</span>';
 }
 function setBrand(x){
@@ -1391,7 +1395,7 @@ function showDetail(n){curName=n;
   document.body.classList.add('detail-mode');renderToc();
   document.getElementById('overview').style.display='none';document.getElementById('detail').style.display='block';
   document.getElementById('dtitle').textContent=n;
-  document.getElementById('dsub').textContent=cur+' · 数据截止 '+D.meta.cutoff+(n==='江华'?' · 口径：'+curBrand:'');
+  document.getElementById('dsub').textContent=cur+' · 数据截止 '+D.meta.cutoff+(n==='江华'?' · 口径：'+brandName(curBrand):'');
   renderBrandBar(n);
   document.getElementById('dkpi').innerHTML=
    card('废品率',pct(b.rate),'Σ废品 '+fmt(b.waste)+' ÷ Σ总产量 '+fmt(b.total),true)+
@@ -2021,8 +2025,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1119990;
-  var ENC_SHA='6de90f9114181976fe0b35f2055a88ab22ade950ba7b9df5af2e591af45a8c57', CHUNK_VER='6de90f9114181976', CHUNK_N=12;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1119993;
+  var ENC_SHA='e52c9f4123b274c86963e3f0f51a47337a0225e3adc7eb43f636eaa672557b9b', CHUNK_VER='e52c9f4123b274c8', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
