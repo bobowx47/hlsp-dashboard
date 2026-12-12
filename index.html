@@ -626,7 +626,7 @@ body.ck-mode .wrap{display:none!important}
 @media(max-width:720px){.ckm-grid{grid-template-columns:1fr}}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="5ddaf3e5157b0abea0df31df038665fc"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="075d8f7f616b048972e963d532b30c1c"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1733,8 +1733,8 @@ var CKCOLS=[
   {k:'patch',   t:'底条消耗',      u:'kg/万条',  dg:2, g:1, good:'low'},
   {k:'energy',  t:'制袋机单耗',    u:'kWh/万条', dg:1, g:1, good:'low'},
   {k:'coat',    t:'涂覆机料耗',    u:'kg/万米',  dg:2, g:2, good:'low'},
-  {k:'gsm',     t:'在线平方克重',  u:'g/m²',     dg:2, g:2, good:null},
-  {k:'coatgsm', t:'涂层克重',      u:'g/m²',     dg:2, g:2, good:null}
+  {k:'gsm',     t:'在线平方克重',  u:'g/m²',     dg:2, g:2, good:null, sortLow:true},
+  {k:'coatgsm', t:'涂层克重',      u:'g/m²',     dg:2, g:2, good:null, sortLow:true}
 ];
 var CKGROUPS=[{t:'生产',n:2},{t:'制袋机消耗',n:4},{t:'涂覆与克重',n:3}];
 function ckcNum(v){return (v===null||v===undefined||! Number.isFinite(Number(v)))?null:Number(v)}
@@ -1800,14 +1800,15 @@ function ckRenderCons(){
         if(v===null||v===undefined||!Number.isFinite(v))na.push({n:x.n,v:null});
         else items.push({n:x.n,v:v});
       });
-      items.sort(function(a,b){return good==='low'?(a.v-b.v):(b.v-a.v)});
+      var ascending = (good==='low') || (c.sortLow===true);
+      items.sort(function(a,b){return ascending?(a.v-b.v):(b.v-a.v)});
       var vals=items.map(function(o){return o.v});
       var maxV=vals.length?Math.max.apply(null,vals):0;
       var minV=vals.length?Math.min.apply(null,vals):0;
       var span=maxV-minV;
       var bestV=(good==='low')?minV:((good==='high')?maxV:null);
       var worstV=(good==='low')?maxV:((good==='high')?minV:null);
-      var sub=good==='low'?'越低越优':(good==='high'?'越高越优':'数值对照');
+      var sub=good==='low'?'越低越优':(good==='high'?'越高越优':(c.sortLow?'低值在前':'数值对照'));
       var tv=T[c.k];
       h+='<div class="ckm-card"><div class="ckm-hd"><div class="ckm-tt"><b>'+c.t+'</b><small>'+c.u+' · '+sub+'</small></div>'+
          '<div class="ckm-tot"><b>'+(tv===null||tv===undefined?'—':ckFmt(c.pct?tv*100:tv,c.dg))+'</b><small>八家合计</small></div></div><div class="ckm-body">';
@@ -1815,7 +1816,7 @@ function ckRenderCons(){
         var isBest=(good&&o.v!==null&&Math.abs(o.v-bestV)<1e-9);
         var isWorst=(good&&o.v!==null&&worstV!==bestV&&Math.abs(o.v-worstV)<1e-9);
         var cls=(isBest?' best':'')+(isWorst?' worst':'')+(o.v===null?' na':'');
-        var w=o.v===null?0:(!span?(vals.length?100:0):(good==='low'?(maxV-o.v):(o.v-minV))/span*100);
+        var w=o.v===null?0:(!span?(vals.length?100:0):(ascending?(maxV-o.v):(o.v-minV))/span*100);
         if(o.v!==null&&w<4)w=4;
         h+='<div class="ckm-row'+cls+'"'+(o.v===null?'':' onclick="ckDrill2(\''+o.n+'\')"')+'>'+
            '<span class="ckm-rank">'+(i+1)+'</span>'+
@@ -1893,8 +1894,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=780643;
-  var ENC_SHA='a1e910387f42308cea55a490a163570acc42d2abd82abb14e7f3eba7d795f15f', CHUNK_VER='a1e910387f42308c', CHUNK_N=12;
+  var ITER=150000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=780640;
+  var ENC_SHA='3e02bc1347ce8be78833665f5102252dc95c18638f1077966c3ae81e38300ffa', CHUNK_VER='3e02bc1347ce8be7', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
