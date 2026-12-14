@@ -756,7 +756,7 @@ body.ck-mode .ck-col{justify-content:flex-start}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="dca8cfa3e24389be8c131459afebdec8"><meta name="shell-ver" content="20261214-baoji-core3.5"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="b477e063edc8bf8ae64561973d7a7738"><meta name="shell-ver" content="20261214-baoji-w506-core3"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1460,11 +1460,10 @@ function showDetail(n){curName=n;
   var et=document.getElementById('etoggle');if(et)et.textContent='▸ 展开用电明细（工序 / 机台 × 班次 / 24 小时）';
   var am=c.amounts, cols=[['聚丙烯',am['聚丙烯用量']],['聚乙烯',am['聚乙烯用量']],['改性料',am['改性料用量']],['其他',am['其他用量']]];
   var g=d.gsm||{gsm:null,width:null,kg:0,meters:0,n:0,gsm_kf:null,gsm_zz:null,kf:0,kf_kg:0,kf_m:0,zz_n:0,zz_kg:0,zz_m:0,jie_added:0,area_kf:0,area_zz:0,catw_kf:0,catw_zz:0};
-  // 管芯核扣说明：芜湖、宁昌按厂家（厂长 2026-12-09 定）；宝鸡 3.5/8.5（厂长 12-14 定）；其余 5 家统一 3/8
+  // 管芯核扣说明：芜湖、宁昌按厂家（厂长 2026-12-09 定），其余 6 家用统一 3/8 口径
   var isWh=(n==='芜湖'||n==='宁昌');
-  var isBj=(n==='宝鸡');
-  var coreNote=isWh?'开幅：新天下2.3kg/卷（不扣称重差异）；圆织按厂家管芯＋称重差异5kg：新天下7.7kg、有为9.7kg、东关9.7kg/卷':(isBj?'开幅每卷扣管芯3.5kg，圆织每卷扣管芯3.5kg＋厂家称重差异5kg＝8.5kg':'开幅每卷扣管芯3kg，圆织每卷扣管芯3kg＋厂家称重差异5kg＝8kg');
-  var zzDeductNote=isWh?'按厂家核扣/卷':(isBj?'＝管芯3.5＋称重差异5/卷':'＝管芯3＋称重差异5/卷');
+  var coreNote=isWh?'开幅：新天下2.3kg/卷（不扣称重差异）；圆织按厂家管芯＋称重差异5kg：新天下7.7kg、有为9.7kg、东关9.7kg/卷':'开幅每卷扣管芯3kg，圆织每卷扣管芯3kg＋厂家称重差异5kg＝8kg';
+  var zzDeductNote=isWh?'按厂家核扣/卷':'＝管芯3＋称重差异5/卷';
   document.getElementById('dgsm').innerHTML=
    '<div class="gsmtop"><div class="mini">在线平方克重 · 合计净重÷合计面积（每卷按类别幅宽；宽幅布按标称一半530×2；涂覆米数核减50；'+coreNote+'；接卷米数并入配对卷）<div class="mini" style="margin-top:3px">'+(g.gsm!==null?'合计 '+fmt(g.kg)+' kg ÷ [开幅面积 '+fmt(g.area_kf||0,0)+'m² ＋ 圆织面积 '+fmt(g.area_zz||0,0)+'m²]':'该公司无可用布卷重量，暂不计算')+'</div></div><div class="gsmbig"><span class="gv">'+(g.gsm!==null?fmt(g.gsm,2):'—')+'</span><span class="gu">g/m²</span></div></div>'+
    '<div class="gsmrow">'+
@@ -1659,7 +1658,7 @@ function buildBagCons(bc){
     sub('制袋机净产量（分母）',f1(bc.net_out,0)+' 条','制袋机主表「净产量」合计（已扣废品）')+
     sub('印刷米数明细行',f1(bc.inv_rows,0)+' 行','机投制袋机表 · 仅计班组规格非空的布卷明细行'+(bc.sum_rows?'，已排除'+f1(bc.sum_rows,0)+'行整班汇总':'') )+
   '</div>';
-  var note='<div class="mini" style="margin:8px 0 4px">口径：分母＝制袋机主表「净产量」合计（已扣废品，不用总产量）；印刷米数取「机台投入制袋机」表（截图红箭头列）、只累加班组规格非空的布卷明细行（规格空的整班汇总行已排除，避免重复统计；不按袋数过滤，因江华/英德真实布卷袋数列常空）；幅宽取印刷机幅宽均值，宝鸡按 500mm 兜底，广元/昌江无幅宽则整项显示「—」不估算；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2，与平方克重口径一致，先求和再相除、不取平均。</div>';
+  var note='<div class="mini" style="margin:8px 0 4px">口径：分母＝制袋机主表「净产量」合计（已扣废品，不用总产量）；印刷米数取「机台投入制袋机」表（截图红箭头列）、只累加班组规格非空的布卷明细行（规格空的整班汇总行已排除，避免重复统计；不按袋数过滤，因江华/英德真实布卷袋数列常空）；幅宽取印刷机幅宽均值，宝鸡按 506mm 兜底（12-14 由500改506），广元/昌江无幅宽则整项显示「—」不估算；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2，与平方克重口径一致，先求和再相除、不取平均。</div>';
   return big+parts+foot+note;
 }
 function buildCoatGsm(cg){
@@ -2118,8 +2117,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=689105;
-  var ENC_SHA='cd698bf9a111bdb7f16c25618c26f60c7b09994f98489dbf0cc3b2525e1cd1b5', CHUNK_VER='cd698bf9a111bdb7', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=689199;
+  var ENC_SHA='c6608bfcfb127c857b28d253219d6ef9a4d9ef57483507c9f0c200709838b71e', CHUNK_VER='c6608bfcfb127c85', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
