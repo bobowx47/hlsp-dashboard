@@ -756,7 +756,7 @@ body.ck-mode .ck-col{justify-content:flex-start}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="a549ec206b639bac06bdd828a96bdeef"><meta name="shell-ver" content="20261214-newclass-rule"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="0cfa1babb46605647163d50b1d039881"><meta name="shell-ver" content="20261215-kf-full"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1639,12 +1639,14 @@ function buildCoatKind(ck){
       '<div class="n" style="color:'+col+'">'+val+'<span class="u" style="font-size:14.5px;margin-left:4px;font-weight:400">kg/万米</span></div>'+
       '<div class="mini">分摊用量 '+fmt(amt||0)+' kg ÷ 分摊净产量 '+fmt(net||0)+' m</div></div>';
   };
+  var note = ck.kf_full
+    ? '<div class="mini" style="margin:2px 0 10px">江华口径：开幅布不分砂浆袋／方底袋，故开幅卡取<b>汇总全量</b>（用量／净产量／料耗），圆织卡仍按当前袋型单独测算。因此本口径下开幅与圆织加权料耗不再等于上方该口径总料耗，属预期。分子：四类用量按每班开幅／圆织涂布面积占比分摊（两面都用料、面积统一×2）；分母：净产量按涂覆米数占比分摊。</div>'
+    : '<div class="mini" style="margin:2px 0 10px">分子：四类用量按每班开幅/圆织涂布面积占比分摊（两面都用料、面积统一×2）；分母：与总料耗同口径的净产量，按涂覆米数占比分摊。Σ两布种用量＝用量合计、Σ两布种净产量＝总净产量，故加权料耗＝上方总料耗。圆织双面涂布面积占比高于其米数占比，料耗略高属正常。</div>';
   return '<div class="subhead" style="margin:2px 0 7px">涂层消耗 · 开幅布 / 圆织布分列</div>'+
     '<div class="gsmrow" style="margin-bottom:4px">'+
       one('开幅布（双面）',kc,'#2f6fa8',kf.amt,kf.net)+
       one('圆织布（双面）',zc,'#c8102e',zz.amt,zz.net)+
-    '</div>'+
-    '<div class="mini" style="margin:2px 0 10px">分子：四类用量按每班开幅/圆织涂布面积占比分摊（两面都用料、面积统一×2）；分母：与总料耗同口径的净产量，按涂覆米数占比分摊。Σ两布种用量＝用量合计、Σ两布种净产量＝总净产量，故加权料耗＝上方总料耗。圆织双面涂布面积占比高于其米数占比，料耗略高属正常。</div>';
+    '</div>'+note;
 }
 function buildBagCons(bc){
   if(!bc)return '<div class="muted">本月无制袋机投入数据</div>';
@@ -1677,13 +1679,13 @@ function buildCoatGsm(cg){
   };
   var w=cg.width;
   var wfmt=(w===null||w===undefined)?'无幅宽':fmt(w,1);
-  return '<div class="subhead" style="margin:10px 0 7px">涂层克重 · g/m²（涂层消耗÷平均幅宽÷2×100）</div>'+
+  return '<div class="subhead" style="margin:10px 0 7px">涂层克重 · g/m²（涂层料÷布料面积）</div>'+
     '<div class="gsmrow" style="margin-top:0;margin-bottom:4px">'+
       one('综合（总料耗）',tv,'#4a6fa5','总料耗÷幅宽 '+wfmt+'÷2×100')+
-      one('开幅布（双面）',kv,'#2f6fa8','开幅料耗÷500÷2×100')+
+      one('开幅布（单层）',kv,'#2f6fa8','开幅料耗÷500×100')+
       one('圆织布（双面）',zv,'#c8102e','圆织料耗÷幅宽 '+wfmt+'÷2×100')+
     '</div>'+
-    '<div class="mini" style="margin:2px 0 10px">涂层克重＝每平方米布料的涂层料克数（g/m²）。开幅布、圆织布均正反两面涂覆、两面都用料，统一按双面÷2计算，两者同一量级、可直接比较。平均幅宽取印刷机幅宽均值，开幅按 500mm；无幅宽的公司对应项显示「—」、不估算。</div>';
+    '<div class="mini" style="margin:2px 0 10px">涂层克重＝每平方米<b>布料</b>上的涂层料克数（g/m²），分母是布料自身面积、不是涂布面积。开幅布是单层平铺布，每米面积＝500mm×1，不展开、不÷2；圆织布是筒布，按展开双面÷2。两者布料层数不同，克重不宜直接比大小。平均幅宽取印刷机幅宽均值，开幅按 500mm；无幅宽的公司对应项显示「—」、不估算。</div>';
 }
 function buildCoatCloth(g){
   if(!g)return '';
@@ -2120,8 +2122,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=699843;
-  var ENC_SHA='84bc8493a485c92e7f25b85733e837edd9c1181914b463579591ffc250a6c192', CHUNK_VER='84bc8493a485c92e', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=700239;
+  var ENC_SHA='3a23ae9b20c8ce7e54062002bc9d5d60946e5ff163a1b78cd1d59851cfa72b50', CHUNK_VER='3a23ae9b20c8ce7e', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
