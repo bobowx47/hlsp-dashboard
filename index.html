@@ -505,6 +505,14 @@ html,body.ck-body{margin:0}
 .ck-erow .ev{text-align:right;color:#ffc9d2;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:17px}
 .ck-erow.na{opacity:.45;cursor:default}
 .ck-erow.na .eb i{display:none}
+/* 12-18 补左列空白：高效班次占比（净产量≥3.5万条）八家榜 */
+.ck-hi-panel{display:flex;flex-direction:column}
+.ck-hilist{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:7px;margin-top:4px}
+.ck-hifoot{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,95,117,.18);
+  font-size:14px;color:#c08090;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ck-hifoot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-hifoot b{font-size:18px;color:#ffcf5f;font-weight:800;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 12px rgba(255,207,95,.32);white-space:nowrap}
 /* 结构条（开幅/圆织） */
 .ck-struct{display:flex;height:14px;border-radius:7px;overflow:hidden;border:1px solid rgba(255,95,117,.25);margin:6px 0 5px}
 .ck-struct i{display:block;height:100%}
@@ -756,7 +764,7 @@ body.ck-mode .ck-col{justify-content:flex-start}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="fdc15986cebcbfbbea9c952a361d9714"><meta name="shell-ver" content="20261215-kf-full"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="fdc15986cebcbfbbea9c952a361d9714"><meta name="shell-ver" content="20261218-hi35"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -894,6 +902,12 @@ html.locked body>.wrap{visibility:hidden}
           <div class="ck-etitle">八家制袋单耗 · 低→高 · 点行下钻</div>
           <div class="ck-energy-grid" id="ckEnergyRows"></div>
         </div>
+      </div>
+      <!-- 12-18 补左列空白：高效班次占比（净产量≥3.5万条班次占比），撑满剩余高度 -->
+      <div class="ck-panel ck-hi-panel" style="flex:1">
+        <div class="ck-pt"><h3>高效班次占比</h3><span>净产量≥3.5万条 · 高→低 · 点行下钻</span></div>
+        <div class="ck-hilist ck-rank" id="ckHiRank"></div>
+        <div class="ck-hifoot"><span>八家合计 · 达标/总班次</span><b id="ckHiTot">—</b></div>
       </div>
     </div>
 
@@ -1878,6 +1892,20 @@ function ckRender(){
         '<div class="eh"><span class="en">'+x.n+'</span><span class="ev">'+(ok?ckFmt(x.unit,1):'—')+'</span></div>'+
         '<div class="eb"><i style="width:'+w.toFixed(0)+'%"></i></div></div>'
     }).join('');
+    // 高效班次占比（净产量≥3.5万条班次占比，高→低；合计严格先求和再相除）
+    var hi=rs.map(function(x){var b=x.d.bag;return {n:x.n,r:b.hi35_rate,h:b.hi35||0,s:b.shifts||0}});
+    var hS=0,hH=0;hi.forEach(function(x){hS+=x.s;hH+=x.h});
+    hi.sort(function(a,b){function u(x){return (x.r===null||x.r===undefined||!isFinite(x.r))?-1:x.r}return u(b)-u(a)});
+    document.getElementById('ckHiRank').innerHTML=hi.map(function(x,i){
+      var r=x.r,ok=(r!==null&&r!==undefined&&isFinite(r));
+      var w=ok?Math.max(3,Math.min(100,r*100)):0;
+      var cls=!ok?'':(r>=0.8?'':(r>=0.65?'warn':'bad'));
+      var col=!ok?'#a05a70':(r>=0.8?'#7dffb0':(r>=0.65?'#ffb84d':'#ff8fa0'));
+      return '<div class="ck-rr" onclick="ckDrill(\''+x.n+'\')" title="'+x.n+' 达标 '+ckFmt(x.h)+' 班 / 共 '+ckFmt(x.s)+' 班">'+
+        '<span class="ix">'+String(i+1).padStart(2,'0')+'</span><span class="nm">'+x.n+'</span>'+
+        '<span class="bar"><i class="'+cls+'" style="width:'+w.toFixed(0)+'%"></i></span>'+
+        '<span class="vv" style="color:'+col+'">'+(ok?ckPct(r):'—')+'</span></div>'}).join('');
+    document.getElementById('ckHiTot').textContent=(hS?ckPct(hH/hS):'—')+' · '+ckFmt(hH)+'/'+ckFmt(hS);
     // 地图节点 + 总部辐射线（以芜湖总部为核心）
     var maxNet=ckMonthMax(),others=rs.filter(function(x){return x.n!=='芜湖'});
     // 总部 → 各基地：金色实线 + 向外流动光点
