@@ -764,7 +764,7 @@ body.ck-mode .ck-col{justify-content:flex-start}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="3b1abe78e94a2d94fbacf31c1bedd1f5"><meta name="shell-ver" content="20261223-bagcons-printsize2"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="3b1abe78e94a2d94fbacf31c1bedd1f5"><meta name="shell-ver" content="20261223-bagcons-printsize3"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -2133,6 +2133,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
   // 页面壳自动更新：若浏览器/CDN 仍缓存旧版 index.html，自动重载到线上最新版本。
   // 带 ?v= 版本号绕过 HTML 缓存；sessionStorage 标记防止极端情况下反复重载。
   (function(){
+    var SOURCE_VERSION='https://bobowx47.github.io/hlsp-dashboard/';
     var dvEl=document.querySelector('meta[name="dash-ver"]');
     var svEl=document.querySelector('meta[name="shell-ver"]');
     var myData=(dvEl&&dvEl.content)||'';        // 数据版本：决定是否重下密文
@@ -2147,7 +2148,9 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
         .then(function(j){done();return j},function(e){done();return null});
     }
     function check(){
-      fetchVT('data/version.json?t='+Date.now())
+      // ★版本文件固定取源站（小文件稳定、无CDN旧缓存）：jsDelivr 的 version.json 曾顽固停留旧版，
+      //   导致从 CDN 打开时误判版本不刷新壳、拿到旧 ENC_SHA 与新分片校验冲突而进不去。
+      fetchVT(SOURCE_VERSION+'data/version.json?t='+Date.now())
         .then(function(v){
           if(!v)return;
           var newData=v.version||'', newShell=v.shell||'';
