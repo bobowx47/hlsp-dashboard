@@ -764,7 +764,7 @@ body.ck-mode .ck-col{justify-content:flex-start}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="3b1abe78e94a2d94fbacf31c1bedd1f5"><meta name="shell-ver" content="20261223-bagcons-printsize"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="3b1abe78e94a2d94fbacf31c1bedd1f5"><meta name="shell-ver" content="20261223-bagcons-printsize2"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -2317,7 +2317,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     function grab(i){
       if(DL_STOP)return Promise.reject(new Error('下载已停止'));
       var name=(i<10?'0':'')+i+'.bin';
-      return fetchTO(base+dir+name+'?v='+encodeURIComponent(CHUNK_VER),8000,{cache:'no-store'}).then(function(ab){
+      return fetchTO(base+dir+name+'?v='+encodeURIComponent(CHUNK_VER),12000,{cache:'no-store'}).then(function(ab){
         if(!ab||ab.byteLength<1)throw new Error('空分片'+i);
         parts[i]=new Uint8Array(ab);
       });
@@ -2329,7 +2329,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       if(DL_STOP||from>=CHUNK_N)return DL_STOP?Promise.reject(new Error('下载已停止')):Promise.resolve();
       var jobs=[],end=Math.min(from+BATCH,CHUNK_N);
       for(var i=from;i<end;i++)(function(k){
-        jobs.push(grab(k).catch(function(){return grab(k)})); // 每片最多2次尝试
+        jobs.push(grab(k).catch(function(){return grab(k).catch(function(){return grab(k)})})); // 每片最多3次尝试
       })(i);
       return Promise.all(jobs).then(function(){return runBatch(end)});
     }
@@ -2409,7 +2409,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     var guardTimer=setTimeout(function(){
       DL_STOP=true;abortActive();
       if(guardRej)guardRej(new Error('网络超时'));
-    },28000);
+    },45000);
     function finish(p){
       return Promise.race([p,guard]).then(function(ab){
         clearTimeout(guardTimer);DL_STOP=false;return ab;
@@ -2438,7 +2438,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
         return raceBatch(end);
       });
     }
-    if(!silent)msg.textContent='正在下载加密数据…（28秒自动兜底）';
+    if(!silent)msg.textContent='正在下载加密数据…（45秒自动兜底）';
     return finish(raceBatch(0));
   }
   // 厂长12-12「一次性解决加载慢」：页面打开即后台静默预取密文，输密码期间就下好，点按钮秒进。
@@ -2462,7 +2462,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
         // 同版本已在下载（后台预取中/用户已点）：复用同一个 Promise，不重复下载
         if(_dlP&&_dlV===ver)return _dlP;
         _dlV=ver;
-        if(!silent)msg.textContent='正在下载加密数据…（28秒自动兜底）';
+        if(!silent)msg.textContent='正在下载加密数据…（45秒自动兜底）';
         _dlP=fetchEnc(ver,silent).then(function(ab){
           var save=ver?cachePut(ver,ab.slice(0)):Promise.resolve();
           // 缓存写完再清标记，保证紧随其后的点击能命中缓存而非重新下载
