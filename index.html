@@ -764,7 +764,7 @@ body.ck-mode .ck-col{justify-content:flex-start}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="9623c94252de0a383a8c0eb462a73a93"><meta name="shell-ver" content="20261223-bagcons-size"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="3b1abe78e94a2d94fbacf31c1bedd1f5"><meta name="shell-ver" content="20261223-bagcons-wavg"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1680,14 +1680,14 @@ function buildBagCons(bc){
   var bm=bc.by_machine||[];
   var mtbl='';
   if(bm.length){
-    var szline='<div class="mini" style="margin:10px 0 6px">公司主力规格（印刷机「印幅」拆列）：袋长众数 <b>'+f1(bc.len_mode,0)+'</b> mm（均值 '+f1(bc.len_avg,0)+' mm）｜印刷幅宽众数 <b>'+f1(bc.width_mode,0)+'</b> mm（均值 '+f1(bc.print_width,1)+' mm）｜消耗测算幅宽 <b>'+f1(bc.width,1)+'</b> mm'+(bc.width!==bc.print_width?'（已按口径作圆织 +3mm 或兜底修正）':'')+'</div>';
-    mtbl='<div class="subhead" style="margin:14px 0 7px">各机台物料消耗 · 分机台核算（含袋长 / 幅宽）</div>'+szline+
-      '<div style="overflow-x:auto"><table><thead><tr><th>机台</th><th>主力袋长<br>mm</th><th>主力幅宽<br>mm</th><th>印刷米数<br>m</th><th>印刷布重量<br>kg</th><th>贴片（底条）<br>kg</th><th>阀页<br>kg</th><th>物料合计<br>kg</th><th>净产量<br>条</th><th>物料消耗<br>kg/万条</th></tr></thead><tbody>';
+    var szline='<div class="mini" style="margin:10px 0 6px">公司加权袋长 <b>'+f1(bc.len_wavg,1)+'</b> mm｜公司加权幅宽 <b>'+f1(bc.wid_wavg,1)+'</b> mm（按各热封机所开品牌取印刷机袋长/幅宽，以净产量加权平均；品牌匹配 '+f1(bc.brand_match,0)+'/'+f1(bc.brand_total,0)+' 班次）｜消耗测算幅宽 <b>'+f1(bc.width,1)+'</b> mm'+(bc.width!==bc.print_width?'（已按口径作圆织 +3mm 或兜底修正）':'')+'</div>';
+    mtbl='<div class="subhead" style="margin:14px 0 7px">各机台物料消耗 · 分机台核算（含加权袋长 / 幅宽）</div>'+szline+
+      '<div style="overflow-x:auto"><table><thead><tr><th>机台</th><th>加权袋长<br>mm</th><th>加权幅宽<br>mm</th><th>印刷米数<br>m</th><th>印刷布重量<br>kg</th><th>贴片（底条）<br>kg</th><th>阀页<br>kg</th><th>物料合计<br>kg</th><th>净产量<br>条</th><th>物料消耗<br>kg/万条</th></tr></thead><tbody>';
     bm.forEach(function(x){
-      mtbl+='<tr><td>'+x.m+'</td><td>'+f1(x.len,0)+'</td><td>'+f1(x.wid,0)+'</td><td>'+f1(x.meters,0)+'</td><td>'+f1(x.cloth_kg,0)+'</td><td>'+f1(x.pian,1)+'</td><td>'+f1(x.fa,1)+'</td><td>'+f1(x.mat_kg,0)+'</td><td>'+f1(x.net_out,0)+'</td><td><b>'+f1(x.consume,2)+'</b></td></tr>';
+      mtbl+='<tr><td>'+x.m+'</td><td>'+f1(x.len,1)+'</td><td>'+f1(x.wid,1)+'</td><td>'+f1(x.meters,0)+'</td><td>'+f1(x.cloth_kg,0)+'</td><td>'+f1(x.pian,1)+'</td><td>'+f1(x.fa,1)+'</td><td>'+f1(x.mat_kg,0)+'</td><td>'+f1(x.net_out,0)+'</td><td><b>'+f1(x.consume,2)+'</b></td></tr>';
     });
-    mtbl+='</tbody><tfoot><tr><td>合计（'+bm.length+' 台）</td><td>'+f1(bc.len_mode,0)+'</td><td>'+f1(bc.width_mode,0)+'</td><td>'+f1(bc.meters,0)+'</td><td>'+f1(bc.cloth_kg,0)+'</td><td>'+f1(bc.pian,1)+'</td><td>'+f1(bc.fa,1)+'</td><td>'+f1(bc.mat_kg,0)+'</td><td>'+f1(bc.net_out,0)+'</td><td><b>'+f1(bc.consume,2)+'</b></td></tr></tfoot></table></div>'+
-      '<div class="mini" style="margin:6px 0 4px">分机台口径：印刷米数（机投制袋机表）、贴片与阀页（制袋机主表）、净产量（制袋机主表）均按「机台」逐台汇总；幅宽、原织克重、涂层克重沿用公司统一口径（不按机台重复取均值），故各机台印刷布重、贴片、阀页、物料合计及净产量之和与上方公司合计严格对平，单耗＝各机台物料合计×10000÷各机台净产量。袋长/幅宽按「同日同班次」把印刷机「印幅」拆列值归集到该班制袋机机台、取出现最多的规格（主力规格，多规格切换时仅供参考，不参与物料消耗测算）；广元/昌江印刷机不填幅宽故幅宽显示「—」，宝鸡幅宽缺失行按 510mm 兜底。无幅宽公司布重与单耗显示「—」、不估算。</div>';
+    mtbl+='</tbody><tfoot><tr><td>合计（'+bm.length+' 台）</td><td>'+f1(bc.len_wavg,1)+'</td><td>'+f1(bc.wid_wavg,1)+'</td><td>'+f1(bc.meters,0)+'</td><td>'+f1(bc.cloth_kg,0)+'</td><td>'+f1(bc.pian,1)+'</td><td>'+f1(bc.fa,1)+'</td><td>'+f1(bc.mat_kg,0)+'</td><td>'+f1(bc.net_out,0)+'</td><td><b>'+f1(bc.consume,2)+'</b></td></tr></tfoot></table></div>'+
+      '<div class="mini" style="margin:6px 0 4px">分机台口径：印刷米数（机投制袋机表）、贴片与阀页（制袋机主表）、净产量（制袋机主表）均按「机台」逐台汇总；幅宽、原织克重、涂层克重沿用公司统一口径（不按机台重复取均值），故各机台印刷布重、贴片、阀页、物料合计及净产量之和与上方公司合计严格对平，单耗＝各机台物料合计×10000÷各机台净产量。袋长/幅宽按每台热封机所开品牌到印刷机表取同品牌袋长/幅宽（品牌名先统一大小写、标点、空格与强度等级写法并剥离版式备注；同品牌多种规格按印刷产量加权，剔除印幅拼接异常值），再以该机台各班净产量为权重汇总加权平均，不取众数；未匹配到品牌的班次按同日同班次印刷值兜底，品牌匹配率见上方。袋长/幅宽仅作规格对照，不参与物料消耗测算；广元/昌江印刷机不填幅宽故幅宽显示「—」，宝鸡幅宽缺失行按 510mm 兜底。无幅宽公司布重与单耗显示「—」、不估算。</div>';
   }
   var note='<div class="mini" style="margin:8px 0 4px">口径：分母＝制袋机主表「净产量」合计（已扣废品，不用总产量）；印刷米数取「机台投入制袋机」表（截图红箭头列）、只累加班组规格非空的布卷明细行（规格空的整班汇总行已排除，避免重复统计；不按袋数过滤，因江华/英德真实布卷袋数列常空）；幅宽取印刷机幅宽均值（与在线平方克重的涂覆机真实幅宽是两套口径、分开算），宝鸡印刷机从不填幅宽故固定按 510mm 兜底（12-14 由500改506再改510），广元/昌江无幅宽则整项显示「—」不估算；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2（面积口径与平方克重一致），先求和再相除、不取平均；下表按机台分列核算，Σ各机台＝公司合计。</div>';
   return big+parts+foot+mtbl+note;
@@ -2162,8 +2162,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=785937;
-  var ENC_SHA='e98e294ba4a2b89ab6e82264cebcb12d8f57941303ba56611c414f08c25a9018', CHUNK_VER='e98e294ba4a2b89a', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=795499;
+  var ENC_SHA='ca0bb6a24553068993809a6aad1e59a39b36306a9d004ad798f8910d11ad60d2', CHUNK_VER='ca0bb6a245530689', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
