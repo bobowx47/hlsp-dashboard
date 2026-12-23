@@ -408,7 +408,8 @@ html,body.ck-body{margin:0}
 .ck-sel{font:inherit;font-size:14px;padding:8px 10px;border:1px solid rgba(255,95,117,.35);border-radius:8px;
   background:rgba(74,12,26,.6);color:#ffc9d2;cursor:pointer}
 /* 主体三栏 */
-.ck-grid{display:grid;grid-template-columns:minmax(260px,1.05fr) minmax(500px,2fr) minmax(260px,1.05fr);gap:14px;margin-top:14px;align-items:stretch}
+/* 12-23 比例优化：左右模块各31.25%、中间地图37.5%（原26/48/26），地图去高度上限铺满中列减少空白 */
+.ck-grid{display:grid;grid-template-columns:minmax(300px,1.25fr) minmax(420px,1.5fr) minmax(300px,1.25fr);gap:14px;margin-top:14px;align-items:stretch}
 .ck-col{display:flex;flex-direction:column;gap:13px;min-width:0}
 .ck-panel{position:relative;background:linear-gradient(160deg,rgba(40,12,24,.72),rgba(26,8,16,.78));
   border:1px solid rgba(255,95,117,.22);border-radius:6px;padding:13px 15px;box-shadow:inset 0 0 30px rgba(74,12,26,.35),0 8px 26px rgba(0,0,0,.25);backdrop-filter:blur(6px)}
@@ -430,8 +431,8 @@ html,body.ck-body{margin:0}
 .ck-kpi .v small{font-size:12.5px;font-weight:500;color:#ffa3b3;margin-left:4px}
 .ck-kpi .f{font-size:14px;color:#a05a70;margin-top:5px;font-variant-numeric:tabular-nums}
 /* 地图 */
-.ck-mapbox{position:relative;flex:1;min-height:360px;display:flex;align-items:center;justify-content:center}
-.ck-mapbox svg{width:100%;height:100%;max-height:520px;overflow:visible}
+.ck-mapbox{position:relative;flex:1;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.ck-mapbox svg{width:100%;height:auto;max-height:none;overflow:visible}
 .ck-land{fill:url(#ckLand);stroke:rgba(255,95,117,.55);stroke-width:1;filter:url(#ckGlow)}
 .ck-link{stroke:rgba(255,95,117,.42);stroke-width:1.1;stroke-dasharray:5 5;animation:ckdash 9s linear infinite}
 @keyframes ckdash{to{stroke-dashoffset:-140}}
@@ -452,7 +453,7 @@ html,body.ck-body{margin:0}
 .ck-hq-link{stroke:rgba(255,207,95,.62);stroke-width:1.5;stroke-dasharray:none}
 .ck-hq-flow{stroke:#ffe9a8;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:2 14;animation:ckflow 4s linear infinite;filter:url(#ckGlow)}
 @keyframes ckflow{to{stroke-dashoffset:-160}}
-.ck-legend{position:absolute;left:10px;bottom:6px;display:flex;gap:12px;font-size:14px;color:#b08090;align-items:center;flex-wrap:wrap}
+.ck-legend{position:static;margin-top:6px;display:flex;gap:12px;font-size:14px;color:#b08090;align-items:center;flex-wrap:wrap;justify-content:center}
 .ck-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .ck-legend i.hq{background:#ffcf5f;box-shadow:0 0 7px #ffcf5f}
 /* 榜单行 */
@@ -695,6 +696,10 @@ body.ck-mode .wrap{display:none!important}
 /* ===== 厂长 12-12 四：驾驶舱字号整体再放大（1920大屏可读），面板撑满铺满屏幕 ===== */
 body.ck-mode .ck-col>.ck-panel{flex:0 0 auto}
 body.ck-mode .ck-col{justify-content:flex-start}
+/* 12-23 比例优化：右列末面板撑满剩余高度、八家分解行均匀分布，避免下方空白 */
+body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
+#ckStruct{display:flex;flex-direction:column;flex:1}
+#ckStruct .ck-klist{flex:1;justify-content:space-evenly}
 /* 顶栏 */
 .ck-mark{width:50px;height:50px;font-size:26px}
 .ck-htitle h1{font-size:clamp(24px,2.2vw,34px)}
@@ -764,7 +769,7 @@ body.ck-mode .ck-col{justify-content:flex-start}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="76bcd0541644241171ace81cf8f8c025"><meta name="shell-ver" content="20261223-baoji-sizecols"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="76bcd0541644241171ace81cf8f8c025"><meta name="shell-ver" content="20261223-ratio"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
