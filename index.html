@@ -819,7 +819,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="71563fcf73d1aae40e29bb815aa80089"><meta name="shell-ver" content="20261224-energyunit"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="71563fcf73d1aae40e29bb815aa80089"><meta name="shell-ver" content="20261224-energymachorder"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -2068,6 +2068,12 @@ function showDetail(n){curName=n;
 }
 // ===== 机台用电明细：按制袋机 / 涂覆机 / 印刷机分工序展示（不分班次，逐日逐机台，来自 day_machine 基线）=====
 var _eData=null,EPROC=['制袋','涂覆','印刷'];
+// 机台按编号自然升序（1#、2#、3#…），与「运行速览」机台排序一致，不按用电量高低
+function machOrd(a,b){
+  var x=parseInt((String(a).match(/\d+/)||[])[0],10),y=parseInt((String(b).match(/\d+/)||[])[0],10);
+  if(isNaN(x))x=9999;if(isNaN(y))y=9999;
+  return x-y||(a<b?-1:(a>b?1:0));
+}
 // 工序统一顺序：制袋机 → 涂覆机 → 印刷机 → 其他工序（合并，保证Σ=全厂用电，不丢分切等小项）
 function procOrder(e){
   var ps=(e&&e.by_process)||[],out=[];
@@ -2090,7 +2096,7 @@ function initEFilters(e){
   var rows=(e&&e.day_machine)||[];
   var days=[],machs=[];
   rows.forEach(function(r){uniquePush(days,r[0]);uniquePush(machs,r[1])});
-  days.sort();machs.sort();
+  days.sort();machs.sort(machOrd);
   var dayOpts='<option value="">全部日期</option>'+days.map(function(d){return '<option value="'+d+'">'+d+'</option>'}).join('');
   fd.innerHTML=dayOpts; ft.innerHTML=dayOpts;
   // 日期默认跟随顶部全局日期区间（全模块统一日期联动）
@@ -2115,6 +2121,7 @@ function renderEMach(e){
   if(e&&(!e.day_machine||!e.day_machine.length)){
     if(e.by_machine&&e.by_machine.length){
       var list=e.by_machine.filter(function(m){return (!psel||pgroup(m.proc)===psel)&&(!msel||m.name===msel)});
+      list.sort(function(a,b){return machOrd(a.name,b.name)});
       var h0='<div class="mini" style="margin-bottom:6px">当前范围：<b style="color:var(--ink)">整月汇总</b> · '+list.length+' 台 · 合计 <b style="color:var(--ink)">'+fmt(list.reduce(function(a,m){return a+m.total},0),1)+'</b> kWh　<span class="muted">（数据为整月口径，请刷新页面获取逐日明细）</span></div>';
       h0+='<table><thead><tr><th>机台</th><th>工序</th><th>用电 kWh</th><th>本工序单耗<br>kWh/万产量</th><th>占比</th></tr></thead><tbody>';
       orders.forEach(function(g){
@@ -2156,7 +2163,7 @@ function renderEMach(e){
   orders.forEach(function(g){
     var gn=names.filter(function(m){return pgroup(Object.keys(machs[m].proc).sort(function(a,b){return machs[m].proc[b]-machs[m].proc[a]})[0])===g.name});
     if(!gn.length)return;
-    gn.sort(function(a,b){return machs[b].total-machs[a].total});
+    gn.sort(machOrd);
     var gK=0,gQ=0;
     gn.forEach(function(m){
       var x=machs[m],proc=Object.keys(x.proc).sort(function(a,b){return x.proc[b]-x.proc[a]})[0]||'—';
