@@ -1686,14 +1686,14 @@ function renderDev(n){
   var ds=(D.meta.dev_status||{}),day=(ds.data||{})[n]||[],cut=ds.cutoff||D.meta.cutoff;
   var ranged=devRangeOn||!!(dateFrom&&dateTo&&dateFrom!==dateTo);
   if(titleEl)titleEl.textContent=ranged?'设备维修情况 · 按日期区间':'设备维修情况 · 前一天';
-  // 兼容旧缓存：无「日期」字段时按截止日处理；有日期时按全局日期区间过滤
+  // 兼容旧缓存：无「日期」字段时按截止日处理；有日期时按全局日期区间过滤（默认仅截止日）
+  var dmin=ranged?(dateFrom||ds.start||cut):cut, dmax=dateTo||cut;
   var recs=[];
   day.forEach(function(r){
     var mr=String(r['维修情况']||'').trim();
     if(!mr)return;
     var d=String(r['日期']||'').replace(/\//g,'-').slice(0,10)||cut;
-    if(dateFrom&&d<dateFrom)return;
-    if(dateTo&&d>dateTo)return;
+    if(d<dmin||d>dmax)return;
     recs.push({d:d,m:String(r['机台']||'—'),mr:mr});
   });
   recs.sort(function(a,b){return a.d===b.d?a.m.localeCompare(b.m,'zh-CN'):(a.d<b.d?-1:1)});
