@@ -819,7 +819,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="71563fcf73d1aae40e29bb815aa80089"><meta name="shell-ver" content="20261224-bagspec3"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="71563fcf73d1aae40e29bb815aa80089"><meta name="shell-ver" content="20261224-verchunk"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -3058,10 +3058,11 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       return h===ENC_SHA;
     }).catch(function(){return false});
   }
-  // 物理分片下载：每个小文件 ~64KB，路径带版本号 → CDN 无旧缓存；单文件失败重试 2 次。
+  // 物理分片下载：每个小文件 ~64KB，★版本号直接写进目录路径 data/enc/<chunk_ver>/ →
+  // jsDelivr 忽略 query string 作为缓存键，只有路径变化才能彻底拿到新分片（12-24 根治登录慢/旧缓存）。
   // 全部拼好后同时校验"总长度==ENC_SIZE"和"SHA256==ENC_SHA"，双保险杜绝截断/混血。
   function chunkLine(base,ver){
-    var dir='data/enc/', parts=new Array(CHUNK_N);
+    var dir='data/enc/'+CHUNK_VER+'/', parts=new Array(CHUNK_N);
     function grab(i){
       if(DL_STOP)return Promise.reject(new Error('下载已停止'));
       var name=(i<10?'0':'')+i+'.bin';
@@ -3139,10 +3140,10 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     // 并发上限 2线路×每批4片=8，手机可承受（原9线路×12片全并发才耗尽连接）。
     // 快线路(jsDelivr)赢了就秒进，源站慢线路作兜底。
     var tries=[
-      function(){return chunkLine(CDN_LIST[0],ver)}, // jsdelivr 分片（国内最快，首选）
-      function(){return chunkLine(SOURCE,ver)},      // 源站分片（绝对源站，可靠兜底）
-      function(){return chunkLine(CDN_LIST[1],ver)}, // fastly 分片
-      function(){return chunkLine(CDN_LIST[2],ver)}, // gcore 分片
+      function(){return chunkLine(CDN_LIST[0],ver)}, // jsdelivr 版本目录分片（国内最快，首选）
+      function(){return chunkLine(SOURCE,ver)},      // 源站版本目录分片（绝对源站，可靠兜底）
+      function(){return chunkLine(CDN_LIST[1],ver)}, // fastly 版本目录分片
+      function(){return chunkLine(CDN_LIST[2],ver)}, // gcore 版本目录分片
       function(){return wholeLine(CDN_LIST[0],q)},   // jsdelivr 整文件
       function(){return wholeLine(CDN_LIST[1],q)},   // fastly 整文件
       function(){return wholeLine('',q)},            // 源站整文件
@@ -3165,8 +3166,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
         clearTimeout(guardTimer);DL_STOP=false;abortActive();throw err;
       });
     }
-    // 每批 2 条线路同时竞速，任一条通过校验即整体成功；全批失败再进下一批。
-    var BATCH=2;
+    // 每批 3 条线路同时竞速（每域名最多 4 个并发请求，手机可承受），任一条通过校验即整体成功。
+    var BATCH=3;
     function raceBatch(from){
       if(DL_STOP)return Promise.reject(new Error('网络超时'));
       if(from>=tries.length)return Promise.reject(new Error('所有线路均失败'));
