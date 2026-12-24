@@ -819,7 +819,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="41140353d24d9d7e565ed6886753ef60"><meta name="shell-ver" content="20261224-unify511"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="31fc783801f5333995b2f462de8cb327"><meta name="shell-ver" content="20261224-reqwidth3"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -2194,14 +2194,28 @@ function setBCRange(n){setGlobalDateRange(n)}
 function bagConsFromDaily(b,dfrom,dto){
   if(!b||!b.d)return null;
   var days=b.d,sel=Object.keys(days).sort().filter(function(x){return (!dfrom||x>=dfrom)&&(!dto||x<=dto)});
-  var width=b.w,wgsm=b.wg,cgsm=b.cg,ok=!!b.ok,m={},sr=0;
+  var width=b.w,wgsm=b.wg,cgsm=b.cg,ok=!!b.ok,m={},rw={},sr=0;
   sel.forEach(function(d){
     var dd=days[d];sr+=(dd.sr||0);
     var mm=dd.m||{};Object.keys(mm).forEach(function(k){
       var v=mm[k],e=m[k]||(m[k]=[0,0,0,0,0,0]);
       for(var i=0;i<6;i++)e[i]+=v[i];
     });
+    var rr=dd.rw||{};Object.keys(rr).forEach(function(k){
+      var v=rr[k],e=rw[k]||(rw[k]=[0,0]);e[0]+=v[0];e[1]+=v[1];
+    });
   });
+  // 厂长 12-24：幅宽取各热封机领用布标称幅宽按领用米数加权 +3mm，公司幅宽＝各台按领用米数加权
+  var okGsm=(typeof wgsm==='number'&&typeof cgsm==='number');
+  var calcWMap={},wn=0,wd=0;
+  Object.keys(m).forEach(function(k){
+    var z=rw[k]||[0,0],wm=(z[1]>0)?z[0]/z[1]:b.bw;
+    var cw=wm?_zzw(b.co,wm,'zz'):null;
+    calcWMap[k]=cw;
+    if(cw){wn+=cw*m[k][0];wd+=m[k][0]}
+  });
+  width=(wd>0)?wn/wd:null;
+  ok=(width!==null&&width!==undefined&&width>0&&okGsm);
   var brandSize={},sigMap={},fb=b.fb||{},bs=b.bs||{};
   Object.keys(fb).forEach(function(k){var v=fb[k];
     brandSize[k]=[(v[1]>0?v[0]/v[1]:null),(v[3]>0?v[2]/v[3]:null)];
@@ -2235,10 +2249,9 @@ function bagConsFromDaily(b,dfrom,dto){
   Object.keys(m).forEach(function(k){var v=m[k];meters+=v[0];pian+=v[2];fa+=v[3];netOut+=v[4];totalOut+=v[5];invRows+=v[1]});
   var clothKg=ok?meters*(width/1000)*2*(wgsm+cgsm)/1000:null;
   var consume=(clothKg!==null&&netOut>0)?(clothKg+pian+fa)*10000/netOut:null;
-  var okGsm=(typeof wgsm==='number'&&typeof cgsm==='number');
-  // 厂长 12-24：511 vs 512 取 511——本分机台表核算幅宽统一用公司实测口径 width（与顶部总耗一致）
+  // 厂长 12-24：本分机台表核算幅宽取该台热封机领用布幅宽加权 +3mm（Σ各台×米数＝公司 width）
   var byMachine=Object.keys(m).sort(cmpMk).map(function(k){
-    var v=m[k],sz=sizeOf(mAcc[k]||blank()),calcW=ok?width:null;
+    var v=m[k],sz=sizeOf(mAcc[k]||blank()),calcW=okGsm?(calcWMap[k]||null):null;
     var ck=(calcW!==null)?v[0]*(calcW/1000)*2*(wgsm+cgsm)/1000:null;
     var mkMat=(ck!==null)?ck+v[2]+v[3]:null;
     return {m:k,meters:v[0],inv_rows:v[1],len:sz[0],wid:sz[1],calc_w:calcW,
@@ -2334,7 +2347,7 @@ function buildBagCons(bc){
   var mtbl='';
   if(bm.length){
     var wnote=(bc.width!==null&&bc.width!==undefined)?f1(bc.width,1)+' mm':'—';
-    var szline='<div class="mini" style="margin:10px 0 6px">核算幅宽统一取公司实测口径 <b>'+wnote+'</b>'+(bc.print_width!==null&&bc.print_width!==undefined?'（印刷机表有效幅宽实测均值 '+f1(bc.print_width,1)+' mm，芜湖/宁昌圆织布≥500 加 3mm）':'（无幅宽记录，不估算）')+'，各机台同口径核算，与顶部总耗完全一致；下表「印刷幅宽（核算）」列即该值。</div>';
+    var szline='<div class="mini" style="margin:10px 0 6px">核算幅宽取<b>热封机领用印刷布的幅宽按领用米数加权</b> <b>'+wnote+'</b>（芜湖/宁昌圆织布≥500 再加 3mm；印刷机产出总幅宽不代表热封机领用消耗，故不采用），各机台取本台领用幅宽，与顶部总耗完全一致；下表「印刷幅宽 mm（核算）」列即各台加后核算值。</div>';
     var sCk=0,sMat=0,sMeters=0,sPian=0,sFa=0,sNet=0,sW=0,sWq=0,allCk=true;
     bm.forEach(function(x){
       sMeters+=x.meters;sPian+=x.pian;sFa+=x.fa;sNet+=x.net_out;
@@ -2350,9 +2363,9 @@ function buildBagCons(bc){
       mtbl+='<tr><td>'+x.m+'</td><td>'+f1(x.len,1)+'</td><td>'+f1(x.calc_w,1)+'</td><td>'+f1(x.meters,0)+'</td><td>'+f1(x.cloth_kg,0)+'</td><td>'+f1(x.pian,1)+'</td><td>'+f1(x.fa,1)+'</td><td>'+f1(x.mat_kg,0)+'</td><td>'+f1(x.net_out,0)+'</td><td><b>'+f1(x.consume,2)+'</b></td></tr>';
     });
     mtbl+='</tbody><tfoot><tr><td>合计（'+bm.length+' 台）</td><td>'+f1(bc.len_wavg,1)+'</td><td>'+f1(tW,1)+'</td><td>'+f1(sMeters,0)+'</td><td>'+(allCk?f1(sCk,0):'—')+'</td><td>'+f1(sPian,1)+'</td><td>'+f1(sFa,1)+'</td><td>'+(allCk?f1(sMat,0):'—')+'</td><td>'+f1(sNet,0)+'</td><td><b>'+f1(tConsume,2)+'</b></td></tr></tfoot></table></div>'+
-      '<div class="mini" style="margin:6px 0 4px">分机台口径（厂长 12-24 定）：<b>511 与 512 取 511</b>——核算幅宽统一取公司印刷机表实测口径（有效幅宽行算术均值，芜湖/宁昌圆织布≥500 加 3mm；按实际印刷米数加权的真值约 511.8mm，而按品牌匹配＋袋产量推算的 512.1mm 属二级估算且偏高，故不采用）。各机台印刷布重＝该台印刷米数×<b>统一核算幅宽</b>×2×(原织克重＋涂层克重)÷1000；物料合计＝印刷布重＋贴片＋阀页；单耗＝该台物料合计×10000÷该台净产量。印刷米数（机投制袋机表）、贴片与阀页、净产量均按「机台」逐台汇总，原织克重与涂层克重沿用公司统一值；本表合计与顶部总耗、其他模块完全一致。广元/昌江印刷机不填幅宽故对应项显示「—」、不估算。</div>';
+      '<div class="mini" style="margin:6px 0 4px">分机台口径（厂长 12-24 定）：<b>幅宽取热封机领用印刷布的幅宽，加 3mm 核算消耗</b>——由「机台投入制袋机」明细行「班组规格」中的 8 位布批号，关联「机台投入印刷机·布种」/「机台投入涂覆机·类别」读出该批布真实标称幅宽，按该热封机领用米数加权平均（无法追溯批号的领用行按公司印刷机幅宽均值兜底），芜湖/宁昌圆织布≥500 再加 3mm；印刷机生产总数幅宽不代表热封机实际领用消耗，故不采用。各机台印刷布重＝该台印刷米数×<b>该台领用核算幅宽</b>×2×(原织克重＋涂层克重)÷1000；物料合计＝印刷布重＋贴片＋阀页；单耗＝该台物料合计×10000÷该台净产量。印刷米数（机投制袋机表）、贴片与阀页、净产量均按「机台」逐台汇总，原织克重与涂层克重沿用公司统一值；各台按领用米数加权即公司顶部核算幅宽，本表合计与顶部总耗完全一致。广元/昌江无幅宽记录则显示「—」、不估算。</div>';
   }
-  var note='<div class="mini" style="margin:8px 0 4px">公司总口径：分母＝制袋机主表「净产量」合计（已扣废品，不用总产量）；印刷米数取「机台投入制袋机」表（截图红箭头列）、只累加班组规格非空的布卷明细行（规格空的整班汇总行已排除，避免重复统计；不按袋数过滤，因江华/英德真实布卷袋数列常空）；幅宽取印刷机表有效幅宽算术均值（芜湖/宁昌圆织布≥500 加 3mm；与在线平方克重的涂覆机真实幅宽是两套口径、分开算），宝鸡印刷机从不填幅宽故固定按 510mm 兜底（12-14 由500改506再改510），广元/昌江无幅宽则整项显示「—」不估算；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2（面积口径与平方克重一致），先求和再相除、不取平均。下方分机台核算表与顶部同一幅宽口径，合计与顶部总耗完全一致。</div>';
+  var note='<div class="mini" style="margin:8px 0 4px">公司总口径：分母＝制袋机主表「净产量」合计（已扣废品，不用总产量）；印刷米数取「机台投入制袋机」表（截图红箭头列）、只累加班组规格非空的布卷明细行（规格空的整班汇总行已排除，避免重复统计；不按袋数过滤，因江华/英德真实布卷袋数列常空）；幅宽取<b>热封机领用印刷布的幅宽</b>按领用米数加权（8 位布批号关联布种/类别，芜湖/宁昌圆织布≥500 加 3mm；与在线平方克重的涂覆机真实幅宽是两套口径、分开算），无法追溯批号时按公司印刷机幅宽均值兜底，宝鸡固定按 510mm 兜底，广元/昌江无幅宽则整项显示「—」不估算；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2（面积口径与平方克重一致），先求和再相除、不取平均。下方分机台核算表按本台领用幅宽核算，合计与顶部总耗完全一致。</div>';
   return big+parts+foot+mtbl+note;
 }
 function buildCoatGsm(cg){
@@ -2846,8 +2859,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1402823;
-  var ENC_SHA='f3b08bf5eef44768dbbff6ec69c223aea0dca31a37a0005e665aebadd3c9c16e', CHUNK_VER='f3b08bf5eef44768', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1415648;
+  var ENC_SHA='f6c89750ee893df29e5d8fa7ca6f7758d0809dc17e51bcf360636e15c2e08f5c', CHUNK_VER='f6c89750ee893df2', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
