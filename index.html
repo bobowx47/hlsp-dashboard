@@ -796,7 +796,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="93c906a682c8fb7d8f360b0aa84a7b26"><meta name="shell-ver" content="20261224-restore"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="93c906a682c8fb7d8f360b0aa84a7b26"><meta name="shell-ver" content="20261224-singlemod"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1039,7 +1039,7 @@ html.locked body>.wrap{visibility:hidden}
 <nav id="tocnav">
   <div class="toc-h"><div class="tk"><i></i><span>CONCH · 制袋分厂</span></div><div class="tt">本页内容导航</div><div class="tc" id="toccur"></div></div>
   <div class="toc-scroll" id="toclist"></div>
-  <div class="toc-f">点击目录项<b>快速定位</b>对应模块<br>全部模块数据始终完整显示</div>
+  <div class="toc-f">点击目录项<b>单独查看</b>对应模块<br>一次只显示一个，避免长页翻找</div>
 </nav>
 <div class="wrap">
 <header>
@@ -1082,7 +1082,7 @@ html.locked body>.wrap{visibility:hidden}
     <button type="button" class="bcbtn" data-n="0" onclick="setGlobalDateRange(0)">全部日期</button>
     <span class="gfnote" id="gfnote"></span>
   </div>
-  <div class="dviewbar"><div class="dviewtag"><i></i><span id="dviewtitle">核心指标</span></div><div class="dviewhint">点左侧目录快速定位模块 · 全部模块数据完整显示</div></div>
+  <div class="dviewbar"><div class="dviewtag"><i></i><span id="dviewtitle">核心指标</span></div><div class="dviewhint">点左侧目录切换模块 · 一次只看一个，页面更清爽</div></div>
   <div class="brandbar" id="brandbar" style="display:none"></div>
   <div class="kpis" id="dkpi"></div>
   <div class="kpinote" id="kpinote">
@@ -1585,18 +1585,21 @@ function renderToc(){
   box.innerHTML=html;
 }
 function setTocActive(id){[].forEach.call(document.querySelectorAll('.toc-item'),function(b){b.classList.toggle('on',b.getAttribute('data-id')===id)})}
-// 目录定位：全部模块始终完整显示，点目录项只滚动定位到对应模块（12-24 厂长要求恢复下方模块数据）
+// 单模块视图：点击目录项只显示该模块，其余全部隐藏（12-24 厂长明确要「打开一个模块就显示一个模块」）
 function tocGo(id){
   var items=tocItems(),found=false;
-  items.forEach(function(x){if(x[0]===id)found=true});
-  // 分厂家平方克重：非芜湖/宁昌强制隐藏
+  items.forEach(function(x){
+    var el=document.getElementById(x[0]);if(!el)return;
+    if(x[0]===id){el.style.display='';found=true}else{el.style.display='none'}
+  });
+  // 分厂家平方克重：非芜湖/宁昌即便目录无此项也强制隐藏，避免残留
   var mb=document.getElementById('makerboard');if(mb&&curName!=='芜湖'&&curName!=='宁昌')mb.style.display='none';
+  // 核心口径说明带：仅在「核心指标」视图显示，填充上半屏空白
+  var kn=document.getElementById('kpinote');if(kn)kn.style.display=(id==='dkpi')?'block':'none';
   if(!found)return;
   TOC_CUR=id;setTocActive(id);
   var vt=document.getElementById('dviewtitle');if(vt){for(var i=0;i<TOC_ITEMS.length;i++){if(TOC_ITEMS[i][0]===id){vt.textContent=TOC_ITEMS[i][1];break}}}
-  var target=document.getElementById(id);
-  if(target&&target.scrollIntoView){target.scrollIntoView({behavior:'smooth',block:'start'})}
-  else window.scrollTo(0,0);
+  window.scrollTo(0,0);
 }
 function showOverview(){document.body.classList.remove('detail-mode');document.getElementById('overview').style.display='block';document.getElementById('detail').style.display='none';window.scrollTo(0,0)}
 function sub(l,n,f){return '<div class="subcard"><div class="l">'+l+'</div><div class="n">'+n+'</div><div class="mini">'+(f||'')+'</div></div>'}
