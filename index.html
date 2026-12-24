@@ -798,7 +798,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="de833e4b428113223093bfe4d851f38c"><meta name="shell-ver" content="20261224-bcwidth"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="de833e4b428113223093bfe4d851f38c"><meta name="shell-ver" content="20261224-nopwd2"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -2730,6 +2730,15 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
       return fetch(u,o).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
         .then(function(j){done();return j},function(e){done();return null});
     }
+    function showUpdateTip(target){
+      if(document.getElementById('dashUpdateTip'))return;
+      var bar=document.createElement('div');
+      bar.id='dashUpdateTip';
+      bar.style.cssText='position:fixed;top:12px;right:16px;z-index:2147483646;background:#c8102e;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28);font:600 14px/1.4 system-ui,sans-serif;cursor:pointer';
+      bar.textContent='看板数据已更新 · 点此刷新查看最新';
+      bar.onclick=function(){location.replace(target)};
+      (document.body||document.documentElement).appendChild(bar);
+    }
     function check(){
       // ★版本文件固定取源站（小文件稳定、无CDN旧缓存）：jsDelivr 的 version.json 曾顽固停留旧版，
       //   导致从 CDN 打开时误判版本不刷新壳、拿到旧 ENC_SHA 与新分片校验冲突而进不去。
@@ -2738,11 +2747,20 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
           if(!v)return;
           var newData=v.version||'', newShell=v.shell||'';
           // ★版本分离：壳或数据任一变了就刷新壳拿到新代码；但密文缓存键只认数据版本，
-          //   只改界面(newData===myData)时刷新后缓存命中、不会重下 651KB 密文。
+          //   只改界面(newData===myData)时刷新后缓存命中、不会重下密文。
           if(newData===myData && newShell===myShell)return;
-          var f='hlsp_shell_reloaded_'+myData+'_'+myShell;
-          try{if(sessionStorage.getItem(f))return;sessionStorage.setItem(f,'1')}catch(e){}
-          location.replace(location.pathname+'?v='+newData+'&s='+newShell);
+          var target=location.pathname+'?v='+newData+'&s='+newShell;
+          // ★12-24 根治「更新后反复输密码」：已解锁页面绝不强制 replace 打断，
+          //   否则用户刚输完密码/正在看数据就被踢回登录页。改为轻提示条，点一下即刷新（自动登录秒进）。
+          if(document.documentElement.classList.contains('unlocked')){
+            showUpdateTip(target);return;
+          }
+          // 按目标版本计数重试（旧标记按旧壳版本会永久卡死在旧版）；最多重试2次防循环。
+          var rtKey='hlsp_shell_rt_'+newData+'_'+newShell;
+          var n=0;try{n=parseInt(sessionStorage.getItem(rtKey)||'0',10)||0}catch(e){}
+          if(n>=2)return;
+          try{sessionStorage.setItem(rtKey,String(n+1))}catch(e){}
+          location.replace(target);
         }).catch(function(){});
     }
     check();
@@ -2791,30 +2809,81 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     if(wv && D.meta && D.meta.dv && D.meta.dv!==wv){msg.textContent='检测到旧缓存，正在重新获取…';return false;}
     try{M=D.meta.months.slice().reverse();cur=D.meta.months[D.meta.months.length-1];}catch(e){msg.textContent='月份初始化失败：'+e.message;return false;}
     try{init();}catch(e){msg.textContent='看板渲染失败：'+e.message;return false;}
-    try{sessionStorage.setItem(KEY,txt);}catch(e){}
+    try{sessionStorage.setItem(KEY,txt);}catch(e){}   // 小明文可命中；大明文靠下面 IndexedDB
+    plainPut(KEY,txt);                                 // 11MB 明文远超 sessionStorage 配额，必须落 IndexedDB
     open();return true;
   }
-  // 同一标签页刷新不重复解密（明文只在内存 sessionStorage，关标签即失效）
-  // start 内置版本校验：若缓存的是旧版本数据，start 返回 false，这里顺手清掉旧缓存继续走解密
-  try{var cached=sessionStorage.getItem(KEY);if(cached){if(start(cached))return;try{sessionStorage.removeItem(KEY)}catch(e){}}}catch(e){}
-  document.documentElement.classList.add('locked');
-  // 本设备记住了钥匙（首次输对密码后保存）：直接解密秒进，不再问密码
-    var saved=loadKey();
-    if(saved&&saved.length===32){
-      msg.textContent='正在自动登录…';
-      getCipher().then(function(o){
-        return decryptAndStart(o.raw,saved).catch(function(err){
-          if(!o.inline)throw err;
-          return getRemote().then(function(raw){return decryptAndStart(raw,saved)});
-        });
-      }).catch(function(){
-      // 钥匙失效（如密码已更换）：清掉，退回输密码界面
-      clearKey();msg.textContent='';
-      try{inp.focus();}catch(e){}
+  // ★12-24 根治「每次更新都要输两次密码」：
+  //   ① 明文已达 11MB，sessionStorage 5MB 配额写不进（旧代码静默失败）→ 改 IndexedDB 明文缓存，
+  //      键带 DATA_VER，数据更新自动失效，命中即 0 秒进入、不下载不解密。
+  //   ② 旧版自动登录失败分支末尾的 return 直接退出整个 IIFE，导致表单 submit 监听和后台预取
+  //      都没注册 → 第一次输密码只是原生提交刷新页面，第二次才真解密。现在一律无条件执行到底。
+  function pdb(){
+    return new Promise(function(res){
+      if(!window.indexedDB){res(null);return;}
+      try{
+        var q=indexedDB.open('hlsp_dash_plain',1);
+        q.onupgradeneeded=function(){try{q.result.createObjectStore('plain')}catch(e){}};
+        q.onsuccess=function(){res(q.result)};
+        q.onerror=function(){res(null)};
+      }catch(e){res(null)}
     });
-    return;
   }
-  setTimeout(function(){try{inp.focus();}catch(e){}},80);
+  function plainGet(k){
+    return pdb().then(function(db){
+      if(!db)return null;
+      return new Promise(function(res){
+        try{
+          var rq=db.transaction('plain','readonly').objectStore('plain').get(k);
+          rq.onsuccess=function(){res(rq.result||null)};
+          rq.onerror=function(){res(null)};
+        }catch(e){res(null)}
+      });
+    });
+  }
+  function plainPut(k,v){
+    return pdb().then(function(db){
+      if(!db)return;
+      try{db.transaction('plain','readwrite').objectStore('plain').put(v,k)}catch(e){}
+    });
+  }
+  function autoLogin(saved,tries){
+    tries++;
+    return getCipher().then(function(o){return decryptAndStart(o.raw,saved);})
+      .catch(function(err){
+        var em=String((err&&err.message)||err||'');
+        var netErr=/超时|timeout|abort|线路|下载|分片|HTTP|网络|所有线路|版本过旧/i.test(em);
+        if(netErr&&tries<3){
+          msg.textContent='网络不稳，正在重试自动登录…';
+          return new Promise(function(r){setTimeout(r,1500*tries)})
+            .then(function(){return autoLogin(saved,tries)});
+        }
+        // 只有确认是密码/密钥本身错（GCM 校验失败）才清钥匙；网络或版本波动一律保留
+        if(em.indexOf('密码不正确')>=0)clearKey();
+        msg.textContent='';
+        try{inp.focus();}catch(e){}
+      });
+  }
+  function bootUnlock(){
+    document.documentElement.classList.add('locked');
+    return Promise.race([plainGet(KEY),new Promise(function(res){setTimeout(function(){res(null)},2500)})])
+      .then(function(txt){
+        if(txt&&start(txt))return true;
+        try{var c=sessionStorage.getItem(KEY);if(c&&start(c))return true;}catch(e){}
+        try{sessionStorage.removeItem(KEY)}catch(e){}
+        var saved=loadKey();
+        if(saved&&saved.length===32){
+          msg.textContent='正在自动登录…';
+          return autoLogin(saved,0);
+        }
+        setTimeout(function(){try{inp.focus();}catch(e){}},80);
+        return false;
+      }).catch(function(){
+        setTimeout(function(){try{inp.focus();}catch(e){}},80);
+        return false;
+      });
+  }
+  bootUnlock();
 
   // 密文缓存到 IndexedDB（只缓存密文，不缓存密码/明文，安全性不降低）：
   // 每次打开只下载极小的 version.json，版本一致直接用本地密文，省掉 0.3MB 下载。
@@ -3085,18 +3154,24 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
   function keyFromBits(bits){
     return crypto.subtle.importKey('raw',bits,{name:'AES-GCM'},false,['decrypt']);
   }
-  function keyFromPassword(){
+  function bitsFromPassword(){
     return crypto.subtle.importKey('raw',new TextEncoder().encode(inp.value||''),'PBKDF2',false,['deriveBits'])
       .then(function(base){
         return crypto.subtle.deriveBits({name:'PBKDF2',salt:hexBytes(SALT),iterations:ITER,hash:'SHA-256'},base,256);
-      }).then(function(bits){saveKey(bits);return keyFromBits(bits)});
+      });
+  }
+  function keyFromPassword(){
+    return bitsFromPassword().then(keyFromBits);   // 只派生密钥；保存钥匙交给解密成功之后，防输错覆盖正确钥匙
   }
   // 解密密文 -> 明文文本；不直接渲染，交由上层做版本校验后决定用不用
   function decryptText(raw,keyBits){
     if(raw.length<13)return Promise.reject(new Error('密文不完整'));
     var kp=keyBits?Promise.resolve(keyFromBits(keyBits)):keyFromPassword();
     return kp
-      .then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12))})
+      .then(function(key){
+        return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12))
+          .catch(function(){throw new Error('密码不正确');});
+      })
       .then(function(plain){
         var u8=new Uint8Array(plain);
         var ready=(u8[0]===0x1f&&u8[1]===0x8b)?ungzip(u8):Promise.resolve(new TextDecoder().decode(u8));
@@ -3109,27 +3184,29 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     try{var d=JSON.parse(txt);if(d&&d.meta&&d.meta.dv)return d.meta.dv===wv;}catch(e){}
     return false;
   }
-  // 若浏览器已记住钥匙（saved）：解密后校验版本，过旧则退回输密码界面让用户重新走线路竞速
+  // 若浏览器已记住钥匙（saved）：解密后校验版本，过旧则清掉坏密文缓存重下，不误清钥匙
   function decryptAndStart(raw,keyBits){
     return decryptText(raw,keyBits).then(function(txt){
-      if(!isFresh(txt))throw new Error('版本过旧');
+      if(!isFresh(txt)){
+        try{cacheDel(wantVer()).catch(function(){})}catch(e){}
+        throw new Error('版本过旧');
+      }
       if(!start(txt))throw new Error('解密结果异常');
     });
   }
   form.addEventListener('submit',function(e){
     e.preventDefault();
+    if(btn.disabled)return;                    // 防重复提交触发两次解密
     var v=inp.value||'';
     if(!v){msg.textContent='请输入密码';return;}
     if(!(window.crypto&&crypto.subtle&&crypto.subtle.decrypt)){
       msg.textContent='当前浏览器不支持解密，请用新版 Chrome / Edge / Safari 打开';return;
     }
     btn.disabled=true; msg.textContent='正在解密，请稍候…';
-    getCipher().then(function(o){
-      return decryptAndStart(o.raw).catch(function(err){
-        if(!o.inline)throw err;
-        msg.textContent='页面内数据校验失败，正在从文件恢复…';
-        return getRemote().then(function(raw){return decryptAndStart(raw)});
-      });
+    bitsFromPassword().then(function(bits){
+      return getCipher().then(function(o){
+        return decryptAndStart(o.raw,bits);    // 解密成功且版本校验通过后才保存钥匙
+      }).then(function(){saveKey(bits)});
     })
       .then(function(){btn.disabled=false})
       .catch(function(err){
