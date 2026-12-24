@@ -126,6 +126,10 @@ body.detail-mode .wrap .brandbar{margin:0 0 11px;padding:6px 13px}
 .filters select{font-size:14.5px;padding:7px 28px 7px 11px;min-width:120px;background:rgba(19,28,47,.92);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .filters .bcbtn{font:inherit;font-size:14px;padding:6px 13px;border-radius:8px;border:1px solid var(--line);background:rgba(19,28,47,.9);color:var(--muted);cursor:pointer;transition:.16s}
 .filters .bcbtn:hover{border-color:rgba(58,214,208,.5);color:var(--ink)}
+.gfilter{border-color:rgba(58,214,208,.35);background:rgba(19,28,47,.85);padding:10px 14px;margin-bottom:12px}
+.gflabel{font-size:14.5px;color:var(--cyan);letter-spacing:.02em;padding-right:4px}
+.gfnote{font-size:13px;color:var(--muted);margin-left:auto}
+.gfilter .bcbtn.on{color:#fff;border-color:rgba(58,214,208,.7);background:rgba(58,214,208,.18)}
 .machrow{cursor:pointer}.machrow:hover td{background:rgba(58,214,208,.05)}
 .subtable{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .subtable .cap{font-size:14.5px;color:var(--muted);margin-bottom:8px}
@@ -771,7 +775,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="822afd54d1afe54354d089a7f7b9d8de"><meta name="shell-ver" content="20261224-bcdate"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="1ee3a7202d1e79ac46896e1358b94218"><meta name="shell-ver" content="20261224-alldate"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1047,6 +1051,16 @@ html.locked body>.wrap{visibility:hidden}
 <div id="detail">
   <span class="back" onclick="showOverview()">← 返回八家总览</span>
   <div class="dtitle" id="dtitle"></div><div class="dsub" id="dsub"></div>
+  <div class="filters gfilter" id="gfilter" style="display:none">
+    <b class="gflabel">日期区间 · 全模块联动</b>
+    <label>起始 <select id="gfFrom" onchange="setGlobalDate(this.value,document.getElementById('gfTo').value)"></select></label>
+    <label>结束 <select id="gfTo" onchange="setGlobalDate(document.getElementById('gfFrom').value,this.value)"></select></label>
+    <button type="button" class="bcbtn" data-n="3" onclick="setGlobalDateRange(3)">近 3 天</button>
+    <button type="button" class="bcbtn" data-n="7" onclick="setGlobalDateRange(7)">近 7 天</button>
+    <button type="button" class="bcbtn" data-n="15" onclick="setGlobalDateRange(15)">近 15 天</button>
+    <button type="button" class="bcbtn" data-n="0" onclick="setGlobalDateRange(0)">全部日期</button>
+    <span class="gfnote" id="gfnote"></span>
+  </div>
   <div class="dviewbar"><div class="dviewtag"><i></i><span id="dviewtitle">核心指标</span></div><div class="dviewhint">点左侧目录切换模块 · 一次只看一个，页面更清爽</div></div>
   <div class="brandbar" id="brandbar" style="display:none"></div>
   <div class="kpis" id="dkpi"></div>
@@ -1148,11 +1162,11 @@ html.locked body>.wrap{visibility:hidden}
     <div class="mod span12">
       <div class="mh"><h3>制袋机 · 物料消耗</h3><span>印刷布 + 贴片 + 阀页 ÷ 制袋机净产量 · kg/万条</span></div>
       <div class="filters" id="bcfilter" style="display:none;margin-bottom:12px">
-        <label>起始日期 <select id="bcFrom" onchange="renderBC()"></select></label>
-        <label>结束日期 <select id="bcTo" onchange="renderBC()"></select></label>
-        <button type="button" class="bcbtn" onclick="setBCRange(3)">近 3 天</button>
-        <button type="button" class="bcbtn" onclick="setBCRange(7)">近 7 天</button>
-        <button type="button" class="bcbtn" onclick="setBCRange(0)">全部日期</button>
+        <label>起始日期 <select id="bcFrom" onchange="setGlobalDate(this.value,document.getElementById('bcTo').value)"></select></label>
+        <label>结束日期 <select id="bcTo" onchange="setGlobalDate(document.getElementById('bcFrom').value,this.value)"></select></label>
+        <button type="button" class="bcbtn" onclick="setGlobalDateRange(3)">近 3 天</button>
+        <button type="button" class="bcbtn" onclick="setGlobalDateRange(7)">近 7 天</button>
+        <button type="button" class="bcbtn" onclick="setGlobalDateRange(0)">全部日期</button>
         <span class="mini" id="bcscope" style="margin-left:auto"></span>
       </div>
       <div id="dbagcons"></div>
@@ -1208,7 +1222,230 @@ function setBrand(x){
   showDetail(curName);
   tocGo(keep);
 }
-function curData(){var full=D.data[curName][cur];return (curName==='江华'&&full&&full._brands&&full._brands[curBrand])?full._brands[curBrand]:full;}
+// ===== 厂长 12-24：全模块日期区间筛选——逐日快照合并器（与后端 _metrics 同口径）=====
+function _md(a,b){return b?a/b:null}
+function _fadd(dst,arr){for(var i=0;i<arr.length;i++){var k=arr[i][0],v=arr[i][1];dst.set(k,(dst.get(k)||0)+v)}return dst}
+function _fmode(m){var bk=null,bv=-1;m.forEach(function(v,k){if(v>bv){bv=v;bk=k}});
+  if(bk===null)return null;var n=Number(bk);return isNaN(n)?bk:n}
+function _fmed(m){var a=[];m.forEach(function(v,k){for(var i=0;i<v;i++)a.push(Number(k))});if(!a.length)return null;
+  a.sort(function(x,y){return x-y});var n=a.length,med=n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2;return Math.round(med*10)/10}
+function _fbad(m,lo,hi){var b=0;m.forEach(function(v,k){var x=Number(k);if(x<lo||x>hi)b+=v});return b}
+function _fsum(m){var s=0,n=0;m.forEach(function(v,k){s+=Number(k)*v;n+=v});return [s,n]}
+function _fmap(arr){var m=new Map();return _fadd(m,arr||[])}
+function _r1(x){var y=x*10,f=Math.floor(y),r=y-f;
+  if(r>0.5)return (f+1)/10;if(r<0.5)return f/10;return (f%2===0?f:f+1)/10}
+function _sumDed(snaps,mk){var dk=0,dz=0;
+  snaps.forEach(function(s){var f=s._f||{},a=mk?((f.maker_deduct||{})[mk]):f.gsm_deduct;
+    if(a){dk+=a[0]||0;dz+=a[1]||0}});return [dk,dz]}
+function _zzw(co,w,key){return (key==='zz'&&(co==='芜湖'||co==='宁昌')&&w!==null&&w>=500)?w+3:w}
+function _coatGsm(co,coatConsume,kfConsume,zzConsume,pw){
+  var w=_zzw(co,pw,'zz');if(w===null&&co==='宝鸡')w=510;
+  var d=function(v){return typeof v==='number'&&isFinite(v)};
+  return {total:(d(coatConsume)&&d(w)&&w>0)?_md(coatConsume/w/2*100,1):null,
+    kf:d(kfConsume)?_md(kfConsume/500*100,1):null,
+    zz:(d(zzConsume)&&d(w)&&w>0)?_md(zzConsume/w/2*100,1):null,
+    width:w,total_c:coatConsume,kf_c:kfConsume,zz_c:zzConsume};
+}
+function _mergeGsm(snaps,key,pw,co,ded){
+  var g={kf:{kg:0,area:0,m:0,n:0,catw:0,deduct:0},zz:{kg:0,area:0,m:0,n:0,catw:0,deduct:0},added:0};
+  var objs = key ? snaps : snaps.map(function(s){return s.gsm});
+  objs.forEach(function(x){if(!x)return;
+    ['kf','zz'].forEach(function(k){
+      g[k].kg+=x[k+'_kg']||0;g[k].area+=x['area_'+k]||0;g[k].m+=x[k+'_m']||0;
+      g[k].n+=k==='kf'?(x.kf||0):(x.zz_n||0);g[k].catw+=x['catw_'+k]||0;
+      g[k].deduct+=x[k+'_core_deduct']||0;});
+    g.added+=x.jie_added||0;});
+  var kf=g.kf,zz=g.zz,kg=kf.kg+zz.kg,area=kf.area+zz.area;
+  var gkf=area?null:null;
+  var kfg=(kf.area&&kf.kg)?kf.kg*1000/kf.area:null;
+  var zzg=(zz.area&&zz.kg)?zz.kg*1000/zz.area:null;
+  var w=pw;if(w===null&&co==='宝鸡')w=510;
+  return {gsm:(area&&kg)?kg*1000/area:(kfg||zzg),gsm_kf:kfg,gsm_zz:zzg,
+    width:w,width_note:objs[0]?objs[0].width_note:null,
+    area_kf:kf.area,area_zz:zz.area,area_all:area,catw_kf:kf.catw,catw_zz:zz.catw,
+    kg:kg,meters:kf.m+zz.m,n:kf.n+zz.n+g.added,kf:kf.n,kf_kg:kf.kg,kf_m:kf.m,
+    zz_kg:zz.kg,zz_m:zz.m,zz_n:zz.n,jie_added:g.added,
+    core_deduct:_r1(ded[0]+ded[1]),kf_core_deduct:_r1(ded[0]),zz_core_deduct:_r1(ded[1])};
+}
+function _mergeStaff(snaps){
+  var gs={},total=0;
+  snaps.forEach(function(s){(s.staff.groups||[]).forEach(function(g){
+    var q=gs[g.key];if(!q){q=gs[g.key]={key:g.key,name:g.name,shifts:0,one:0,two:0,three:0,none:0,mc:{}};q.mc={}}
+    total+=g.shifts;['shifts','one','two','three','none'].forEach(function(k){q[k]+=g[k]||0});
+    (g.machines||[]).forEach(function(m){var e=q.mc[m.name]||(q.mc[m.name]=[0,0,0,0,0]);
+      e[0]+=m.shifts;e[1]+=m.one;e[2]+=m.two;e[3]+=m.three;e[4]+=m.none});});});
+  var groups=[];
+  ['coat','print','seal'].forEach(function(key){var q=gs[key];if(!q)return;
+    var machines=[];for(var mn in q.mc){var e=q.mc[mn];
+      machines.push({name:mn,shifts:e[0],one:e[1],two:e[2],three:e[3],none:e[4],
+        one_rate:_md(e[1],e[0]),two_rate:_md(e[2],e[0]),three_rate:_md(e[3],e[0]),
+        dual_plus:e[2]+e[3],dual_plus_rate:_md(e[2]+e[3],e[0])});}
+    machines.sort(function(x,y){var a=parseInt((x.name.match(/(\d+)/)||[])[1],10)||9999,b=parseInt((y.name.match(/(\d+)/)||[])[1],10)||9999;return a-b||(x.name<y.name?-1:1)});
+    groups.push({key:q.key,name:q.name,shifts:q.shifts,one:q.one,two:q.two,three:q.three,none:q.none,
+      one_rate:_md(q.one,q.shifts),two_rate:_md(q.two,q.shifts),three_rate:_md(q.three,q.shifts),
+      dual_plus:q.two+q.three,dual_plus_rate:_md(q.two+q.three,q.shifts),machines:machines});});
+  var out={groups:groups,shifts:total};
+  var seal=groups.filter(function(g){return g.key==='seal'})[0];
+  if(seal){['one','two','three','none','one_rate','two_rate','three_rate','dual_plus','dual_plus_rate'].forEach(function(k){out[k]=seal[k]})}
+  return out;
+}
+function _mergeEnergy(snaps,base,dfrom,dto){
+  var E={shift_rows:0,hour_rows:0,shift_kwh:0,hour_kwh:0,bag_kwh:0,hours:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    bs:new Map(),qp:{'制袋':new Map(),'涂覆':new Map(),'印刷':new Map()},
+    shifts:new Map(),procs:new Map(),mach:new Map()};
+  snaps.forEach(function(s){var e=s.energy;if(!e)return;
+    E.shift_rows+=e.shift_rows;E.hour_rows+=e.hour_rows;E.shift_kwh+=e.shift_kwh;
+    E.hour_kwh+=e.hour_kwh;E.bag_kwh+=e.bag_kwh;
+    for(var h=0;h<24;h++)E.hours[h]+=e.hours[h]||0;
+    _fadd(E.bs,s._f.energy_bs||[]);
+    for(var p in s._f.energy_qp||{})_fadd(E.qp[p],s._f.energy_qp[p]);
+    for(var sh in e.by_shift){var v=e.by_shift[sh],q=E.shifts.get(sh)||{kwh:0,rows:0};q.kwh+=v.kwh;q.rows+=v.rows;E.shifts.set(sh,q)}
+    (e.by_process||[]).forEach(function(p){E.procs.set(p.name,(E.procs.get(p.name)||0)+p.kwh)});
+    (e.by_machine||[]).forEach(function(m){var q=E.mach.get(m.name)||{kwh:0,shifts:{}};
+      q.kwh+=m.total;for(var k in m.shifts)q.shifts[k]=(q.shifts[k]||0)+m.shifts[k];E.mach.set(m.name,q)});
+    var em=s._f.energy_m||{};for(var m2 in em){var q2=E.mach.get(m2)||{kwh:0,shifts:{},_p:[],_m:[]};
+      q2._p=q2._p||[];q2._m=q2._m||[];q2._p.push(em[m2].p);q2._m.push(em[m2].m);E.mach.set(m2,q2)}});
+  var bagTotal=(E.qp['制袋']||new Map());var bsum=0;bagTotal.forEach(function(v){bsum+=v});
+  var byShift={};E.shifts.forEach(function(v,k){byShift[k]={kwh:v.kwh,rows:v.rows,unit:_md(v.kwh*10000,E.bs.get(k))}});
+  var byMachine=[];
+  E.mach.forEach(function(v,k){var pm=new Map(),mm=new Map();
+    (v._p||[]).forEach(function(a){_fadd(pm,a)});(v._m||[]).forEach(function(a){_fadd(mm,a)});
+    var proc=_fmode(pm)||'—',qtyMap=E.qp[proc]||new Map();
+    byMachine.push({name:k,proc:proc,meter:_fmode(mm)||'',shifts:v.shifts,total:v.kwh,
+      share:_md(v.kwh,E.shift_kwh),unit:_md(v.kwh*10000,qtyMap.get(k))});});
+  byMachine.sort(function(x,y){return y.total-x.total});
+  var byProcess=[];E.procs.forEach(function(v,k){var qp=E.qp[k],qt=null;
+    if(qp){qt=0;qp.forEach(function(x){qt+=x})}
+    byProcess.push({name:k,kwh:v,share:_md(v,E.shift_kwh),qty:qt,unit:_md(v*10000,qt)})});
+  byProcess.sort(function(x,y){return y.kwh-x.kwh});
+  var dm=(base.energy&&base.energy.day_machine||[]).filter(function(x){return x[0]>=dfrom&&x[0]<=dto});
+  var dq=(base.energy&&base.energy.day_qty||[]).filter(function(x){return x[0]>=dfrom&&x[0]<=dto});
+  if(!E.shift_rows||!E.hour_rows||Math.abs(E.shift_kwh-E.hour_kwh)>0.01)return null;
+  return {shift_rows:E.shift_rows,hour_rows:E.hour_rows,shift_kwh:E.shift_kwh,hour_kwh:E.hour_kwh,
+    bag_kwh:E.bag_kwh,unit:_md(E.bag_kwh*10000,bsum),hours:E.hours.map(function(x){return Math.round(x*100)/100}),
+    by_shift:byShift,by_process:byProcess,by_machine:byMachine,day_machine:dm,day_qty:dq};
+}
+function mergeDaySnaps(co,base,snaps,dfrom,dto,fullWOverride,fullMerged){
+  if(!snaps||!snaps.length)return base;
+  var out={};
+  // bag
+  var B={S:0,P:0,W:0,N:0,FY:0,TP:0,HI:0,sd:{},mc:{}};
+  snaps.forEach(function(s){var b=s.bag;B.S+=b.shifts;B.P+=b.total;B.W+=b.waste;B.N+=b.net;
+    B.FY+=b.valve;B.TP+=b.patch;B.HI+=b.hi35;
+    for(var k in b.shifts_dist)B.sd[k]=(B.sd[k]||0)+b.shifts_dist[k];
+    (b.machines||[]).forEach(function(m){var q=B.mc[m.name]||(B.mc[m.name]=[0,0,0,0]);
+      q[0]+=m.total;q[1]+=m.waste;q[2]+=m.net;q[3]+=m.shifts})});
+  out.bag={shifts:B.S,total:B.P,waste:B.W,net:B.N,valve:B.FY,patch:B.TP,
+    avg:_md(B.N,B.S),rate:_md(B.W,B.P),valve_cons:_md(B.FY*10000,B.N),patch_cons:_md(B.TP*10000,B.N),
+    hi35:B.HI,hi35_rate:_md(B.HI,B.S),shifts_dist:B.sd,machines:[]};
+  for(var mn in B.mc){var q=B.mc[mn];out.bag.machines.push({name:mn,total:q[0],waste:q[1],net:q[2],shifts:q[3],avg:_md(q[2],q[3]),rate:_md(q[1],q[0])})}
+  out.bag.machines.sort(function(x,y){var a=(x.rate===null?1:0),b=(y.rate===null?1:0);return a-b||(y.rate||0)-(x.rate||0)});
+  // coat
+  var C={shifts:0,net:0,amt:{},mix:new Map()};
+  snaps.forEach(function(s){var c=s.coat;C.shifts+=c.shifts;C.net+=c.net;
+    for(var k in c.amounts)C.amt[k]=(C.amt[k]||0)+c.amounts[k];
+    (s._f.coat_mix||[]).forEach(function(m){var key=m[0]+'\u0001'+m[1];C.mix.set(key,[m[0],m[1],(C.mix.get(key)||[0,0,0])[2]+m[2]])})});
+  var camt=0;for(var k in C.amt)camt+=C.amt[k];
+  var mixArr=[];C.mix.forEach(function(v){mixArr.push(v)});
+  mixArr.sort(function(x,y){return y[2]-x[2]});
+  out.coat={shifts:C.shifts,amounts:C.amt,amount_total:camt,net:C.net,
+    consume:_md(camt*10000,C.net),mix:mixArr.slice(0,6).map(function(v){return {raw:v[0],ratio:v[1],n:v[2]}})};
+  // print
+  var lp=new Map(),wp=new Map(),pShifts=0;
+  snaps.forEach(function(s){pShifts+=s.print.shifts;_fadd(lp,s._f.print.l);_fadd(wp,s._f.print.w)});
+  var ls=_fsum(lp),ws=_fsum(wp);
+  out.print={shifts:pShifts,len_avg:_md(ls[0],ls[1]),width_avg:_md(ws[0],ws[1]),
+    len_n:ls[1],width_n:ws[1],len_mode:_fmode(lp),width_mode:_fmode(wp)};
+  // coat_kind
+  var K={kf:{amt:0,m:0,a:0,net:0},zz:{amt:0,m:0,a:0,net:0},tAmt:0,tNet:0};
+  snaps.forEach(function(s){K.tAmt+=s.coat_kind.total_amt||0;K.tNet+=s.coat_kind.total_net||0;
+    ['kf','zz'].forEach(function(k){for(var f in K[k])K[k][f]+=(s.coat_kind[k]||{})[f]||0})});
+  out.coat_kind={kf:{amt:K.kf.amt,m:K.kf.m,a:K.kf.a,net:K.kf.net,consume:_md(K.kf.amt*10000,K.kf.net)},
+    zz:{amt:K.zz.amt,m:K.zz.m,a:K.zz.a,net:K.zz.net,consume:_md(K.zz.amt*10000,K.zz.net)},
+    total_amt:K.kf.amt+K.zz.amt,total_net:K.kf.net+K.zz.net};
+  var fullW=(fullWOverride!==undefined)?fullWOverride:(base.print&&base.print.width_avg);
+  out.coat_gsm=_coatGsm(co,out.coat.consume,out.coat_kind.kf.consume,out.coat_kind.zz.consume,fullW);
+  out.gsm=_mergeGsm(snaps,null,fullW,co,_sumDed(snaps,null));
+  out.energy=_mergeEnergy(snaps,base,dfrom,dto);
+  // team
+  var T={teams:new Map(),secs:{}};
+  snaps.forEach(function(s){
+    (s.team.teams||[]).forEach(function(t){var q=T.teams.get(t.name)||[0,0,0,0,0,0];
+      q[0]+=t.shifts;q[1]+=t.net;q[2]+=t.total;q[3]+=t.waste;q[4]+=t.hi35;q[5]+=t.hours;T.teams.set(t.name,q)});
+    (s.team.sections||[]).forEach(function(sec){
+      var sx=T.secs[sec.name]||(T.secs[sec.name]={name:sec.name,range:sec.range,machines:[],_mset:{},teams:new Map()});
+      (sec.machines||[]).forEach(function(mk){if(!sx._mset[mk]){sx._mset[mk]=1;sx.machines.push(mk)}});
+      (sec.teams||[]).forEach(function(t){var q=sx.teams.get(t.name)||[0,0,0,0,0,0];
+        q[0]+=t.shifts;q[1]+=t.net;q[2]+=t.total;q[3]+=t.waste;q[4]+=t.hi35;q[5]+=t.hours;sx.teams.set(t.name,q)})});});
+  var mkTeams=function(m){var items=[];m.forEach(function(q,t){items.push({name:t,shifts:q[0],net:q[1],total:q[2],waste:q[3],
+    avg:_md(q[1],q[0]),rate:_md(q[3],q[2]),hi35:q[4],hi35_rate:_md(q[4],q[0]),hours:q[5],perh:_md(q[1],q[5])})});
+    items.sort(function(x,y){return (y.avg||0)-(x.avg||0)});return items};
+  out.team={teams:mkTeams(T.teams),n:T.teams.size};
+  var secList=[];for(var sn in T.secs){var sx=T.secs[sn],ts=mkTeams(sx.teams);
+    sx.machines.sort(function(a,b){return a<b?-1:a>b?1:0});
+    secList.push({name:sx.name,range:sx.range,machines:sx.machines,machine_n:sx.machines.length,teams:ts,n:ts.length})}
+  if(secList.length)out.team.sections=secList;
+  // process
+  out.process={};
+  var pSpec=[['阀页温度',200,750],['阀页风压',20,80],['下底温度1',200,750],['下底风压1',20,80],
+             ['下底温度2',200,750],['下底风压2',20,80],['速度包分',0,100]];
+  pSpec.forEach(function(sp){var m=new Map();snaps.forEach(function(s){_fadd(m,(s._f.process||{})[sp[0]]||[])});
+    var n=0;m.forEach(function(v){n+=v});
+    out.process[sp[0]]={mode:_fmode(m),median:_fmed(m),n:n,bad:_fbad(m,sp[1],sp[2]),lo:sp[1],hi:sp[2]}});
+  // coat_temp
+  var zones=[['进料段',['z1','z2','z3','z4']],['机筒段',['z11','z13','z14']],
+             ['模头段',['z21','z22','z23','z24','z25','z26','z27']]];
+  out.coat_temp={lo:150,hi:360,zones:zones.map(function(z){return {name:z[0],items:z[1].map(function(fld){
+    var m=new Map();snaps.forEach(function(s){_fadd(m,(s._f.coat_temp||{})[fld]||[])});
+    var n=0;m.forEach(function(v){n+=v});
+    return {fld:fld,mode:_fmode(m),median:_fmed(m),n:n,bad:_fbad(m,150,360)};})}})};
+  out.staff=_mergeStaff(snaps);
+  // runeff
+  var R={H:0,N:0,S:0,mc:{}};
+  snaps.forEach(function(s){var r=s.runeff;R.H+=r.hours;R.N+=r.net;R.S+=r.shifts;
+    (r.machines||[]).forEach(function(m){var q=R.mc[m.name]||(R.mc[m.name]=[0,0,0]);q[0]+=m.hours;q[1]+=m.net;q[2]+=m.shifts})});
+  out.runeff={hours:R.H,net:R.N,shifts:R.S,perh:_md(R.N,R.H),machines:[]};
+  for(var rm in R.mc){var q=R.mc[rm];out.runeff.machines.push({name:rm,hours:q[0],net:q[1],shifts:q[2],perh:_md(q[1],q[0])})}
+  out.runeff.machines.sort(function(x,y){return (y.perh||0)-(x.perh||0)});
+  // maker_gsm
+  if(base.maker_gsm){var MG={};
+    ['有为','新天下','东关'].forEach(function(mk){
+      if(!(mk in base.maker_gsm))return;
+      var sub=snaps.map(function(s){return s.maker_gsm?s.maker_gsm[mk]:undefined}).filter(Boolean);
+      MG[mk]=sub.length?_mergeGsm(sub,mk,fullW,co,_sumDed(snaps,mk)):null;});
+    MG._cover={valid:0,assigned:0};
+    snaps.forEach(function(s){var cv=s.maker_gsm&&s.maker_gsm._cover;if(cv){MG._cover.valid+=cv.valid;MG._cover.assigned+=cv.assigned}});
+    out.maker_gsm=MG;}
+  // bag_cons：复用已对平的逐日物料消耗基线
+  out.bag_cons=bagConsFromDaily(base.bag_cons_daily,dfrom,dto);
+  out.detail=(base.detail||[]).filter(function(x){return x.d>=dfrom&&x.d<=dto});
+  // 江华砂浆/剥离砂浆后：开幅卡三套统一取汇总全量，total_amt/total_net 保持本袋型原口径
+  if(fullMerged){
+    var kf=fullMerged.coat_kind.kf,cg=fullMerged.coat_gsm;
+    out.coat_kind.kf={amt:kf.amt,m:kf.m,a:kf.a,net:kf.net,consume:kf.consume};
+    out.coat_kind.total_amt=K.tAmt;out.coat_kind.total_net=K.tNet;
+    out.coat_gsm.kf=cg.kf;out.coat_gsm.kf_c=cg.kf_c;
+  }
+  return out;
+}
+var dateFrom='',dateTo='',_allDays=[];
+function curData(){
+  var full=D.data[curName][cur];
+  var d=(curName==='江华'&&full&&full._brands&&full._brands[curBrand])?full._brands[curBrand]:full;
+  if(cur===(D.meta.months||[])[D.meta.months.length-1]&&dateFrom&&dateTo&&!(dateFrom===_allDays[0]&&dateTo===_allDays[_allDays.length-1])&&d.daily){
+    var snaps=[];for(var i=0;i<d.daily_days.length;i++){var dy=d.daily_days[i];if(dy>=dateFrom&&dy<=dateTo)snaps.push(d.daily[dy])}
+    if(snaps.length){
+      var fullM=null;
+      if(curName==='江华'&&curBrand!=='汇总'&&full._brands&&full._brands['汇总'].daily){
+        var allB=full._brands['汇总'],as=[];
+        for(var j=0;j<allB.daily_days.length;j++){var d2=allB.daily_days[j];if(d2>=dateFrom&&d2<=dateTo)as.push(allB.daily[d2])}
+        fullM=mergeDaySnaps(curName,allB,as,dateFrom,dateTo,full.print.width_avg);
+      }
+      return mergeDaySnaps(curName,d,snaps,dateFrom,dateTo,full.print.width_avg,fullM);
+    }
+  }
+  return d;
+}
 function fmt(n,d){if(n===null||n===undefined)return '—';return Number(n).toLocaleString('zh-CN',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
 function pct(n){return n===null||n===undefined?'—':(n*100).toFixed(2)+'%'}
 function pill(r){if(r===null||r===undefined)return '<span class="pill">—</span>';var c=r>=0.04?'bad':(r>=0.03?'warn':'good');return '<span class="pill '+c+'">'+pct(r)+'</span>'}
@@ -1466,14 +1703,15 @@ function renderDev(n){
   box.innerHTML=head+rows+foot;
 }
 function showDetail(n){curName=n;
-  // 江华品牌分类：按当前品牌套取数据（汇总/砂浆/剥离砂浆后），其余公司取原数据
+  // 江华品牌分类 + 全局日期区间：curData() 统一取全月或按区间合并后的整套指标
   var full=D.data[n][cur];
-  var d=(n==='江华'&&full&&full._brands&&full._brands[curBrand])?full._brands[curBrand]:full;
+  initGlobalDateFilters(full);
+  var d=curData();
   var b=d.bag,c=d.coat,p=d.print,e=d.energy;
   document.body.classList.add('detail-mode');renderToc();
   document.getElementById('overview').style.display='none';document.getElementById('detail').style.display='block';
   document.getElementById('dtitle').textContent=n;
-  document.getElementById('dsub').textContent=cur+' · 数据截止 '+D.meta.cutoff+(n==='江华'?' · 口径：'+brandName(curBrand):'');
+  document.getElementById('dsub').textContent=cur+' · 数据截止 '+D.meta.cutoff+(n==='江华'?' · 口径：'+brandName(curBrand):'')+(dateFrom?' · 日期区间 '+dateFrom+' ~ '+dateTo:'');
   renderBrandBar(n);
   document.getElementById('dkpi').innerHTML=
    card('废品率',pct(b.rate),'Σ废品 '+fmt(b.waste)+' ÷ Σ总产量 '+fmt(b.total),true)+
@@ -1539,7 +1777,7 @@ function showDetail(n){curName=n;
    buildCoatCloth(g)+
    '<div class="mini" style="margin-bottom:4px">主用配料（原料 / 配比原文，一字不改） · 共 '+c.mix.length+' 种</div>'+
    (c.mix.length?c.mix.map(function(x){return '<div class="mix"><b>'+x.raw+'</b>　配比 '+x.ratio+'　<span class="muted">'+x.n+' 班</span></div>'}).join(''):'<div class="muted">本月无涂覆机数据</div>');
-  initBCFilters(d); renderBC();
+  initBCFilters(full);
   document.getElementById('dprint').innerHTML=
    '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">'+
    sub('袋长均值',fmt(p.len_avg,1)+' mm',p.len_n+' 行有值')+
@@ -1655,25 +1893,61 @@ function renderEMach(e){
   h+='</tbody><tfoot><tr><td>合计</td><td>'+names.length+' 台</td><td>'+fmt(bs['夜班'],1)+'</td><td>'+fmt(bs['早班'],1)+'</td><td>'+fmt(bs['中班'],1)+'</td><td>'+fmt(tot,1)+'</td><td>'+(bagQ>0?fmt(bagK*10000/bagQ,1):'—')+'</td><td>100%</td></tr></tfoot></table>';
   box.innerHTML=h;
 }
-// ===== 制袋机物料消耗：按日期区间重算（逐日可加基线 bag_cons_daily，与整月同口径）=====
+// ===== 厂长 12-24：全模块日期区间筛选（顶部统一控件，与制袋机物料消耗内筛选条双向同步）=====
 var _bcData=null,_bcFull=null,_bcDays=[],_bcScope='';
-function initBCFilters(d){
-  _bcData=(d&&d.bag_cons_daily)||null;_bcFull=(d&&d.bag_cons)||null;_bcScope='';
+function _selDayCount(){var c=0;for(var i=0;i<_allDays.length;i++)if(_allDays[i]>=dateFrom&&_allDays[i]<=dateTo)c++;return c}
+function syncGlobalDateUI(){
+  var pairs=[['gfFrom',dateFrom],['gfTo',dateTo],['bcFrom',dateFrom],['bcTo',dateTo]];
+  pairs.forEach(function(p){var el=document.getElementById(p[0]);if(el)el.value=p[1]});
+  var note=document.getElementById('gfnote');
+  if(note)note.textContent=dateFrom?('当前 '+dateFrom+' ~ '+dateTo+' · '+_selDayCount()+' 天 · 全模块按此区间重算'):'当前为整月口径 · 默认显示与之前一致';
+  var cnt=dateFrom?_selDayCount():0,toEnd=dateTo===_allDays[_allDays.length-1];
+  [].forEach.call(document.querySelectorAll('.gfilter .bcbtn'),function(b){
+    var nn=parseInt(b.getAttribute('data-n'),10);
+    b.classList.toggle('on',!!(dateFrom&&toEnd&&nn===cnt&&nn>0)||(!dateFrom&&nn===0));
+  });
+}
+function initGlobalDateFilters(full){
+  var box=document.getElementById('gfilter'),gf=document.getElementById('gfFrom'),gt=document.getElementById('gfTo');
+  var days=(full&&full.daily_days)||[];
+  _allDays=days;
+  if(dateFrom&&days.indexOf(dateFrom)<0){dateFrom='';dateTo=''}
+  if(!box||!gf||!gt||!days.length){if(box)box.style.display='none';dateFrom='';dateTo='';return}
+  var opts=days.map(function(x){return '<option value="'+x+'">'+x+'</option>'}).join('');
+  gf.innerHTML=opts;gt.innerHTML=opts;
+  box.style.display='flex';
+  syncGlobalDateUI();
+}
+function setGlobalDate(f,t){
+  if(!_allDays.length)return;
+  if(f&&t&&f>t){var tmp=f;f=t;t=tmp}
+  dateFrom=f||'';dateTo=t||'';
+  if(dateFrom&&dateTo&&dateFrom===_allDays[0]&&dateTo===_allDays[_allDays.length-1]){dateFrom='';dateTo=''}
+  var keep=TOC_CUR;
+  showDetail(curName);
+  tocGo(keep);
+}
+function setGlobalDateRange(n){
+  if(!_allDays.length)return;
+  if(!n){dateFrom='';dateTo=''}
+  else{dateFrom=_allDays[Math.max(0,_allDays.length-n)];dateTo=_allDays[_allDays.length-1]}
+  var keep=TOC_CUR;
+  showDetail(curName);
+  tocGo(keep);
+}
+function initBCFilters(full){
+  _bcData=(full&&full.bag_cons_daily)||null;_bcFull=(full&&full.bag_cons)||null;_bcScope='';
   var box=document.getElementById('bcfilter'),ff=document.getElementById('bcFrom'),ft=document.getElementById('bcTo');
   if(!box||!ff||!ft)return;
   if(!_bcData||!_bcData.d){box.style.display='none';_bcDays=[];return}
   _bcDays=Object.keys(_bcData.d).sort();
   var opts='<option value="">全部日期</option>'+_bcDays.map(function(x){return '<option value="'+x+'">'+x+'</option>'}).join('');
-  ff.innerHTML=opts;ft.innerHTML=opts;ff.value='';ft.value='';
+  ff.innerHTML=opts;ft.innerHTML=opts;
   box.style.display='flex';
-}
-function setBCRange(n){
-  var ff=document.getElementById('bcFrom'),ft=document.getElementById('bcTo');
-  if(!ff||!ft)return;
-  if(!n||!_bcDays.length){ff.value='';ft.value=''}
-  else{ff.value=_bcDays[Math.max(0,_bcDays.length-n)];ft.value=_bcDays[_bcDays.length-1]}
+  syncGlobalDateUI();
   renderBC();
 }
+function setBCRange(n){setGlobalDateRange(n)}
 function bagConsFromDaily(b,dfrom,dto){
   if(!b||!b.d)return null;
   var days=b.d,sel=Object.keys(days).sort().filter(function(x){return (!dfrom||x>=dfrom)&&(!dto||x<=dto)});
@@ -1737,14 +2011,10 @@ function bagConsFromDaily(b,dfrom,dto){
 }
 function renderBC(){
   var box=document.getElementById('dbagcons');if(!box)return;
-  var ff=document.getElementById('bcFrom'),ft=document.getElementById('bcTo');
-  var dfrom=ff?ff.value:'',dto=ft?ft.value:'';
-  if(dfrom&&dto&&dfrom>dto){var t=dfrom;dfrom=dto;dto=t;if(ff)ff.value=dfrom;if(ft)ft.value=dto}
-  var full=!dfrom&&!dto;
-  var bc=full?_bcFull:bagConsFromDaily(_bcData,dfrom,dto);
-  var n=full?_bcDays.length:(_bcData?Object.keys(_bcData.d).filter(function(x){return (!dfrom||x>=dfrom)&&(!dto||x<=dto)}).length:0);
-  var a=dfrom||(_bcDays[0]||''),z=dto||(_bcDays[_bcDays.length-1]||'');
-  _bcScope=(full?'全月':'当前区间')+' '+a+' ~ '+z+'（'+n+' 天）';
+  var bc=curData().bag_cons||_bcFull;
+  var n=dateFrom?_selDayCount():_bcDays.length;
+  var a=dateFrom||(_bcDays[0]||''),z=dateTo||(_bcDays[_bcDays.length-1]||'');
+  _bcScope=(dateFrom?'当前区间':'全月')+' '+a+' ~ '+z+'（'+n+' 天）';
   var sc=document.getElementById('bcscope');if(sc)sc.innerHTML=_bcScope;
   box.innerHTML=buildBagCons(bc||_bcFull);
 }
@@ -2273,8 +2543,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=886530;
-  var ENC_SHA='a21cc3ecdda10fcc21e73b8bdd8c75a074f8fde086d376679071181138f30346', CHUNK_VER='a21cc3ecdda10fcc', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1354900;
+  var ENC_SHA='3e9c1fe6cddf21938057a70ff782fd582a6d13c93ff980a12ea0a9f45f56566b', CHUNK_VER='3e9c1fe6cddf2193', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
