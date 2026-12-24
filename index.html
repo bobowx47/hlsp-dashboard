@@ -796,7 +796,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="93c906a682c8fb7d8f360b0aa84a7b26"><meta name="shell-ver" content="20261224-secfinal"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="93c906a682c8fb7d8f360b0aa84a7b26"><meta name="shell-ver" content="20261224-restore"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1039,7 +1039,7 @@ html.locked body>.wrap{visibility:hidden}
 <nav id="tocnav">
   <div class="toc-h"><div class="tk"><i></i><span>CONCH · 制袋分厂</span></div><div class="tt">本页内容导航</div><div class="tc" id="toccur"></div></div>
   <div class="toc-scroll" id="toclist"></div>
-  <div class="toc-f">点击目录项<b>单独查看</b>对应模块<br>一次只显示一个，避免长页翻找</div>
+  <div class="toc-f">点击目录项<b>快速定位</b>对应模块<br>全部模块数据始终完整显示</div>
 </nav>
 <div class="wrap">
 <header>
@@ -1082,7 +1082,7 @@ html.locked body>.wrap{visibility:hidden}
     <button type="button" class="bcbtn" data-n="0" onclick="setGlobalDateRange(0)">全部日期</button>
     <span class="gfnote" id="gfnote"></span>
   </div>
-  <div class="dviewbar"><div class="dviewtag"><i></i><span id="dviewtitle">核心指标</span></div><div class="dviewhint">点左侧目录切换模块 · 一次只看一个，页面更清爽</div></div>
+  <div class="dviewbar"><div class="dviewtag"><i></i><span id="dviewtitle">核心指标</span></div><div class="dviewhint">点左侧目录快速定位模块 · 全部模块数据完整显示</div></div>
   <div class="brandbar" id="brandbar" style="display:none"></div>
   <div class="kpis" id="dkpi"></div>
   <div class="kpinote" id="kpinote">
@@ -1109,7 +1109,6 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" id="sec-team" style="margin-bottom:18px">
     <div class="mod span12">
-    <div class="mod span12" style="margin-top:18px">
       <div class="mh"><h3 id="teamh3">班组红黑榜 · 四班对决</h3><span id="teamsub">班产排名 · 废品率 · 3.5万条达标率</span></div>
       <div id="dteam"></div>
     </div>
@@ -1586,21 +1585,18 @@ function renderToc(){
   box.innerHTML=html;
 }
 function setTocActive(id){[].forEach.call(document.querySelectorAll('.toc-item'),function(b){b.classList.toggle('on',b.getAttribute('data-id')===id)})}
-// 单模块视图：点击目录项只显示该模块，其余全部隐藏（不再滚动长页）
+// 目录定位：全部模块始终完整显示，点目录项只滚动定位到对应模块（12-24 厂长要求恢复下方模块数据）
 function tocGo(id){
   var items=tocItems(),found=false;
-  items.forEach(function(x){
-    var el=document.getElementById(x[0]);if(!el)return;
-    if(x[0]===id){el.style.display='';found=true}else{el.style.display='none'}
-  });
-  // 分厂家平方克重：非芜湖/宁昌即便目录无此项也强制隐藏，避免残留
+  items.forEach(function(x){if(x[0]===id)found=true});
+  // 分厂家平方克重：非芜湖/宁昌强制隐藏
   var mb=document.getElementById('makerboard');if(mb&&curName!=='芜湖'&&curName!=='宁昌')mb.style.display='none';
-  // 核心口径说明带：仅在「核心指标」视图显示，填充上半屏空白
-  var kn=document.getElementById('kpinote');if(kn)kn.style.display=(id==='dkpi')?'block':'none';
   if(!found)return;
   TOC_CUR=id;setTocActive(id);
   var vt=document.getElementById('dviewtitle');if(vt){for(var i=0;i<TOC_ITEMS.length;i++){if(TOC_ITEMS[i][0]===id){vt.textContent=TOC_ITEMS[i][1];break}}}
-  window.scrollTo(0,0);
+  var target=document.getElementById(id);
+  if(target&&target.scrollIntoView){target.scrollIntoView({behavior:'smooth',block:'start'})}
+  else window.scrollTo(0,0);
 }
 function showOverview(){document.body.classList.remove('detail-mode');document.getElementById('overview').style.display='block';document.getElementById('detail').style.display='none';window.scrollTo(0,0)}
 function sub(l,n,f){return '<div class="subcard"><div class="l">'+l+'</div><div class="n">'+n+'</div><div class="mini">'+(f||'')+'</div></div>'}
@@ -1622,16 +1618,16 @@ function renderTeam(n,d){
         '<span>'+fmt(x.shifts,0)+' 班次</span></div></div>'
     }).join('')+'</div><div class="mini" style="margin-top:11px">班产＝Σ净产量÷班次数；废品率＝Σ废品÷Σ总产量；≥3.5万占比＝净产量≥3.5万条班次数÷总班次 · 冠军 <b style="color:var(--ink)">'+best.name+'</b>（'+fmt(best.avg)+' 条/班）</div>';
   }
-  // 芜湖（12-24 厂长定）：以整个工段为统计口径，统计班产和废品率，工段大标题展示
+  // 芜湖（12-24 厂长定）：上部按整个工段统计班产/废品率（大标题大卡），下部完整保留原分班组四班对决
   if(t.sections&&t.sections.length){
     if(h3)h3.textContent='班组贡献 · 按工段统计';
-    if(sub)sub.textContent='以整个工段为统计口径 · 班产 / 废品率';
+    if(sub)sub.textContent='以整个工段为统计口径 · 班产 / 废品率；下方完整保留分班组四班对决';
     var S=t.sections;
     var maxAvg=Math.max.apply(null,S.map(function(s){return s.avg||0}).concat([1]));
     var maxRate=Math.max.apply(null,S.map(function(s){return s.rate||0}).concat([0]));
     var minRate=null;
     S.forEach(function(s){if(s.rate!==null&&(minRate===null||s.rate<minRate))minRate=s.rate});
-    box.innerHTML='<div class="seccards">'+S.map(function(s){
+    var secCards='<div class="seccards">'+S.map(function(s){
       var shifts=s.shifts||0, best=s.teams&&s.teams[0];
       var avgPct=Math.round((s.avg||0)/maxAvg*100);
       var wPct=maxRate>0?Math.round((s.rate||0)/maxRate*100):0;
@@ -1653,7 +1649,17 @@ function renderTeam(n,d){
         (best?'<span>标兵班组 <b>'+best.name+'</b></span>':'')+'</div>'+
       '</div>'
     }).join('')+'</div>'+
-    '<div class="mini" style="margin-top:11px">班产＝该工段Σ净产量÷班次数；废品率＝该工段Σ废品÷Σ总产量（先求和再相除） · 班产条越长越高，废品率条越短越好</div>';
+    '<div class="mini" style="margin:11px 0 16px">班产＝该工段Σ净产量÷班次数；废品率＝该工段Σ废品÷Σ总产量（先求和再相除） · 班产条越长越高，废品率条越短越好</div>';
+    var teamPart=S.map(function(s,i){
+      var shifts=(s.teams||[]).reduce(function(a,x){return a+x.shifts},0);
+      var ch=(s.teams&&s.teams[0])?s.teams[0].name:'—';
+      return '<div class="sechead"><b>'+s.name+'</b><span>'+s.range+' 机台 · '+fmt(s.machine_n,0)+' 台 · '+fmt(shifts,0)+' 班次 · 冠军 '+ch+'</span></div>'+
+             grid(s.teams||[])+(i<S.length-1?'<div class="secgap"></div>':'');
+    }).join('');
+    box.innerHTML=secCards+
+      '<div style="height:1px;background:var(--line);margin:16px 0 14px"></div>'+
+      '<div class="sechead" style="border-left-color:var(--brand2)"><b>分班组四班对决</b><span>按工段分组 · 甲 / 乙 / 丙 / 丁班产排名 · 废品率 · ≥3.5万达标率</span></div>'+
+      teamPart;
     return;
   }
   if(h3)h3.textContent='班组红黑榜 · 四班对决';
