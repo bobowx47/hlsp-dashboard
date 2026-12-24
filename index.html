@@ -381,6 +381,27 @@ body.detail-mode .wrap .dtitle{font-size:34px}
 body.detail-mode .wrap .dsub{font-size:17px}
 body.detail-mode #detail .mix{font-size:17px}
 body.detail-mode #detail .mod{padding:16px 18px}
+/* 核心指标·分工序生产数据（制袋机 / 涂覆机 / 印刷机 三栏） */
+.kp-h{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
+.kp-h h3{font-size:21px;font-weight:700;color:var(--ink);margin:0}
+.kp-h span{font-size:16px;color:var(--muted)}
+.kp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.kpc{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpc:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent,var(--cyan)),transparent 75%)}
+.kpc.bag{--accent:#ff3b5c}.kpc.coat{--accent:#3ad6d0}.kpc.print{--accent:#6ea8ff}
+.kpc .t{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.kpc .t b{font-size:21px;font-weight:800;color:var(--ink)}
+.kpc .t i{font-style:normal;font-size:16px;color:var(--accent);font-weight:700}
+.kpc .main{font-size:36px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.12;margin:10px 0 3px}
+.kpc .main small{font-size:16px;font-weight:500;color:var(--muted);margin-left:5px}
+.kpc .main-l{font-size:16px;color:var(--muted)}
+.kpc .rows{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.kpc .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(146,169,208,.12);font-size:16px}
+.kpc .r:last-child{border-bottom:0}
+.kpc .r span{color:var(--muted)}
+.kpc .r b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpc .r b em{font-style:normal;font-weight:400;color:var(--muted);font-size:14px;margin-left:3px}
+@media(max-width:900px){.kp-grid{grid-template-columns:1fr}}
 /* 核心指标视图下方口径说明带：铺满下半屏，避免大块空白 */
 .kpinote{margin:0 0 18px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(58,214,208,.07),rgba(19,28,47,.62));box-shadow:var(--shadow)}
 .kpinote .kn-t{font-size:21px;font-weight:700;color:var(--cyan);margin-bottom:14px;letter-spacing:.02em}
@@ -798,7 +819,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="de833e4b428113223093bfe4d851f38c"><meta name="shell-ver" content="20261224-nopwd2"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="de833e4b428113223093bfe4d851f38c"><meta name="shell-ver" content="20261224-prockpi"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1087,6 +1108,7 @@ html.locked body>.wrap{visibility:hidden}
   <div class="dviewbar"><div class="dviewtag"><i></i><span id="dviewtitle">核心指标</span></div><div class="dviewhint">点左侧目录切换模块 · 一次只看一个，页面更清爽</div></div>
   <div class="brandbar" id="brandbar" style="display:none"></div>
   <div class="kpis" id="dkpi"></div>
+  <div id="dkpiproc"></div>
   <div class="kpinote" id="kpinote">
     <div class="kn-t">核心口径 · 一眼看懂数据怎么算的</div>
     <div class="kn-grid">
@@ -1096,6 +1118,9 @@ html.locked body>.wrap{visibility:hidden}
       <div class="kn"><b>≥3.5万条班次占比</b><span>净产量≥3.5万的班次数 ÷ 总班次数（不加权）</span></div>
       <div class="kn"><b>制袋机单耗</b><span>Σ制袋机用电 ÷ Σ净产量（kWh/万条），只算制袋机</span></div>
       <div class="kn"><b>阀页 / 底条</b><span>Σ使用量 ÷ Σ净产量（kg/万条），底条以贴片为准</span></div>
+      <div class="kn"><b>分工序统计</b><span>制袋机按条、涂覆机与印刷机按米；工序单耗＝Σ该工序用电 ÷ Σ该工序产量（kWh/万产量）</span></div>
+      <div class="kn"><b>涂覆料耗 / 克重</b><span>料耗＝Σ四类原料用量 ÷ Σ净产量（kg/万米）；平方克重、涂层克重各自按面积口径计算</span></div>
+      <div class="kn"><b>日期区间联动</b><span>三道工序生产数据随顶部日期区间、江华品牌分类同步统计，先求和再相除</span></div>
     </div>
   </div>
   <div class="board" id="sec-run" style="margin-bottom:18px">
@@ -1863,6 +1888,58 @@ function renderDev(n){
   var foot='</tbody><tfoot><tr><td>合计</td><td'+(ranged?' colspan="'+(showM?2:1)+'"':'')+'>'+recs.length+' 条维修记录 · '+order.length+' 台机台</td></tr></tfoot></table></div>';
   box.innerHTML=head+rows+foot;
 }
+// 核心指标模块内：制袋机 / 涂覆机 / 印刷机三道工序生产数据分别统计（随日期区间与品牌联动）
+function renderKpiProc(n,d){
+  var box=document.getElementById('dkpiproc');if(!box)return;
+  var b=d.bag||{},c=d.coat||{},p=d.print||{},e=d.energy||{},g=d.gsm||{},cg=d.coat_gsm||{};
+  var bg={kwh:null,qty:null,unit:null},ct={kwh:null,qty:null,unit:null},ep={kwh:null,qty:null,unit:null};
+  (e.by_process||[]).forEach(function(x){
+    if(x.name==='制袋')bg=x;else if(x.name==='涂覆')ct=x;else if(x.name==='印刷')ep=x;
+  });
+  function r(l,v,u){return '<div class="r"><span>'+l+'</span><b>'+v+(u?'<em>'+u+'</em>':'')+'</b></div>'}
+  function pc(cls,title,tag,main,unit,sub,rows){
+    return '<div class="kpc '+cls+'"><div class="t"><b>'+title+'</b><i>'+tag+'</i></div>'+
+      '<div class="main">'+main+(unit?'<small>'+unit+'</small>':'')+'</div>'+
+      '<div class="main-l">'+sub+'</div><div class="rows">'+rows.join('')+'</div></div>';
+  }
+  var bagCard=pc('bag','制袋机','按条统计',fmt(b.net),'条',
+    'Σ总产量 '+fmt(b.total)+' 条 · 废品 '+fmt(b.waste)+' 条',[
+    r('班次数',fmt(b.shifts)+'<em>班</em>'),
+    r('总产量',fmt(b.total)+'<em>条</em>'),
+    r('废品数',fmt(b.waste)+'<em>条</em>'),
+    r('废品率',pct(b.rate)),
+    r('平均班产',fmt(b.avg,0)+'<em>条/班</em>'),
+    r('≥3.5万条班次占比',(b.hi35_rate===null||b.hi35_rate===undefined)?'—':pct(b.hi35_rate)),
+    r('阀页 / 底条(贴片)',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2)+'<em>kg/万条</em>'),
+    r('制袋机用电',fmt(bg.kwh,2)+'<em>kWh</em>'),
+    r('制袋工序单耗',fmt(bg.unit,1)+'<em>kWh/万条</em>'),
+    r('机台数',(b.machines||[]).length+'<em>台</em>')
+  ]);
+  var coatCard=pc('coat','涂覆机','按米统计',fmt(c.net),'米',
+    'Σ四类原料用量 '+fmt(c.amount_total)+' kg',[
+    r('班次数',fmt(c.shifts)+'<em>班</em>'),
+    r('原料用量合计',fmt(c.amount_total)+'<em>kg</em>'),
+    r('涂覆料耗',fmt(c.consume,2)+'<em>kg/万米</em>'),
+    r('在线平方克重',(g.gsm===null||g.gsm===undefined)?'—':fmt(g.gsm,2)+'<em>g/m²</em>'),
+    r('涂层克重',(cg.total===null||cg.total===undefined)?'—':fmt(cg.total,2)+'<em>g/m²</em>'),
+    r('布卷样本',g.n?fmt(g.n,0)+'<em>卷（开幅 '+fmt(g.kf||0,0)+' / 圆织 '+fmt(g.zz_n||0,0)+'）</em>':'—'),
+    r('涂覆机用电',fmt(ct.kwh,2)+'<em>kWh</em>'),
+    r('涂覆工序单耗',fmt(ct.unit,1)+'<em>kWh/万米</em>'),
+    r('机台数',(c.machines||[]).length+'<em>台</em>')
+  ]);
+  var printCard=pc('print','印刷机','按米统计',fmt(ep.qty),'米',
+    '印刷产量（工序同期统计口径）',[
+    r('班次数',fmt(p.shifts)+'<em>班</em>'),
+    r('平均袋长',fmt(p.len_avg,1)+'<em>mm</em>'),
+    r('平均幅宽',(p.width_avg===null||p.width_avg===undefined)?'—':fmt(p.width_avg,1)+'<em>mm</em>'),
+    r('主力袋长 / 幅宽',fmt(p.len_mode,0)+' / '+((p.width_mode===null||p.width_mode===undefined)?'—':fmt(p.width_mode,0))+'<em>mm</em>'),
+    r('袋长 / 幅宽样本',fmt(p.len_n||0,0)+' / '+fmt(p.width_n||0,0)+'<em>班</em>'),
+    r('印刷机用电',fmt(ep.kwh,2)+'<em>kWh</em>'),
+    r('印刷工序单耗',fmt(ep.unit,1)+'<em>kWh/万米</em>')
+  ]);
+  box.innerHTML='<div class="kp-h"><h3>分工序生产数据 · 分别统计</h3><span>制袋机 / 涂覆机 / 印刷机　随日期区间与品牌联动</span></div>'+
+    '<div class="kp-grid">'+bagCard+coatCard+printCard+'</div>';
+}
 function showDetail(n){curName=n;
   // 江华品牌分类 + 全局日期区间：curData() 统一取全月或按区间合并后的整套指标
   var full=D.data[n][cur];
@@ -1881,6 +1958,7 @@ function showDetail(n){curName=n;
    card('≥3.5万条班次占比',b.hi35_rate!==null&&b.hi35_rate!==undefined?pct(b.hi35_rate):'—','达标 '+fmt(b.hi35,0)+' ÷ '+fmt(b.shifts,0)+' 班次（净产量≥3.5万）')+
    card('阀页 / 底条',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2),'kg/万条，底条以贴片为准')+
    card('制袋机单耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ净产量 '+fmt(b.net)+' 条':'本月无能耗数据');
+  renderKpiProc(n,d);
   initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderCoatTemp(n,d);renderStaff(n,d);renderDev(n);
   var mb=document.getElementById('mbody'),mt=document.getElementById('mtoggle');
   if(mb)mb.style.display='block';if(mt)mt.textContent='▾ 收起机台明细（先看运行速览）';
