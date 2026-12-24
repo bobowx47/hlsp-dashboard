@@ -200,38 +200,6 @@ body.detail-mode .wrap .brandbar{margin:0 0 11px;padding:6px 13px}
 .sechead b{font-size:14px;color:var(--ink)}
 .sechead span{font-size:14.5px;color:var(--muted)}
 .secgap{height:18px}
-/* 厂长 12-24：芜湖工段级统计（整工段口径，大标题 + 班产 / 废品率） */
-.seccards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.seccard{background:linear-gradient(165deg,rgba(31,46,74,.94),rgba(18,28,47,.96));border:1px solid rgba(58,214,208,.24);border-radius:14px;overflow:hidden;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-.seccard:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--brand2))}
-.seccard .sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;background:linear-gradient(90deg,rgba(58,214,208,.14),rgba(58,214,208,.01));border-bottom:1px solid var(--line)}
-.seccard .sh .sn{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:.03em;line-height:1.2}
-.seccard .sh .sr{font-size:15px;font-weight:700;color:var(--cyan);background:rgba(58,214,208,.13);border:1px solid rgba(58,214,208,.28);padding:3px 10px;border-radius:20px;white-space:nowrap}
-.seccard .sh .sb{margin-left:auto;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
-.seccard .sbody{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 18px 14px}
-.seccard .smet{background:rgba(146,169,208,.055);border:1px solid rgba(146,169,208,.13);border-radius:10px;padding:12px 14px}
-.seccard .smet .l{font-size:15.5px;color:var(--muted);display:flex;align-items:center;gap:7px}
-.seccard .smet .l .tag{font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:9px;background:rgba(46,230,168,.16);color:var(--good)}
-.seccard .smet .v{font-size:37px;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
-.seccard .smet .v small{font-size:14px;font-weight:400;color:var(--muted);margin-left:5px}
-.seccard .smet.best .v{color:var(--good)}
-.seccard .smet .bar{display:block;width:100%;height:5px;margin-top:10px;background:rgba(146,169,208,.13);border-radius:3px;overflow:hidden}
-.seccard .smet .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#2f6fa8,var(--cyan))}
-.seccard .smet.w .bar i{background:linear-gradient(90deg,var(--warn),#ffb84d)}
-.seccard .smet.w.best .bar i{background:linear-gradient(90deg,var(--good),#3ad6d0)}
-.seccard .sfoot{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 18px 14px;border-top:1px dashed var(--line);font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
-.seccard .sfoot b{color:var(--ink)}
-.tcard{background:linear-gradient(160deg,rgba(31,45,71,.9),rgba(19,29,48,.9));border:1px solid var(--line);border-radius:12px;padding:13px 14px;position:relative;overflow:hidden}
-.tcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tc)}
-.tcard.top:before{background:linear-gradient(180deg,#2ee6a8,#3ad6d0)}
-.tcard .tr{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.tcard .tn{font-size:14.5px;font-weight:700}
-.tcard .tg{font-size:12.5px;font-weight:650;padding:2px 7px;border-radius:10px;background:rgba(146,169,208,.12);color:var(--muted)}
-.tcard.top .tg{background:rgba(46,230,168,.15);color:#2ee6a8}
-.tcard .tv{font-size:22px;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.tcard .tv small{font-size:12.5px;font-weight:400;color:var(--muted);margin-left:4px}
-.tcard .tm{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
-.tcard .tm b{color:var(--ink);font-variant-numeric:tabular-nums}
 .procgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pcell{background:rgba(146,169,208,.06);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
 .pcell .pl{font-size:12.5px;color:var(--muted)}
@@ -272,7 +240,7 @@ body.detail-mode .wrap .brandbar{margin:0 0 11px;padding:6px 13px}
 .stbar .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .stbar .d{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:900px){.zgrid{grid-template-columns:repeat(4,1fr)}.staffrow{grid-template-columns:62px 1fr 84px}}
-@media(max-width:900px){.shiftgrid{grid-template-columns:1fr}.runlower{grid-template-columns:1fr}.gsmrow{grid-template-columns:1fr 1fr}.teamgrid{grid-template-columns:1fr 1fr}.procgrid{grid-template-columns:1fr 1fr}.seccards{grid-template-columns:1fr}}
+@media(max-width:900px){.shiftgrid{grid-template-columns:1fr}.runlower{grid-template-columns:1fr}.gsmrow{grid-template-columns:1fr 1fr}.teamgrid{grid-template-columns:1fr 1fr}.procgrid{grid-template-columns:1fr 1fr}}
 .board{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;align-items:start}
 .span12{grid-column:span 12}.span8{grid-column:span 8}.span4{grid-column:span 4}.span7{grid-column:span 7}.span5{grid-column:span 5}
 .mod{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:var(--shadow);backdrop-filter:blur(12px);animation:fadeUp .42s ease both;min-width:0}
@@ -796,7 +764,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="93c906a682c8fb7d8f360b0aa84a7b26"><meta name="shell-ver" content="20261224-secboth"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="93c906a682c8fb7d8f360b0aa84a7b26"><meta name="shell-ver" content="20261224-secoff"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1108,10 +1076,7 @@ html.locked body>.wrap{visibility:hidden}
     </div>
   </div>
   <div class="board" id="sec-team" style="margin-bottom:18px">
-    <div class="mod span12" id="secstatmod">
-      <div class="mh"><h3>工段贡献 · 整段统计</h3><span id="secstatsub">以整个工段为统计口径 · 班产 / 废品率</span></div>
-      <div id="dsecstat"></div>
-    </div>
+    <div class="mod span12">
     <div class="mod span12" style="margin-top:18px">
       <div class="mh"><h3>班组红黑榜 · 四班对决</h3><span id="teamsub">班产排名 · 废品率 · 3.5万条达标率</span></div>
       <div id="dteam"></div>
@@ -1573,9 +1538,9 @@ var TOC_ICONS={
   users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
 };
 // [锚点id, 名称, 图标, 分组]
-var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-secstat','工段贡献','layers','现场管理'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-ctemp','涂覆温度曲线','thermo','现场管理'],['sec-staff','每班人员配置','users','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-bagcons','制袋机物料消耗','grid2','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
+var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-ctemp','涂覆温度曲线','thermo','现场管理'],['sec-staff','每班人员配置','users','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-bagcons','制袋机物料消耗','grid2','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
 var TOC_CUR='dkpi';
-function tocItems(){return TOC_ITEMS.filter(function(x){return (x[0]!=='makerboard'||curName==='芜湖'||curName==='宁昌')&&(x[0]!=='sec-secstat'||curName==='芜湖')})}
+function tocItems(){return TOC_ITEMS.filter(function(x){return x[0]!=='makerboard'||curName==='芜湖'||curName==='宁昌'})}
 function tocSvg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(TOC_ICONS[k]||'')+'</svg>'}
 function renderToc(){
   var box=document.getElementById('toclist');if(!box)return;
@@ -1594,7 +1559,7 @@ function tocGo(id){
   var items=tocItems(),found=false;
   items.forEach(function(x){
     var el=document.getElementById(x[0]);if(!el)return;
-    if(x[0]===id||(x[0]==='sec-team'&&(id==='sec-secstat'||id==='sec-team'))){el.style.display='';found=true}else{el.style.display='none'}
+    if(x[0]===id){el.style.display='';found=true}else{el.style.display='none'}
   });
   // 分厂家平方克重：非芜湖/宁昌即便目录无此项也强制隐藏，避免残留
   var mb=document.getElementById('makerboard');if(mb&&curName!=='芜湖'&&curName!=='宁昌')mb.style.display='none';
@@ -1636,42 +1601,6 @@ function renderTeam(n,d){
   if(sub)sub.textContent='四班净产量 / 班产 / 废品率 / ≥3.5万达标率 · 红黑榜按班产排名';
   if(!t.teams||!t.teams.length){box.innerHTML='<div class="muted">本月无班组数据</div>';return;}
   box.innerHTML=grid(t.teams);
-}
-function renderSecStat(n,d){
-  var box=document.getElementById('dsecstat'),sub=document.getElementById('secstatsub'),mod=document.getElementById('secstatmod');
-  if(!box)return;
-  var t=d.team||{};
-  if(!t.sections||!t.sections.length){box.innerHTML='';if(sub)sub.textContent='';if(mod)mod.style.display='none';return;}
-  if(mod)mod.style.display='';
-  if(sub)sub.textContent='以整个工段为统计口径 · 班产 / 废品率';
-  var S=t.sections;
-  var maxAvg=Math.max.apply(null,S.map(function(s){return s.avg||0}).concat([1]));
-  var maxRate=Math.max.apply(null,S.map(function(s){return s.rate||0}).concat([0]));
-  var minRate=null;
-  S.forEach(function(s){if(s.rate!==null&&(minRate===null||s.rate<minRate))minRate=s.rate});
-  box.innerHTML='<div class="seccards">'+S.map(function(s){
-    var shifts=s.shifts||0, best=s.teams&&s.teams[0];
-    var avgPct=Math.round((s.avg||0)/maxAvg*100);
-    var wPct=maxRate>0?Math.round((s.rate||0)/maxRate*100):0;
-    var isBestAvg=(s.avg!==null&&s.avg===maxAvg);
-    var isBestRate=(minRate!==null&&s.rate!==null&&Math.abs(s.rate-minRate)<1e-9);
-    return '<div class="seccard">'+
-    '<div class="sh"><span class="sn">'+s.name+'</span><span class="sr">'+s.range+' 制袋机</span>'+
-    '<span class="sb">'+fmt(s.machine_n,0)+' 台 · '+fmt(shifts,0)+' 班次</span></div>'+
-    '<div class="sbody">'+
-      '<div class="smet'+(isBestAvg?' best':'')+'"><div class="l">工段班产'+(isBestAvg?'<span class="tag">最高</span>':'')+'</div>'+
-      '<div class="v">'+fmt(s.avg)+'<small>条/班</small></div>'+
-      '<div class="bar"><i style="width:'+avgPct+'%"></i></div></div>'+
-      '<div class="smet w'+(isBestRate?' best':'')+'"><div class="l">工段废品率'+(isBestRate?'<span class="tag">最优</span>':'')+'</div>'+
-      '<div class="v">'+(s.rate!==null?pct(s.rate):'—')+'</div>'+
-      '<div class="bar"><i style="width:'+wPct+'%"></i></div></div>'+
-    '</div>'+
-    '<div class="sfoot"><span>净产量 <b>'+fmt(s.net)+'</b></span>'+
-    '<span>≥3.5万 <b>'+(s.hi35_rate!==null?pct(s.hi35_rate):'—')+'</b></span>'+
-    (best?'<span>标兵班组 <b>'+best.name+'</b></span>':'')+'</div>'+
-    '</div>'
-  }).join('')+'</div>'+
-  '<div class="mini" style="margin-top:11px">班产＝该工段Σ净产量÷班次数；废品率＝该工段Σ废品÷Σ总产量（先求和再相除） · 班产条越长越高，废品率条越短越好</div>';
 }
 function renderRunEff(n,d){
   var box=document.getElementById('druneff');if(!box)return;
@@ -1807,7 +1736,7 @@ function showDetail(n){curName=n;
    card('≥3.5万条班次占比',b.hi35_rate!==null&&b.hi35_rate!==undefined?pct(b.hi35_rate):'—','达标 '+fmt(b.hi35,0)+' ÷ '+fmt(b.shifts,0)+' 班次（净产量≥3.5万）')+
    card('阀页 / 底条',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2),'kg/万条，底条以贴片为准')+
    card('制袋机单耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ净产量 '+fmt(b.net)+' 条':'本月无能耗数据');
-  initFilters();renderMach();renderRun(n,d);renderSecStat(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderCoatTemp(n,d);renderStaff(n,d);renderDev(n);
+  initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderCoatTemp(n,d);renderStaff(n,d);renderDev(n);
   var mb=document.getElementById('mbody'),mt=document.getElementById('mtoggle');
   if(mb)mb.style.display='block';if(mt)mt.textContent='▾ 收起机台明细（先看运行速览）';
   var ed=document.getElementById('edetail');if(ed)ed.classList.remove('open');
