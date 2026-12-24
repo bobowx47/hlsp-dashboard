@@ -775,7 +775,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="1ee3a7202d1e79ac46896e1358b94218"><meta name="shell-ver" content="20261224-alldate"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="2dd3777a6061fa2eada5f248ae485b1f"><meta name="shell-ver" content="20261224-devdate"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1118,7 +1118,7 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" id="sec-dev" style="margin-bottom:18px">
     <div class="mod span12">
-      <div class="mh"><h3>设备故障情况 · 前一天</h3><span id="devsub">截止日仅列有故障文字的机台</span></div>
+      <div class="mh"><h3 id="devtitle">设备故障情况 · 前一天</h3><span id="devsub">截止日仅列有故障文字的机台</span></div>
       <div id="ddev"></div>
     </div>
   </div>
@@ -1682,24 +1682,45 @@ function renderStaff(n,d){
   box.innerHTML=html;
 }
 function renderDev(n){
-  var box=document.getElementById('ddev'),subEl=document.getElementById('devsub');
+  var box=document.getElementById('ddev'),subEl=document.getElementById('devsub'),titleEl=document.getElementById('devtitle');
   var ds=(D.meta.dev_status||{}),day=(ds.data||{})[n]||[],cut=ds.cutoff||D.meta.cutoff;
-  if(subEl)subEl.textContent='数据截止 '+cut+' · 仅列有故障记录的机台';
-  if(!box)return;
-  if(!day.length){box.innerHTML='<div class="muted">该公司 '+cut+' 无设备故障记录</div>';return;}
-  day=day.slice().sort(function(a,b){return String(a['机台']).localeCompare(String(b['机台']),'zh-CN')});
-  var faults=[];
+  var ranged=devRangeOn||!!(dateFrom&&dateTo&&dateFrom!==dateTo);
+  if(titleEl)titleEl.textContent=ranged?'设备维修情况 · 按日期区间':'设备维修情况 · 前一天';
+  // 兼容旧缓存：无「日期」字段时按截止日处理；有日期时按全局日期区间过滤
+  var recs=[];
   day.forEach(function(r){
     var mr=String(r['维修情况']||'').trim();
-    if(mr)faults.push([String(r['机台']||'—'),mr]);
+    if(!mr)return;
+    var d=String(r['日期']||'').replace(/\//g,'-').slice(0,10)||cut;
+    if(dateFrom&&d<dateFrom)return;
+    if(dateTo&&d>dateTo)return;
+    recs.push({d:d,m:String(r['机台']||'—'),mr:mr});
   });
-  if(!faults.length){box.innerHTML='<div class="muted">该公司 '+cut+' 无设备故障记录</div>';return;}
-  var head='<div class="dtablewrap"><table class="dtable"><thead><tr><th>机台</th><th>设备故障情况</th></tr></thead><tbody>';
+  recs.sort(function(a,b){return a.d===b.d?a.m.localeCompare(b.m,'zh-CN'):(a.d<b.d?-1:1)});
+  var scope=ranged?(dateFrom?(dateFrom+' ~ '+dateTo):((ds.start||(_allDays[0]||cut))+' ~ '+cut)):cut;
+  var ndays=ranged?(dateFrom?_selDayCount():_allDays.length):1;
+  if(subEl)subEl.textContent=ranged?('预览区间 '+scope+' · '+ndays+' 天 · '+recs.length+' 条维修记录'):('数据截止 '+cut+' · 仅列有故障记录的机台');
+  if(!box)return;
+  if(!recs.length){box.innerHTML='<div class="muted">该公司 '+scope+' 无设备故障记录</div>';return;}
+  // 按机台分组，区间多日时显示日期列并合并机台单元格
+  var byM={},order=[];
+  recs.forEach(function(r){
+    if(!byM[r.m]){byM[r.m]=[];order.push(r.m)}
+    byM[r.m].push(r);
+  });
+  order.sort(function(a,b){return a.localeCompare(b,'zh-CN')});
+  var cols=ranged?'<th>机台</th><th>日期</th><th>设备故障情况</th>':'<th>机台</th><th>设备故障情况</th>';
+  var head='<div class="dtablewrap"><table class="dtable"><thead><tr>'+cols+'</tr></thead><tbody>';
   var rows='';
-  faults.forEach(function(f){
-    rows+='<tr><td><b>'+f[0]+'</b></td><td class="devmaint">'+f[1].replace(/；/g,'；<br>').replace(/\n/g,'<br>')+'</td></tr>';
+  order.forEach(function(m){
+    var list=byM[m];
+    list.forEach(function(r,i){
+      rows+='<tr>'+(i===0?'<td'+(ranged?' rowspan="'+list.length+'"':'')+'><b>'+m+'</b></td>':'')
+        +(ranged?'<td style="white-space:nowrap;color:var(--ink);font-weight:600">'+r.d.slice(5)+'</td>':'')
+        +'<td class="devmaint">'+r.mr.replace(/；/g,'；<br>').replace(/\n/g,'<br>')+'</td></tr>';
+    });
   });
-  var foot='</tbody><tfoot><tr><td>合计</td><td>'+faults.length+' 台有故障记录</td></tr></tfoot></table></div>';
+  var foot='</tbody><tfoot><tr><td>合计</td><td'+(ranged?' colspan="2"':'')+'>'+recs.length+' 条维修记录 · '+order.length+' 台机台</td></tr></tfoot></table></div>';
   box.innerHTML=head+rows+foot;
 }
 function showDetail(n){curName=n;
@@ -1894,7 +1915,7 @@ function renderEMach(e){
   box.innerHTML=h;
 }
 // ===== 厂长 12-24：全模块日期区间筛选（顶部统一控件，与制袋机物料消耗内筛选条双向同步）=====
-var _bcData=null,_bcFull=null,_bcDays=[],_bcScope='';
+var _bcData=null,_bcFull=null,_bcDays=[],_bcScope='',devRangeOn=false;
 function _selDayCount(){var c=0;for(var i=0;i<_allDays.length;i++)if(_allDays[i]>=dateFrom&&_allDays[i]<=dateTo)c++;return c}
 function syncGlobalDateUI(){
   var pairs=[['gfFrom',dateFrom],['gfTo',dateTo],['bcFrom',dateFrom],['bcTo',dateTo]];
@@ -1920,6 +1941,7 @@ function initGlobalDateFilters(full){
 }
 function setGlobalDate(f,t){
   if(!_allDays.length)return;
+  devRangeOn=true;
   if(f&&t&&f>t){var tmp=f;f=t;t=tmp}
   dateFrom=f||'';dateTo=t||'';
   if(dateFrom&&dateTo&&dateFrom===_allDays[0]&&dateTo===_allDays[_allDays.length-1]){dateFrom='';dateTo=''}
@@ -1929,6 +1951,7 @@ function setGlobalDate(f,t){
 }
 function setGlobalDateRange(n){
   if(!_allDays.length)return;
+  devRangeOn=true;
   if(!n){dateFrom='';dateTo=''}
   else{dateFrom=_allDays[Math.max(0,_allDays.length-n)];dateTo=_allDays[_allDays.length-1]}
   var keep=TOC_CUR;
@@ -2543,8 +2566,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1354900;
-  var ENC_SHA='3e9c1fe6cddf21938057a70ff782fd582a6d13c93ff980a12ea0a9f45f56566b', CHUNK_VER='3e9c1fe6cddf2193', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1359452;
+  var ENC_SHA='830f09f13e060f3194cc2d069a39c0476b8bec2ad88424e4bf7340fa8d2d95f0', CHUNK_VER='830f09f13e060f31', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
