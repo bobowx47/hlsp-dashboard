@@ -819,7 +819,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="27626daaa6d9e17f202fe4c2a5b31871"><meta name="shell-ver" content="20261224-bcw3"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="27626daaa6d9e17f202fe4c2a5b31871"><meta name="shell-ver" content="20261224-prockpi-scope"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1658,8 +1658,9 @@ function tocGo(id){
   });
   // 分厂家平方克重：非芜湖/宁昌即便目录无此项也强制隐藏，避免残留
   var mb=document.getElementById('makerboard');if(mb&&curName!=='芜湖'&&curName!=='宁昌')mb.style.display='none';
-  // 核心口径说明带：仅在「核心指标」视图显示，填充上半屏空白
+  // 核心口径说明带 + 分工序核算面板：仅属于「核心指标」视图，其它模块一概隐藏
   var kn=document.getElementById('kpinote');if(kn)kn.style.display=(id==='dkpi')?'block':'none';
+  var dp=document.getElementById('dkpiproc');if(dp)dp.style.display=(id==='dkpi')?'':'none';
   if(!found)return;
   TOC_CUR=id;setTocActive(id);
   var vt=document.getElementById('dviewtitle');if(vt){for(var i=0;i<TOC_ITEMS.length;i++){if(TOC_ITEMS[i][0]===id){vt.textContent=TOC_ITEMS[i][1];break}}}
