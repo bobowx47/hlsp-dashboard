@@ -819,7 +819,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="71563fcf73d1aae40e29bb815aa80089"><meta name="shell-ver" content="20261224-energyopen"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="71563fcf73d1aae40e29bb815aa80089"><meta name="shell-ver" content="20261224-energyunit"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -2050,8 +2050,9 @@ function showDetail(n){curName=n;
    '<div class="muted">本月无能耗数据（能耗缓存自 2026-10 起）</div>';
   document.getElementById('eshift').innerHTML=e?
    '<div class="shiftcards">'+procs.map(function(x,i){var p=e.shift_kwh?x.kwh/e.shift_kwh*100:0;var col=PC[i%PC.length];
-    return '<div class="shiftcard"><div class="l">'+x.label+'</div><div class="n">'+fmt(x.kwh,1)+'<small>kWh</small></div><div class="b"><i style="width:'+Math.min(100,p).toFixed(1)+'%;background:'+col+'"></i></div><div class="mini" style="margin-top:5px">占全厂用电 '+p.toFixed(1)+'% · '+(x.unit===null?'单耗 —':'单耗 '+fmt(x.unit,1)+' kWh/万'+(x.name==='制袋'?'条':'米'))+'</div></div>'}).join('')+'</div>'+
-   '<div class="proclist">合计 <b>'+fmt(e.shift_kwh,2)+'</b> kWh（制袋机 / 涂覆机 / 印刷机及其余工序，先求和再算占比与单耗；不分班次）</div>':
+    var u=x.unit===null||x.unit===undefined;
+    return '<div class="shiftcard"><div class="l">'+x.label+' · 工序单耗</div><div class="n">'+(u?'—':fmt(x.unit,1))+'<small>'+(u?'':('kWh/万'+(x.name==='制袋'?'条':'米')))+'</small></div><div class="b"><i style="width:'+Math.min(100,p).toFixed(1)+'%;background:'+col+'"></i></div><div class="mini" style="margin-top:5px">用电 '+fmt(x.kwh,1)+' kWh · 占全厂 '+p.toFixed(1)+'%</div></div>'}).join('')+'</div>'+
+   '<div class="proclist">合计用电 <b>'+fmt(e.shift_kwh,2)+'</b> kWh（制袋机 / 涂覆机 / 印刷机及其余工序，先求和再算占比与单耗；不分班次；大字为工序单耗 kWh/万产量）</div>':
    '<div class="muted">本月无能耗数据（能耗缓存自 2026-10 起）</div>';
   // 初始化用电明细筛选下拉（日期 / 机台），再按当前选择渲染表格
   initEFilters(e);
@@ -2079,7 +2080,8 @@ function procOrder(e){
 }
 function proc3(e){
   var tot=e?e.shift_kwh:0;
-  return procOrder(e).map(function(x){return '<div><div class="l">'+x.label+'</div><div class="v">'+fmt(x.kwh,0)+'<small>kWh</small></div><div class="mini" style="margin-top:2px">占 '+(tot?x.kwh/tot*100:0).toFixed(1)+'%</div></div>'}).join('');
+  return procOrder(e).map(function(x){var u=x.unit===null||x.unit===undefined;
+    return '<div><div class="l">'+x.label+' · 单耗</div><div class="v">'+(u?'—':fmt(x.unit,1))+'<small>'+(u?'':('kWh/万'+(x.name==='制袋'?'条':'米')))+'</small></div><div class="mini" style="margin-top:2px">用电 '+fmt(x.kwh,0)+' kWh · 占 '+(tot?x.kwh/tot*100:0).toFixed(1)+'%</div></div>'}).join('');
 }
 function initEFilters(e){
   _eData=e;
