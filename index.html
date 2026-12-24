@@ -819,7 +819,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="71563fcf73d1aae40e29bb815aa80089"><meta name="shell-ver" content="20261224-energyproc"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="71563fcf73d1aae40e29bb815aa80089"><meta name="shell-ver" content="20261224-energyopen"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1232,8 +1232,8 @@ html.locked body>.wrap{visibility:hidden}
     <div class="sec-h"><h2>机台用电 · 概览</h2><span>制袋机单耗见上方 KPI · 此处为全厂各工序用电分布</span></div>
     <div class="panel">
       <div id="esum"></div>
-      <div class="etoggle" id="etoggle" onclick="toggleEnergy()">▸ 展开用电明细（分工序 / 机台 / 24 小时）</div>
-      <div class="edetail" id="edetail">
+      <div class="etoggle" id="etoggle" onclick="toggleEnergy()">▾ 收起用电明细（分工序 / 机台 / 24 小时）</div>
+      <div class="edetail open" id="edetail">
         <div class="subhead">分工序用电 · 制袋机 / 涂覆机 / 印刷机</div>
         <div id="eshift"></div>
         <div class="subhead">分工序机台用电明细 <span class="mini" style="font-weight:400">单位 kWh · 不分班次 · 可按日期区间 / 工序 / 机台筛选 · 单耗＝Σ电量÷Σ同工序产量</span></div>
@@ -1964,8 +1964,9 @@ function showDetail(n){curName=n;
   initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderCoatTemp(n,d);renderStaff(n,d);renderDev(n);
   var mb=document.getElementById('mbody'),mt=document.getElementById('mtoggle');
   if(mb)mb.style.display='block';if(mt)mt.textContent='▾ 收起机台明细（先看运行速览）';
-  var ed=document.getElementById('edetail');if(ed)ed.classList.remove('open');
-  var et=document.getElementById('etoggle');if(et)et.textContent='▸ 展开用电明细（工序 / 机台 × 班次 / 24 小时）';
+  // 用电明细默认展开（厂长 12-24：单模块视图下折叠会显得「数据都没了」），切公司后同样保持展开
+  var ed=document.getElementById('edetail');if(ed)ed.classList.add('open');
+  var et=document.getElementById('etoggle');if(et)et.textContent='▾ 收起用电明细（分工序 / 机台 / 24 小时）';
   var am=c.amounts, cols=[['聚丙烯',am['聚丙烯用量']],['聚乙烯',am['聚乙烯用量']],['改性料',am['改性料用量']],['其他',am['其他用量']]];
   var g=d.gsm||{gsm:null,width:null,kg:0,meters:0,n:0,gsm_kf:null,gsm_zz:null,kf:0,kf_kg:0,kf_m:0,zz_n:0,zz_kg:0,zz_m:0,jie_added:0,area_kf:0,area_zz:0,catw_kf:0,catw_zz:0};
   // 管芯核扣说明：芜湖、宁昌按厂家（12-09 定）；宝鸡 3.25/8.25（12-14 定）；其余 5 家统一 3/8
@@ -2528,7 +2529,7 @@ function machDetail(m,rows,asBody){
 }
 function toggleMach(m){OPEN_MACH=(OPEN_MACH===m?'':m);renderMach()}
 function toggleEnergy(){var ed=document.getElementById('edetail'),et=document.getElementById('etoggle');
-  var open=ed.classList.toggle('open');et.textContent=(open?'▾ 收起用电明细':'▸ 展开用电明细（分工序 / 机台 / 24 小时）')}
+  var open=ed.classList.toggle('open');et.textContent=(open?'▾ 收起用电明细（分工序 / 机台 / 24 小时）':'▸ 展开用电明细（分工序 / 机台 / 24 小时）')}
 function pillColor(r){if(r===null||r===undefined)return '#c9c6c0';return r>=0.04?'#c8102e':(r>=0.03?'#d99400':'#0f6a4d')}
 /* init 由解密门禁 start() 触发 */
 </script>
