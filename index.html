@@ -796,7 +796,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="93c906a682c8fb7d8f360b0aa84a7b26"><meta name="shell-ver" content="20261224-singlemod"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="93c906a682c8fb7d8f360b0aa84a7b26"><meta name="shell-ver" content="20261224-devmach"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1140,6 +1140,10 @@ html.locked body>.wrap{visibility:hidden}
   <div class="board" id="sec-dev" style="margin-bottom:18px">
     <div class="mod span12">
       <div class="mh"><h3 id="devtitle">设备故障情况 · 前一天</h3><span id="devsub">截止日仅列有故障文字的机台</span></div>
+      <div class="filters devfilter" id="devfilter" style="margin-bottom:12px">
+        <label>选择机台 <select id="devMach" onchange="renderDev(curName)"></select></label>
+        <span class="gfnote" id="devfnote"></span>
+      </div>
       <div id="ddev"></div>
     </div>
   </div>
@@ -1746,8 +1750,25 @@ function renderStaff(n,d){
 }
 function renderDev(n){
   var box=document.getElementById('ddev'),subEl=document.getElementById('devsub'),titleEl=document.getElementById('devtitle');
+  var sel=document.getElementById('devMach'),fnote=document.getElementById('devfnote');
   var ds=(D.meta.dev_status||{}),day=(ds.data||{})[n]||[],cut=ds.cutoff||D.meta.cutoff;
   var ranged=devRangeOn||!!(dateFrom&&dateTo&&dateFrom!==dateTo);
+  // 机台下拉：取该公司缓存中全部有维修文字的机台，按机台号排序；切换公司时复位为「全部机台」
+  var allM={};
+  day.forEach(function(r){
+    var mr=String(r['维修情况']||'').trim();
+    if(mr)allM[String(r['机台']||'—')]=1;
+  });
+  var machines=Object.keys(allM).sort(function(a,b){return a.localeCompare(b,'zh-CN')});
+  if(sel){
+    var keep=sel.getAttribute('data-co')===n?sel.value:'';
+    var opts='<option value="">全部机台（'+machines.length+' 台）</option>'+machines.map(function(m){
+      return '<option value="'+m.replace(/"/g,'&quot;')+'">'+m+'</option>';
+    }).join('');
+    if(sel.innerHTML!==opts){sel.innerHTML=opts;sel.setAttribute('data-co',n)}
+    sel.value=keep&&allM[keep]?keep:'';
+  }
+  var pick=sel?sel.value:'';
   if(titleEl)titleEl.textContent=ranged?'设备维修情况 · 按日期区间':'设备维修情况 · 前一天';
   // 兼容旧缓存：无「日期」字段时按截止日处理；有日期时按全局日期区间过滤（默认仅截止日）
   var dmin=ranged?(dateFrom||ds.start||cut):cut, dmax=dateTo||cut;
@@ -1755,35 +1776,39 @@ function renderDev(n){
   day.forEach(function(r){
     var mr=String(r['维修情况']||'').trim();
     if(!mr)return;
+    var m=String(r['机台']||'—');
+    if(pick&&m!==pick)return;
     var d=String(r['日期']||'').replace(/\//g,'-').slice(0,10)||cut;
     if(d<dmin||d>dmax)return;
-    recs.push({d:d,m:String(r['机台']||'—'),mr:mr});
+    recs.push({d:d,m:m,mr:mr});
   });
   recs.sort(function(a,b){return a.d===b.d?a.m.localeCompare(b.m,'zh-CN'):(a.d<b.d?-1:1)});
   var scope=ranged?(dateFrom?(dateFrom+' ~ '+dateTo):((ds.start||(_allDays[0]||cut))+' ~ '+cut)):cut;
   var ndays=ranged?(dateFrom?_selDayCount():_allDays.length):1;
-  if(subEl)subEl.textContent=ranged?('预览区间 '+scope+' · '+ndays+' 天 · '+recs.length+' 条维修记录'):('数据截止 '+cut+' · 仅列有故障记录的机台');
+  if(subEl)subEl.textContent=ranged?('预览区间 '+scope+' · '+ndays+' 天 · '+recs.length+' 条维修记录'+(pick?'（'+pick+'）':'')):('数据截止 '+cut+' · 仅列有故障记录的机台'+(pick?'（'+pick+'）':''));
+  if(fnote)fnote.textContent=pick?('已选 '+pick+' · 共 '+machines.length+' 台可选'):'可选单台查看该机台全部维修记录';
   if(!box)return;
-  if(!recs.length){box.innerHTML='<div class="muted">该公司 '+scope+' 无设备故障记录</div>';return;}
-  // 按机台分组，区间多日时显示日期列并合并机台单元格
+  if(!recs.length){box.innerHTML='<div class="muted">'+n+' '+scope+(pick?' '+pick:'')+' 无设备故障记录</div>';return;}
+  // 按机台分组，区间多日时显示日期列并合并机台单元格；选定单台时省略机台列
   var byM={},order=[];
   recs.forEach(function(r){
     if(!byM[r.m]){byM[r.m]=[];order.push(r.m)}
     byM[r.m].push(r);
   });
   order.sort(function(a,b){return a.localeCompare(b,'zh-CN')});
-  var cols=ranged?'<th>机台</th><th>日期</th><th>设备故障情况</th>':'<th>机台</th><th>设备故障情况</th>';
+  var showM=!pick;
+  var cols=(showM?'<th>机台</th>':'')+(ranged?'<th>日期</th><th>设备故障情况</th>':'<th>设备故障情况</th>');
   var head='<div class="dtablewrap"><table class="dtable"><thead><tr>'+cols+'</tr></thead><tbody>';
   var rows='';
   order.forEach(function(m){
     var list=byM[m];
     list.forEach(function(r,i){
-      rows+='<tr>'+(i===0?'<td'+(ranged?' rowspan="'+list.length+'"':'')+'><b>'+m+'</b></td>':'')
+      rows+='<tr>'+(showM&&i===0?'<td'+(ranged?' rowspan="'+list.length+'"':'')+'><b>'+m+'</b></td>':'')
         +(ranged?'<td style="white-space:nowrap;color:var(--ink);font-weight:600">'+r.d.slice(5)+'</td>':'')
         +'<td class="devmaint">'+r.mr.replace(/；/g,'；<br>').replace(/\n/g,'<br>')+'</td></tr>';
     });
   });
-  var foot='</tbody><tfoot><tr><td>合计</td><td'+(ranged?' colspan="2"':'')+'>'+recs.length+' 条维修记录 · '+order.length+' 台机台</td></tr></tfoot></table></div>';
+  var foot='</tbody><tfoot><tr><td>合计</td><td'+(ranged?' colspan="'+(showM?2:1)+'"':'')+'>'+recs.length+' 条维修记录 · '+order.length+' 台机台</td></tr></tfoot></table></div>';
   box.innerHTML=head+rows+foot;
 }
 function showDetail(n){curName=n;
