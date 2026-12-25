@@ -826,7 +826,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="286326bee755dbde61b7bf241681f77d"><meta name="shell-ver" content="20261225-elecformula"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="925e94ab6c4f07c88427e630516dbd2d"><meta name="shell-ver" content="20261225-runproc"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1150,11 +1150,18 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" id="sec-run" style="margin-bottom:18px">
     <div class="mod span12">
-      <div class="mh"><h3>生产运行速览</h3><span>三班产能 · 机台分布 · 逐日走势 · 产出结构</span></div>
+      <div class="mh"><h3>生产运行速览</h3><span>三班产能 · 机台分布 · 逐日走势 · 产出结构（制袋 / 涂覆 / 印刷）</span></div>
+      <div class="brandbar" id="runProcBar" style="margin:0 0 12px">
+        <span class="bbl">工序切换</span>
+        <button class="bb on" data-proc="bag" onclick="setRunProc('bag')">制袋机（条）</button>
+        <button class="bb" data-proc="coat" onclick="setRunProc('coat')">涂覆机（米）</button>
+        <button class="bb" data-proc="print" onclick="setRunProc('print')">印刷机（米）</button>
+        <span class="bbt">三工序同口径 · 随日期区间与品牌联动</span>
+      </div>
       <div class="shiftgrid" id="dshift"></div>
       <div class="runlower">
-        <div class="runbox"><div class="rbt">机台净产量分布 · 按净产量排序</div><div class="mrank" id="dmachdist"></div></div>
-        <div class="runbox"><div class="rbt">逐日净产量走势 · 柱上为当日净产量（日期多时可左右滑动）</div><div id="ddays"></div></div>
+        <div class="runbox"><div class="rbt" id="dmachdistTitle">机台净产量分布 · 按净产量排序</div><div class="mrank" id="dmachdist"></div></div>
+        <div class="runbox"><div class="rbt" id="ddaysTitle">逐日净产量走势 · 柱上为当日净产量（日期多时可左右滑动）</div><div id="ddays"></div></div>
       </div>
       <div id="dyield"></div>
     </div>
@@ -1535,6 +1542,8 @@ function mergeDaySnaps(co,base,snaps,dfrom,dto,fullWOverride,fullMerged){
   // bag_cons：复用已对平的逐日物料消耗基线
   out.bag_cons=bagConsFromDaily(base.bag_cons_daily,dfrom,dto);
   out.detail=(base.detail||[]).filter(function(x){return x.d>=dfrom&&x.d<=dto});
+  out.coat_detail=(base.coat_detail||[]).filter(function(x){return x.d>=dfrom&&x.d<=dto});
+  out.print_detail=(base.print_detail||[]).filter(function(x){return x.d>=dfrom&&x.d<=dto});
   // 江华砂浆/剥离砂浆后：开幅卡三套统一取汇总全量，total_amt/total_net 保持本袋型原口径
   if(fullMerged){
     var kf=fullMerged.coat_kind.kf,cg=fullMerged.coat_gsm;
@@ -2482,32 +2491,52 @@ function buildCoatCloth(g){
       '<div class="ccl">'+leg+'</div>'+
     '</div>';
 }
+var runProc='bag';
+function setRunProc(pr){
+  runProc=pr;
+  var bar=document.getElementById('runProcBar');
+  if(bar)bar.querySelectorAll('.bb').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-proc')===pr)});
+  renderRun(curName,curData());
+}
 function renderRun(n,d){
-  var rows=d.detail||[],b=d.bag;
+  var isBag=runProc==='bag', isCoat=runProc==='coat', unit=isBag?'条':'米';
+  var rows=(isBag?d.detail:(isCoat?d.coat_detail:d.print_detail))||[];
+  var b=d.bag||{},c=d.coat||{},p=d.print||{},e=d.energy||{},g=d.gsm||{},cg=d.coat_gsm||{};
   var SH=['夜班','早班','中班'],COL=['#3ad6d0','#ff3b5c','#ffb84d'];
-  var bys={};rows.forEach(function(x){var q=bys[x.s]||(bys[x.s]={p:0,n:0,w:0,c:0});q.p+=x.p;q.n+=x.n;q.w+=x.w;q.c++});
+  function rate(q){return (isBag&&q.p)?q.w/q.p:null}
+  var bys={};rows.forEach(function(x){var q=bys[x.s]||(bys[x.s]={p:0,n:0,w:0,c:0});q.p+=x.p;q.n+=x.n;q.w+=(x.w||0);q.c++});
   var mx=Math.max.apply(null,SH.map(function(s){return (bys[s]||{}).n||0}).concat([1]));
   document.getElementById('dshift').innerHTML=SH.map(function(s,i){var q=bys[s]||{p:0,n:0,w:0,c:0};
-    return '<div class="shiftbox" style="--sc:'+COL[i]+'"><div class="sl">'+s+' · '+q.c+' 班次</div><div class="sv">'+fmt(q.n)+'<small>条净产量</small></div><div class="sbar"><i style="width:'+Math.round(q.n/mx*100)+'%"></i></div><span class="sp">'+pill(q.p?q.w/q.p:null)+'</span></div>'
+    return '<div class="shiftbox" style="--sc:'+COL[i]+'"><div class="sl">'+s+' · '+q.c+' 班次</div><div class="sv">'+fmt(q.n)+'<small>'+unit+(isBag?'净产量':(isCoat?'净产量':'印刷产量'))+'</small></div><div class="sbar"><i style="width:'+Math.round(q.n/mx*100)+'%"></i></div><span class="sp">'+pill(rate(q))+'</span></div>'
   }).join('');
-  var bym={};rows.forEach(function(x){var q=bym[x.m]||(bym[x.m]={p:0,n:0,w:0,c:0});q.p+=x.p;q.n+=x.n;q.w+=x.w;q.c++});
+  var bym={};rows.forEach(function(x){var q=bym[x.m]||(bym[x.m]={p:0,n:0,w:0,c:0});q.p+=x.p;q.n+=x.n;q.w+=(x.w||0);q.c++});
   var ms=Object.keys(bym).sort(function(a,c){return bym[c].n-bym[a].n});
   var mmax=Math.max.apply(null,ms.map(function(m){return bym[m].n}).concat([1]));
   var MC=['#3ad6d0','#ff3b5c','#ffb84d','#7c3aed','#2ee6a8','#64748b'];
+  document.getElementById('dmachdistTitle').textContent=(isBag?'机台净产量分布':(isCoat?'涂覆机分台净产量分布':'印刷机分台产量分布'))+' · 按'+unit+'数排序';
   document.getElementById('dmachdist').innerHTML=ms.length?ms.map(function(m,i){var q=bym[m];
-    return '<div class="mr"><span class="mn">'+m+'</span><span class="mb"><i style="width:'+Math.round(q.n/mmax*100)+'%;background:'+MC[i%MC.length]+'"></i></span><span class="mv">'+fmt(q.n)+'</span><span class="mp">'+pct(q.p?q.w/q.p:null)+'</span></div>'
+    return '<div class="mr"><span class="mn">'+m+'</span><span class="mb"><i style="width:'+Math.round(q.n/mmax*100)+'%;background:'+MC[i%MC.length]+'"></i></span><span class="mv">'+fmt(q.n)+'</span><span class="mp">'+pct(rate(q))+'</span></div>'
   }).join(''):'<div class="muted">暂无机台明细</div>';
-  var byd={};rows.forEach(function(x){var q=byd[x.d]||(byd[x.d]={p:0,n:0,w:0});q.p+=x.p;q.n+=x.n;q.w+=x.w});
+  var byd={};rows.forEach(function(x){var q=byd[x.d]||(byd[x.d]={p:0,n:0,w:0});q.p+=x.p;q.n+=x.n;q.w+=(x.w||0)});
   var ds=Object.keys(byd).sort(),dmx=Math.max.apply(null,ds.map(function(dd){return byd[dd].n}).concat([1]));
   var dmin=Math.min.apply(null,ds.map(function(dd){return byd[dd].n}).concat([Infinity]));
   var compact=ds.length>10;
+  document.getElementById('ddaysTitle').textContent=(isBag?'逐日净产量走势':(isCoat?'涂覆机逐日净产量走势':'印刷机逐日产量走势'))+' · 柱上为当日'+unit+'数（日期多时可左右滑动）';
   document.getElementById('ddays').innerHTML=ds.length?'<div class="daychart" style="justify-content:'+(ds.length>8?'flex-start':'center')+'">'+ds.map(function(dd){var q=byd[dd];
     var lab=compact?fmt(q.n/10000,1)+'万':fmt(q.n);
-    return '<div class="db" style="height:'+Math.max(4,Math.round(q.n/dmx*100))+'%" title="'+dd+' 净产量 '+fmt(q.n)+' 条 · 废品率 '+pct(q.p?q.w/q.p:null)+'"><span class="dv">'+lab+'</span><span class="dl">'+dd.slice(5)+'</span></div>'
-  }).join('')+'</div><div class="mini" style="margin-top:25px;text-align:center">共 '+ds.length+' 天 · 最高 '+fmt(dmx)+' · 最低 '+fmt(dmin)+' 条/天（净产量）</div>':'<div class="muted">暂无逐日数据</div>';
+    return '<div class="db" style="height:'+Math.max(4,Math.round(q.n/dmx*100))+'%" title="'+dd+' '+(isBag?'净产量':(isCoat?'净产量':'印刷产量'))+' '+fmt(q.n)+' '+unit+(isBag?' · 废品率 '+pct(rate(q)):'')+'"><span class="dv">'+lab+'</span><span class="dl">'+dd.slice(5)+'</span></div>'
+  }).join('')+'</div><div class="mini" style="margin-top:25px;text-align:center">共 '+ds.length+' 天 · 最高 '+fmt(dmx)+' · 最低 '+fmt(dmin)+' '+unit+'/天（'+(isBag?'净产量':(isCoat?'净产量':'印刷产量'))+'）</div>':'<div class="muted">暂无逐日数据</div>';
   var best=ms.slice().sort(function(a,c){return bym[c].n/bym[c].c-bym[a].n/bym[a].c})[0];
-  var worst=ms.slice().sort(function(a,c){return (bym[c].p?bym[c].w/bym[c].p:0)-(bym[a].p?bym[a].w/bym[a].p:0)})[0];
-  document.getElementById('dyield').innerHTML='<div class="runhint"><span>净产量 <b>'+fmt(b.net)+'</b> 条（产出指标）</span><span>总产量 <b>'+fmt(b.total)+'</b> 条（含废品，仅作废品率分母）</span><span>废品 <b>'+fmt(b.waste)+'</b> 条（'+(b.total?(b.waste/b.total*100).toFixed(2):'—')+'%）</span><span>班产最高 <b>'+(best||'—')+'</b></span><span>废品率最高 <b>'+(worst||'—')+'</b></span></div>';
+  var hint='';
+  if(isBag){
+    var worst=ms.slice().sort(function(a,c){return (bym[c].p?bym[c].w/bym[c].p:0)-(bym[a].p?bym[a].w/bym[a].p:0)})[0];
+    hint='<span>净产量 <b>'+fmt(b.net)+'</b> 条（产出指标）</span><span>总产量 <b>'+fmt(b.total)+'</b> 条（含废品，仅作废品率分母）</span><span>废品 <b>'+fmt(b.waste)+'</b> 条（'+(b.total?(b.waste/b.total*100).toFixed(2):'—')+'%）</span><span>班产最高 <b>'+(best||'—')+'</b></span><span>废品率最高 <b>'+(worst||'—')+'</b></span>';
+  }else if(isCoat){
+    hint='<span>净产量 <b>'+fmt(c.net)+'</b> 米（产出指标）</span><span>Σ四类原料用量 <b>'+fmt(c.amount_total)+'</b> kg</span><span>涂覆料耗 <b>'+fmt(c.consume,2)+'</b> kg/万米（Σ四类用量÷Σ净产量×10000）</span><span>班产最高 <b>'+(best||'—')+'</b></span><span>班次数 <b>'+fmt(c.shifts)+'</b></span>';
+  }else{
+    hint='<span>印刷产量 <b>'+fmt(p.shifts?rows.reduce(function(s,x){return s+x.n},0):0)+'</b> 米（产出指标）</span><span>班次数 <b>'+fmt(p.shifts)+'</b></span><span>平均袋长 <b>'+fmt(p.len_avg,1)+'</b> mm</span><span>平均幅宽 <b>'+(p.width_avg===null||p.width_avg===undefined?'—':fmt(p.width_avg,1))+'</b> mm</span><span>班产最高 <b>'+(best||'—')+'</b></span>';
+  }
+  document.getElementById('dyield').innerHTML='<div class="runhint">'+hint+'</div>';
 }
 function toggleMachPanel(){var b=document.getElementById('mbody'),t=document.getElementById('mtoggle');
   var open=b.style.display!=='none';b.style.display=open?'none':'block';t.textContent=open?'▸ 展开机台明细（机台 / 班次 / 日期筛选）':'▾ 收起机台明细（先看运行速览）'}
@@ -2927,8 +2956,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1445426;
-  var ENC_SHA='dae1929e340fb00443c0b623a43750baef2ac30dcfecba299c6c2d802ccb2113', CHUNK_VER='dae1929e340fb004', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1763241;
+  var ENC_SHA='b0ac2bfea8f69f3efb5c620f4438b69bc86d953ce624a8d27f99b2d6c00e9cc8', CHUNK_VER='b0ac2bfea8f69f3e', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
