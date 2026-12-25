@@ -408,6 +408,13 @@ body.detail-mode #detail .mod{padding:16px 18px}
 .kpinote .kn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 18px}
 .kpinote .kn{padding:14px 16px;border-radius:10px;background:rgba(146,169,208,.07);border:1px solid var(--line);font-size:17px;color:var(--muted);line-height:1.6}
 .kpinote .kn b{display:block;font-size:19px;color:var(--ink);margin-bottom:6px}
+.kpinote .kfbox{margin-top:14px;padding:16px 18px;border-radius:10px;background:rgba(255,184,77,.07);border:1px solid rgba(255,184,77,.3)}
+.kpinote .kfbox .kft{font-size:20px;font-weight:700;color:#ffb84d;margin-bottom:10px}
+.kpinote .kfbox ol{margin:0;padding-left:24px;font-size:16px;color:var(--muted);line-height:1.8}
+.kpinote .kfbox li{margin-bottom:6px}
+.kpinote .kfbox li:last-child{margin-bottom:0}
+.kpinote .kfbox li b{color:var(--ink)}
+.kpinote .kfbox .kfeq{display:block;margin:4px 0 2px;padding:7px 11px;border-radius:6px;background:rgba(146,169,208,.1);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;line-height:1.6;white-space:normal;word-break:break-word}
 /* 驾驶舱左右列面板撑满高度 */
 body.ck-mode .ck-col>.ck-panel{flex:1}
 @media(max-width:900px){.kpinote .kn-grid{grid-template-columns:repeat(2,1fr)}}
@@ -542,7 +549,7 @@ html,body.ck-body{margin:0}
 .ck-mtab th:first-child,.ck-mtab td:first-child{text-align:left;color:#ffc9d2;font-weight:600}
 .ck-mtab tr:last-child td{border-bottom:0}
 .ck-mtab tr.on td{background:rgba(255,95,117,.12);color:#ffb3bf;font-weight:700}
-/* 12-12 补空白：工序电耗面板下方八家制袋单耗 */
+/* 12-12 补空白：工序电耗面板下方八家制袋机电耗 */
 .ck-elist{display:flex;flex-direction:column;flex:1;justify-content:space-evenly;gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,95,117,.18)}
 .ck-etitle{font-size:16px;color:#a05a70;letter-spacing:.05em}
 .ck-energy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:1;justify-content:space-evenly}
@@ -819,7 +826,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="286326bee755dbde61b7bf241681f77d"><meta name="shell-ver" content="20261224-energymachorder"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="286326bee755dbde61b7bf241681f77d"><meta name="shell-ver" content="20261225-elecformula"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -927,7 +934,7 @@ html.locked body>.wrap{visibility:hidden}
     <div class="ck-hmid">
       <div class="ck-hstat"><b id="ckHN">—<em>条</em></b><span>八家净产量</span></div>
       <div class="ck-hstat"><b id="ckHR">—<em>%</em></b><span>合计废品率</span></div>
-      <div class="ck-hstat"><b id="ckHU">—<em>kWh/万条</em></b><span>制袋机单耗</span></div>
+      <div class="ck-hstat"><b id="ckHU">—<em>kWh/万条</em></b><span>制袋机电耗</span></div>
       <div class="ck-hstat"><b id="ckHS">—<em>班次</em></b><span>开班总数</span></div>
     </div>
     <div class="ck-hright">
@@ -954,7 +961,7 @@ html.locked body>.wrap{visibility:hidden}
         <div class="ck-pt"><h3>工序电耗</h3><span>制袋/涂覆/印刷 · 电耗与用电量</span></div>
         <div class="ck-proc" id="ckProc"></div>
         <div class="ck-elist">
-          <div class="ck-etitle">八家制袋单耗 · 低→高 · 点行下钻</div>
+          <div class="ck-etitle">八家制袋机电耗 · 低→高 · 点行下钻</div>
           <div class="ck-energy-grid" id="ckEnergyRows"></div>
         </div>
       </div>
@@ -1026,7 +1033,7 @@ html.locked body>.wrap{visibility:hidden}
     <div class="ck-entry-ico">◈</div>
     <div class="ck-entry-tx">
       <h3>八家公司 · 消耗对比中心</h3>
-      <p>净产量 / 废品率 / 制袋机物料消耗 / 阀页 / 底条 / 制袋机单耗 / 涂覆机料耗 / 平方克重 / 涂层克重 —— 九项指标一屏对照，点公司名下钻明细</p>
+      <p>净产量 / 废品率 / 制袋机物料消耗 / 阀页 / 底条 / 制袋机电耗 / 涂覆机料耗 / 平方克重 / 涂层克重 —— 九项指标一屏对照，点公司名下钻明细</p>
     </div>
     <div class="ck-entry-go">进入对比 ▸</div>
   </div>
@@ -1089,7 +1096,7 @@ html.locked body>.wrap{visibility:hidden}
       <div class="mh"><h3>八家公司明细对比</h3><span>数字右对齐 · 单位见表头</span></div>
       <div id="table"></div>
     </div>
-    <div class="span12"><div class="note">口径：产量指标一律取净产量（总产量含废品，只作废品率分母）；制袋机单耗＝Σ制袋机用电量÷Σ制袋机净产量（kWh/万条），<b>只算制袋机，不含涂覆、印刷等其他设备</b>；废品率＝Σ废品数÷Σ总产量；班产＝Σ净产量÷班次数；阀页/底条消耗＝Σ使用量÷Σ净产量；料耗＝四类用量合计÷(Σ净产量/10000)。废品率与消耗率一律先求和再相除，不取平均。</div></div>
+    <div class="span12"><div class="note">口径：产量指标一律取净产量（总产量含废品，只作废品率分母）；制袋机电耗＝Σ制袋机用电量÷Σ制袋机净产量（kWh/万条），<b>只算制袋机，不含涂覆、印刷等其他设备</b>；废品率＝Σ废品数÷Σ总产量；班产＝Σ净产量÷班次数；阀页/底条消耗＝Σ使用量÷Σ净产量；料耗＝四类用量合计÷(Σ净产量/10000)。废品率与消耗率一律先求和再相除，不取平均。</div></div>
   </div>
 </div>
 <div id="detail">
@@ -1112,15 +1119,33 @@ html.locked body>.wrap{visibility:hidden}
   <div class="kpinote" id="kpinote">
     <div class="kn-t">核心口径 · 一眼看懂数据怎么算的</div>
     <div class="kn-grid">
-      <div class="kn"><b>净产量</b><span>产量一律取净产量；总产量含废品，仅作废品率分母</span></div>
-      <div class="kn"><b>废品率</b><span>Σ废品数 ÷ Σ总产量，先求和再相除，不取平均、不加权</span></div>
+      <div class="kn"><b>净产量</b><span>产量指标＝Σ制袋机主表「净产量」（条，已扣废品）；「总产量」含废品，仅作废品率分母</span></div>
+      <div class="kn"><b>废品率</b><span>Σ废品数 ÷ Σ总产量 × 100%（先求和再相除，不取平均、不加权）</span></div>
       <div class="kn"><b>平均班产</b><span>Σ净产量 ÷ 班次数（条/班），不按天数平均</span></div>
-      <div class="kn"><b>≥3.5万条班次占比</b><span>净产量≥3.5万的班次数 ÷ 总班次数（不加权）</span></div>
-      <div class="kn"><b>制袋机单耗</b><span>Σ制袋机用电 ÷ Σ净产量（kWh/万条），只算制袋机</span></div>
-      <div class="kn"><b>阀页 / 底条</b><span>Σ使用量 ÷ Σ净产量（kg/万条），底条以贴片为准</span></div>
-      <div class="kn"><b>分工序统计</b><span>制袋机按条、涂覆机与印刷机按米；工序单耗＝Σ该工序用电 ÷ Σ该工序产量（kWh/万产量）</span></div>
-      <div class="kn"><b>涂覆料耗 / 克重</b><span>料耗＝Σ四类原料用量 ÷ Σ净产量（kg/万米）；平方克重、涂层克重各自按面积口径计算</span></div>
-      <div class="kn"><b>日期区间联动</b><span>三道工序生产数据随顶部日期区间、江华品牌分类同步统计，先求和再相除</span></div>
+      <div class="kn"><b>≥3.5万条班次占比</b><span>净产量 ≥ 35000 条的班次数 ÷ 总班次数 × 100%（不加权）</span></div>
+      <div class="kn"><b>制袋机电耗</b><span>Σ制袋机用电量(kWh) ÷ Σ制袋净产量(条) × 10000＝kWh/万条；只算制袋机，不含涂覆/印刷等其他设备</span></div>
+      <div class="kn"><b>涂覆料耗</b><span>[Σ聚丙烯＋Σ聚乙烯＋Σ改性料＋Σ其他用量](kg) ÷ [Σ涂覆净产量(米) ÷ 10000]＝kg/万米</span></div>
+      <div class="kn"><b>阀页 / 底条（贴片）</b><span>阀页＝Σ阀页使用量(kg) ÷ Σ制袋净产量(条) × 10000；底条＝Σ贴片使用量(kg) ÷ Σ制袋净产量(条) × 10000（kg/万条）</span></div>
+      <div class="kn"><b>平方克重 / 涂层克重</b><span>平方克重＝Σ(布卷重−管芯核减)×1000 ÷ Σ[幅宽×系数×(米数−核减)]，开幅系数1、圆织系数2（g/m²）；涂层克重：圆织＝涂层消耗÷幅宽÷2×100，开幅＝开幅料耗÷500×100（g/m²）</span></div>
+      <div class="kn"><b>日期区间联动</b><span>三道工序数据及上述所有分子、分母随顶部日期区间与江华品牌分类同步重算，一律先求和再相除</span></div>
+    </div>
+    <div class="kfbox">
+      <div class="kft">制袋机物料消耗 · 测算公式（kg/万条）</div>
+      <ol>
+        <li><b>① 印刷米数 M（米）</b>＝Σ「机台投入制袋机」表「印刷米数」，只计班组规格非空的布卷明细行（剔除「班组规格空且印刷米数&gt;0」的整班汇总行，避免重复统计）。
+          <span class="kfeq">M ＝ Σ 印刷米数（明细行）</span></li>
+        <li><b>② 核算幅宽 W（mm）</b>＝取「制袋机」主表「主规格」第二段（如 655×510×100 取 510），按各机台净产量加权；芜湖/宁昌圆织布 ≥500 再加 3mm；无主规格用印刷机幅宽均值兜底（宝鸡 510）。公司幅宽按各台印刷米数加权。
+          <span class="kfeq">W ＝ Σ(各台核算幅宽 × 该台印刷米数) ÷ Σ印刷米数</span></li>
+        <li><b>③ 克重（g/m²）</b>：原织平方克重 G₁＝在线平方克重模块综合值；涂层克重 G₂＝涂层克重模块综合值。
+          <span class="kfeq">G ＝ G₁ ＋ G₂（原织克重 ＋ 涂层克重）</span></li>
+        <li><b>④ 印刷布重量（kg）</b>＝米数换算成米、幅宽换算成米，筒布展开 ×2，克重换算成 kg：
+          <span class="kfeq">印刷布重量 ＝ M × (W ÷ 1000) × 2 × (G₁ ＋ G₂) ÷ 1000</span></li>
+        <li><b>⑤ 物料合计（kg）</b>＝印刷布重量＋制袋机主表「贴片使用量(kg)」合计＋制袋机主表「阀页使用量」合计。
+          <span class="kfeq">物料合计 ＝ 印刷布重量 ＋ Σ贴片(kg) ＋ Σ阀页(kg)</span></li>
+        <li><b>⑥ 制袋机物料消耗（kg/万条）</b>＝物料合计除以制袋机净产量（已扣废品，不用总产量）再乘 10000：
+          <span class="kfeq">物料消耗 ＝ 物料合计(kg) ÷ Σ制袋机净产量(条) × 10000</span></li>
+        <li><b>⑦ 分机台核算</b>：各机台用本台 W、本台 M、本台贴片/阀页、本台净产量逐项套用 ④～⑥；原织克重与涂层克重沿用公司统一值，Σ各机台物料合计＝公司物料合计、Σ各机台消耗＝公司总消耗（0 偏差）。</li>
+      </ol>
     </div>
   </div>
   <div class="board" id="sec-run" style="margin-bottom:18px">
@@ -1216,7 +1241,7 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" id="sec-bagcons" style="margin-bottom:18px">
     <div class="mod span12">
-      <div class="mh"><h3>制袋机 · 物料消耗</h3><span>印刷布 + 贴片 + 阀页 ÷ 制袋机净产量 · kg/万条</span></div>
+      <div class="mh"><h3>制袋机 · 物料消耗</h3><span>印刷布重＝印刷米数×(幅宽÷1000)×2×(原织克重＋涂层克重)÷1000；物料消耗＝(印刷布重＋贴片＋阀页)÷净产量×10000 · kg/万条</span></div>
       <div class="filters" id="bcfilter" style="display:none;margin-bottom:12px">
         <label>起始日期 <select id="bcFrom" onchange="setGlobalDate(this.value,document.getElementById('bcTo').value)"></select></label>
         <label>结束日期 <select id="bcTo" onchange="setGlobalDate(document.getElementById('bcFrom').value,this.value)"></select></label>
@@ -1229,14 +1254,14 @@ html.locked body>.wrap{visibility:hidden}
     </div>
   </div>
   <div class="sec" id="sec-energy">
-    <div class="sec-h"><h2>机台用电 · 概览</h2><span>制袋机单耗见上方 KPI · 此处为全厂各工序用电分布</span></div>
+    <div class="sec-h"><h2>机台用电 · 概览</h2><span>制袋机电耗见上方 KPI · 此处为全厂各工序用电分布</span></div>
     <div class="panel">
       <div id="esum"></div>
       <div class="etoggle" id="etoggle" onclick="toggleEnergy()">▾ 收起用电明细（分工序 / 机台 / 24 小时）</div>
       <div class="edetail open" id="edetail">
         <div class="subhead">分工序用电 · 制袋机 / 涂覆机 / 印刷机</div>
         <div id="eshift"></div>
-        <div class="subhead">分工序机台用电明细 <span class="mini" style="font-weight:400">单位 kWh · 不分班次 · 可按日期区间 / 工序 / 机台筛选 · 单耗＝Σ电量÷Σ同工序产量</span></div>
+        <div class="subhead">分工序机台用电明细 <span class="mini" style="font-weight:400">单位 kWh · 不分班次 · 可按日期区间 / 工序 / 机台筛选 · 电耗＝Σ电量÷Σ同工序产量</span></div>
         <div class="filters" id="efilter" style="margin-bottom:10px">
           <label>起始日期 <select id="efDate" onchange="renderEMach()"></select></label>
           <label>结束日期 <select id="efTo" onchange="renderEMach()"></select></label>
@@ -1249,7 +1274,7 @@ html.locked body>.wrap{visibility:hidden}
       </div>
     </div>
   </div>
-  <div class="note">口径：产量指标一律取净产量（总产量含废品，只作废品率分母）；制袋机单耗＝Σ制袋机用电量÷Σ制袋机净产量（kWh/万条），只算制袋机、不含涂覆/印刷等其他设备；废品率＝Σ废品数÷Σ总产量；班产＝Σ净产量÷班次数；净产量占比＝Σ净产量÷Σ总产量。运行速览中的三班、机台、逐日数据均由同一批制袋机班次记录汇总，比率一律先求和再相除、不取各行平均。机台明细可收起；用电模块是全厂各工序用电分析，工序单耗只在本工序内比，与制袋机单耗口径不同。</div>
+  <div class="note">口径：产量指标一律取净产量（总产量含废品，只作废品率分母）；制袋机电耗＝Σ制袋机用电量÷Σ制袋机净产量（kWh/万条），只算制袋机、不含涂覆/印刷等其他设备；废品率＝Σ废品数÷Σ总产量；班产＝Σ净产量÷班次数；净产量占比＝Σ净产量÷Σ总产量。运行速览中的三班、机台、逐日数据均由同一批制袋机班次记录汇总，比率一律先求和再相除、不取各行平均。机台明细可收起；用电模块是全厂各工序用电分析，工序电耗只在本工序内比，与制袋机电耗口径不同。</div>
 </div>
 </div>
 <script>
@@ -1552,7 +1577,7 @@ function coDelta(n){return delta(M.slice().reverse().map(function(mo){return D.d
 var trendMetric='rate';
 var TREND_METRICS={
  rate:{label:'废品率',color:'#ff5f75',fn:function(){return mseries(function(ds){var p=0,w=0;ds.forEach(function(d){p+=d.bag.total;w+=d.bag.waste});return p?w/p:null})},fmt:function(v){return (v*100).toFixed(2)+'%'},axis:function(v){return (v*100).toFixed(1)+'%'}},
- unit:{label:'制袋机单耗',color:'#ffb84d',fn:function(){return mseries(function(ds){var p=0,k=0;ds.forEach(function(d){p+=d.bag.net;if(d.energy)k+=d.energy.bag_kwh||0});return p&&k?k/p*10000:null})},fmt:function(v){return fmt(v,1)+' kWh/万条'},axis:function(v){return v.toFixed(1)}},
+ unit:{label:'制袋机电耗',color:'#ffb84d',fn:function(){return mseries(function(ds){var p=0,k=0;ds.forEach(function(d){p+=d.bag.net;if(d.energy)k+=d.energy.bag_kwh||0});return p&&k?k/p*10000:null})},fmt:function(v){return fmt(v,1)+' kWh/万条'},axis:function(v){return v.toFixed(1)}},
  net:{label:'净产量',color:'#3ad6d0',fn:function(){return mseries(function(ds){return ds.reduce(function(a,d){return a+d.bag.net},0)})},fmt:function(v){return fmt(v/10000,1)+' 万条'},axis:function(v){return fmt(v/10000,0)+'万'}},
  avg:{label:'平均班产',color:'#2ee6a8',fn:function(){return mseries(function(ds){var p=0,s=0;ds.forEach(function(d){p+=d.bag.net;s+=d.bag.shifts});return s?p/s:null})},fmt:function(v){return fmt(v,0)+' 条/班'},axis:function(v){return fmt(v/1000,1)+'k'}}
 };
@@ -1576,7 +1601,7 @@ function renderInsights(){var rs=rows(),bad=rs.filter(function(x){return x.d.bag
   var byAvg=rs.slice().sort(function(a,b){return (b.d.bag.avg||0)-(a.d.bag.avg||0)}),byUnit=rs.filter(function(x){return x.d.energy}).sort(function(a,b){return (b.d.energy.unit||0)-(a.d.energy.unit||0)});
   var h=bad.length?'<div class="row hot" onclick="showDetail(\''+bad[0].n+'\')"><span class="l">废品率 ≥4% · '+bad.map(function(x){return x.n}).join('、')+'</span><span class="r">需关注</span></div>':'<div class="row ok"><span class="l">八家废品率均低于 4%</span><span class="r">正常</span></div>';
   if(byAvg.length)h+='<div class="row" onclick="showDetail(\''+byAvg[0].n+'\')"><span class="l">班产最高 · '+byAvg[0].n+'</span><span class="r">'+fmt(byAvg[0].d.bag.avg,0)+' 条/班</span></div><div class="row" onclick="showDetail(\''+byAvg[byAvg.length-1].n+'\')"><span class="l">班产最低 · '+byAvg[byAvg.length-1].n+'</span><span class="r">'+fmt(byAvg[byAvg.length-1].d.bag.avg,0)+' 条/班</span></div>';
-  if(byUnit.length)h+='<div class="row" onclick="showDetail(\''+byUnit[0].n+'\')"><span class="l">制袋机单耗最高 · '+byUnit[0].n+'</span><span class="r">'+fmt(byUnit[0].d.energy.unit,1)+' kWh/万条</span></div>';
+  if(byUnit.length)h+='<div class="row" onclick="showDetail(\''+byUnit[0].n+'\')"><span class="l">制袋机电耗最高 · '+byUnit[0].n+'</span><span class="r">'+fmt(byUnit[0].d.energy.unit,1)+' kWh/万条</span></div>';
   h+='<div class="row"><span class="l">数据截止 · '+D.meta.cutoff+'</span><span class="r">8 家 / 8 表</span></div>';
   document.getElementById('insights').innerHTML=h;
 }
@@ -1601,7 +1626,7 @@ function render(){showOverview();var rs=rows();
   var sAvg=mseries(function(ds){var p=0,s=0;ds.forEach(function(d){p+=d.bag.net;s+=d.bag.shifts});return s?p/s:0});
   document.getElementById('kpi').innerHTML=
    card('合计废品率 · 八家',pct(W/P),'Σ废品 '+fmt(W)+' ÷ Σ总产量 '+fmt(P)+delta(sRate,false),true,sRate,'#ffffff')+
-   card('制袋机单耗',N&&K?fmt(K/N*10000,1)+'<span class="u">kWh/万条</span>':'—',(K?'Σ制袋机用电 '+fmt(K,2)+' kWh ÷ Σ净产量 '+fmt(N)+' 条':'本月无能耗数据')+delta(sUnit,false),false,sUnit,'#ff7a90')+
+   card('制袋机电耗',N&&K?fmt(K/N*10000,1)+'<span class="u">kWh/万条</span>':'—',(K?'Σ制袋机用电 '+fmt(K,2)+' kWh ÷ Σ净产量 '+fmt(N)+' 条':'本月无能耗数据')+delta(sUnit,false),false,sUnit,'#ff7a90')+
    card('八家净产量',fmt(N)+'<span class="u">条</span>','制袋机班次主表（已扣废品）',false,sNet,'#3ad6d0')+
    card('平均班产',fmt(S?N/S:null)+'<span class="u">条/班</span>','Σ净产量 '+fmt(N)+' ÷ '+fmt(S)+' 班次'+delta(sAvg,true),false,sAvg,'#2ee6a8')+
    card('≥3.5万条班次占比',S?pct(H/S):'—','净产量≥3.5万 '+fmt(H)+' ÷ '+fmt(S)+' 班次'+delta(sHi,true),false,sHi,'#ffb84d')+
@@ -1914,7 +1939,7 @@ function renderKpiProc(n,d){
     r('≥3.5万条班次占比',(b.hi35_rate===null||b.hi35_rate===undefined)?'—':pct(b.hi35_rate)),
     r('阀页 / 底条(贴片)',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2)+'<em>kg/万条</em>'),
     r('制袋机用电',fmt(bg.kwh,2)+'<em>kWh</em>'),
-    r('制袋工序单耗',fmt(bg.unit,1)+'<em>kWh/万条</em>'),
+    r('制袋工序电耗',fmt(bg.unit,1)+'<em>kWh/万条</em>'),
     r('机台数',(b.machines||[]).length+'<em>台</em>')
   ]);
   var coatCard=pc('coat','涂覆机','按米统计',fmt(c.net),'米',
@@ -1926,7 +1951,7 @@ function renderKpiProc(n,d){
     r('涂层克重',(cg.total===null||cg.total===undefined)?'—':fmt(cg.total,2)+'<em>g/m²</em>'),
     r('布卷样本',g.n?fmt(g.n,0)+'<em>卷（开幅 '+fmt(g.kf||0,0)+' / 圆织 '+fmt(g.zz_n||0,0)+'）</em>':'—'),
     r('涂覆机用电',fmt(ct.kwh,2)+'<em>kWh</em>'),
-    r('涂覆工序单耗',fmt(ct.unit,1)+'<em>kWh/万米</em>'),
+    r('涂覆工序电耗',fmt(ct.unit,1)+'<em>kWh/万米</em>'),
     r('机台数',(c.machines||[]).length+'<em>台</em>')
   ]);
   var printCard=pc('print','印刷机','按米统计',fmt(ep.qty),'米',
@@ -1937,7 +1962,7 @@ function renderKpiProc(n,d){
     r('主力袋长 / 幅宽',fmt(p.len_mode,0)+' / '+((p.width_mode===null||p.width_mode===undefined)?'—':fmt(p.width_mode,0))+'<em>mm</em>'),
     r('袋长 / 幅宽样本',fmt(p.len_n||0,0)+' / '+fmt(p.width_n||0,0)+'<em>班</em>'),
     r('印刷机用电',fmt(ep.kwh,2)+'<em>kWh</em>'),
-    r('印刷工序单耗',fmt(ep.unit,1)+'<em>kWh/万米</em>')
+    r('印刷工序电耗',fmt(ep.unit,1)+'<em>kWh/万米</em>')
   ]);
   box.innerHTML='<div class="kp-h"><h3>分工序生产数据 · 分别统计</h3><span>制袋机 / 涂覆机 / 印刷机　随日期区间与品牌联动</span></div>'+
     '<div class="kp-grid">'+bagCard+coatCard+printCard+'</div>';
@@ -1959,7 +1984,7 @@ function showDetail(n){curName=n;
    card('平均班产',fmt(b.avg)+'<span class="u">条/班</span>','Σ净产量÷班次')+
    card('≥3.5万条班次占比',b.hi35_rate!==null&&b.hi35_rate!==undefined?pct(b.hi35_rate):'—','达标 '+fmt(b.hi35,0)+' ÷ '+fmt(b.shifts,0)+' 班次（净产量≥3.5万）')+
    card('阀页 / 底条',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2),'kg/万条，底条以贴片为准')+
-   card('制袋机单耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ净产量 '+fmt(b.net)+' 条':'本月无能耗数据');
+   card('制袋机电耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ净产量 '+fmt(b.net)+' 条':'本月无能耗数据');
   renderKpiProc(n,d);
   initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderCoatTemp(n,d);renderStaff(n,d);renderDev(n);
   var mb=document.getElementById('mbody'),mt=document.getElementById('mtoggle');
@@ -2051,8 +2076,8 @@ function showDetail(n){curName=n;
   document.getElementById('eshift').innerHTML=e?
    '<div class="shiftcards">'+procs.map(function(x,i){var p=e.shift_kwh?x.kwh/e.shift_kwh*100:0;var col=PC[i%PC.length];
     var u=x.unit===null||x.unit===undefined;
-    return '<div class="shiftcard"><div class="l">'+x.label+' · 工序单耗</div><div class="n">'+(u?'—':fmt(x.unit,1))+'<small>'+(u?'':('kWh/万'+(x.name==='制袋'?'条':'米')))+'</small></div><div class="b"><i style="width:'+Math.min(100,p).toFixed(1)+'%;background:'+col+'"></i></div><div class="mini" style="margin-top:5px">用电 '+fmt(x.kwh,1)+' kWh · 占全厂 '+p.toFixed(1)+'%</div></div>'}).join('')+'</div>'+
-   '<div class="proclist">合计用电 <b>'+fmt(e.shift_kwh,2)+'</b> kWh（制袋机 / 涂覆机 / 印刷机及其余工序，先求和再算占比与单耗；不分班次；大字为工序单耗 kWh/万产量）</div>':
+    return '<div class="shiftcard"><div class="l">'+x.label+' · 工序电耗</div><div class="n">'+(u?'—':fmt(x.unit,1))+'<small>'+(u?'':('kWh/万'+(x.name==='制袋'?'条':'米')))+'</small></div><div class="b"><i style="width:'+Math.min(100,p).toFixed(1)+'%;background:'+col+'"></i></div><div class="mini" style="margin-top:5px">用电 '+fmt(x.kwh,1)+' kWh · 占全厂 '+p.toFixed(1)+'%</div></div>'}).join('')+'</div>'+
+   '<div class="proclist">合计用电 <b>'+fmt(e.shift_kwh,2)+'</b> kWh（制袋机 / 涂覆机 / 印刷机及其余工序，先求和再算占比与电耗；不分班次；大字为工序电耗 kWh/万产量）</div>':
    '<div class="muted">本月无能耗数据（能耗缓存自 2026-10 起）</div>';
   // 初始化用电明细筛选下拉（日期 / 机台），再按当前选择渲染表格
   initEFilters(e);
@@ -2087,7 +2112,7 @@ function procOrder(e){
 function proc3(e){
   var tot=e?e.shift_kwh:0;
   return procOrder(e).map(function(x){var u=x.unit===null||x.unit===undefined;
-    return '<div><div class="l">'+x.label+' · 单耗</div><div class="v">'+(u?'—':fmt(x.unit,1))+'<small>'+(u?'':('kWh/万'+(x.name==='制袋'?'条':'米')))+'</small></div><div class="mini" style="margin-top:2px">用电 '+fmt(x.kwh,0)+' kWh · 占 '+(tot?x.kwh/tot*100:0).toFixed(1)+'%</div></div>'}).join('');
+    return '<div><div class="l">'+x.label+' · 电耗</div><div class="v">'+(u?'—':fmt(x.unit,1))+'<small>'+(u?'':('kWh/万'+(x.name==='制袋'?'条':'米')))+'</small></div><div class="mini" style="margin-top:2px">用电 '+fmt(x.kwh,0)+' kWh · 占 '+(tot?x.kwh/tot*100:0).toFixed(1)+'%</div></div>'}).join('');
 }
 function initEFilters(e){
   _eData=e;
@@ -2123,7 +2148,7 @@ function renderEMach(e){
       var list=e.by_machine.filter(function(m){return (!psel||pgroup(m.proc)===psel)&&(!msel||m.name===msel)});
       list.sort(function(a,b){return machOrd(a.name,b.name)});
       var h0='<div class="mini" style="margin-bottom:6px">当前范围：<b style="color:var(--ink)">整月汇总</b> · '+list.length+' 台 · 合计 <b style="color:var(--ink)">'+fmt(list.reduce(function(a,m){return a+m.total},0),1)+'</b> kWh　<span class="muted">（数据为整月口径，请刷新页面获取逐日明细）</span></div>';
-      h0+='<table><thead><tr><th>机台</th><th>工序</th><th>用电 kWh</th><th>本工序单耗<br>kWh/万产量</th><th>占比</th></tr></thead><tbody>';
+      h0+='<table><thead><tr><th>机台</th><th>工序</th><th>用电 kWh</th><th>本工序电耗<br>kWh/万产量</th><th>占比</th></tr></thead><tbody>';
       orders.forEach(function(g){
         var gl=list.filter(function(m){return pgroup(m.proc)===g.name});if(!gl.length)return;
         var gt=gl.reduce(function(a,m){return a+m.total},0);
@@ -2146,7 +2171,7 @@ function renderEMach(e){
     x.proc[r[3]]=(x.proc[r[3]]||0)+k;
     x.total+=k;tot+=k;
   });
-  // 按当前筛选范围汇总各机台各工序产量（制袋=净产量→万条，涂覆/印刷→万米），单耗=Σ电量÷Σ产量
+  // 按当前筛选范围汇总各机台各工序产量（制袋=净产量→万条，涂覆/印刷→万米），电耗=Σ电量÷Σ产量
   var qty={};
   (e.day_qty||[]).forEach(function(q){
     if((!dfrom||q[0]>=dfrom)&&(!dto||q[0]<=dto)&&(!msel||q[1]===msel)&&(!pnames||pnames.indexOf(q[2])>=0)){
@@ -2158,8 +2183,8 @@ function renderEMach(e){
   var scope=dlabel+' · '+(psel?((orders.filter(function(x){return x.name===psel})[0]||{}).label||psel):'全部工序')+' · '+(msel?msel:'全部机台');
   var h='<div class="mini" style="margin-bottom:6px">当前范围：<b style="color:var(--ink)">'+scope+'</b> · '+rows.length+' 行 · 合计 <b style="color:var(--ink)">'+fmt(tot,1)+'</b> kWh　<span class="muted">（按工序汇总，不分班次）</span></div>';
   if(!names.length){box.innerHTML=h+'<div class="muted">所选范围无用电记录</div>';return}
-  h+='<table><thead><tr><th>机台</th><th>工序</th><th>用电 kWh</th><th>本工序单耗<br>kWh/万产量</th><th>占比</th></tr></thead><tbody>';
-  var bagK=0,bagQ=0;   // 合计行单耗只取制袋工序（与整月制袋机单耗同口径）
+  h+='<table><thead><tr><th>机台</th><th>工序</th><th>用电 kWh</th><th>本工序电耗<br>kWh/万产量</th><th>占比</th></tr></thead><tbody>';
+  var bagK=0,bagQ=0;   // 合计行电耗只取制袋工序（与整月制袋机电耗同口径）
   orders.forEach(function(g){
     var gn=names.filter(function(m){return pgroup(Object.keys(machs[m].proc).sort(function(a,b){return machs[m].proc[b]-machs[m].proc[a]})[0])===g.name});
     if(!gn.length)return;
@@ -2377,9 +2402,9 @@ function buildBagCons(bc){
   if(!bc)return '<div class="muted">本月无制袋机投入数据</div>';
   var f1=function(v,dg){return (v===null||v===undefined)?'—':fmt(v,dg===undefined?2:dg)};
   var cv=bc.consume;
-  var big='<div class="gsmtop"><div class="mini">制袋机物料消耗 · 每生产 1 万条净袋耗用的布料＋贴片＋阀页<div class="mini" style="margin-top:3px">（印刷米数×幅宽×2×(原布克重＋涂层克重) + 贴片 + 阀页）÷ 制袋机净产量 × 10000</div></div><div class="gsmbig"><span class="gv">'+(cv===null||cv===undefined?'—':fmt(cv,2))+'</span><span class="gu">kg/万条</span></div></div>';
+  var big='<div class="gsmtop"><div class="mini">制袋机物料消耗 · 每生产 1 万条净袋耗用的布料＋贴片＋阀页<div class="mini" style="margin-top:3px">① 印刷布重(kg)＝Σ印刷米数(m) × (核算幅宽(mm)÷1000) × 2（筒布展开） × (原织克重＋涂层克重)(g/m²) ÷ 1000；② 物料消耗(kg/万条)＝(印刷布重＋Σ贴片＋Σ阀页) ÷ Σ制袋机净产量(条) × 10000</div></div><div class="gsmbig"><span class="gv">'+(cv===null||cv===undefined?'—':fmt(cv,2))+'</span><span class="gu">kg/万条</span></div></div>';
   var parts='<div class="gsmrow" style="margin:6px 0 4px">'+
-    sub('① 印刷布重量',f1(bc.cloth_kg,0)+' kg','印刷米数 '+f1(bc.meters,0)+' m × 幅宽 '+f1(bc.width,1)+' mm ×2（筒布展开）× 克重 '+f1(bc.w_gsm)+'+'+f1(bc.c_gsm)+' g/m²')+
+    sub('① 印刷布重量',f1(bc.cloth_kg,0)+' kg','印刷米数 '+f1(bc.meters,0)+' m × (幅宽 '+f1(bc.width,1)+' mm ÷1000) ×2（筒布展开）× 克重 ('+f1(bc.w_gsm)+'+'+f1(bc.c_gsm)+') g/m² ÷1000')+
     sub('② 贴片（底条）',f1(bc.pian,0)+' kg','制袋机主表「贴片使用量」合计')+
     sub('③ 阀页',f1(bc.fa,0)+' kg','制袋机主表「阀页使用量」合计')+
   '</div>';
@@ -2408,7 +2433,7 @@ function buildBagCons(bc){
       mtbl+='<tr><td>'+x.m+'</td><td>'+f1(x.len,1)+'</td><td>'+f1(x.calc_w,1)+'</td><td>'+f1(x.meters,0)+'</td><td>'+f1(x.cloth_kg,0)+'</td><td>'+f1(x.pian,1)+'</td><td>'+f1(x.fa,1)+'</td><td>'+f1(x.mat_kg,0)+'</td><td>'+f1(x.net_out,0)+'</td><td><b>'+f1(x.consume,2)+'</b></td></tr>';
     });
     mtbl+='</tbody><tfoot><tr><td>合计（'+bm.length+' 台）</td><td>'+f1(bc.len_wavg,1)+'</td><td>'+f1(tW,1)+'</td><td>'+f1(sMeters,0)+'</td><td>'+(allCk?f1(sCk,0):'—')+'</td><td>'+f1(sPian,1)+'</td><td>'+f1(sFa,1)+'</td><td>'+(allCk?f1(sMat,0):'—')+'</td><td>'+f1(sNet,0)+'</td><td><b>'+f1(tConsume,2)+'</b></td></tr></tfoot></table></div>'+
-      '<div class="mini" style="margin:6px 0 4px">分机台口径（厂长 12-24 定）：<b>幅宽取「制袋机」主表「主规格」中的幅宽，加 3mm 核算消耗</b>——主规格格式为「袋长×幅宽×底宽」（如 655x510x100，第二段即幅宽 510；江华两段式 663*510 取第二段；广元四段式 625*510*100*110 亦取第二段），按该机台各班净产量加权平均，芜湖/宁昌圆织布≥500 再加 3mm；无主规格时按公司印刷机幅宽均值兜底（宝鸡固定 510）。印刷机生产总数幅宽不代表热封机领用消耗，故不采用。各机台印刷布重＝该台印刷米数×<b>该台核算幅宽</b>×2×(原织克重＋涂层克重)÷1000；物料合计＝印刷布重＋贴片＋阀页；单耗＝该台物料合计×10000÷该台净产量。印刷米数（机投制袋机表）、贴片与阀页、净产量均按「机台」逐台汇总，原织克重与涂层克重沿用公司统一值；各台按领用米数加权即公司顶部核算幅宽，本表合计与顶部总耗完全一致。</div>';
+      '<div class="mini" style="margin:6px 0 4px">分机台口径（厂长 12-24 定）：<b>幅宽取「制袋机」主表「主规格」中的幅宽，加 3mm 核算消耗</b>——主规格格式为「袋长×幅宽×底宽」（如 655x510x100，第二段即幅宽 510；江华两段式 663*510 取第二段；广元四段式 625*510*100*110 亦取第二段），按该机台各班净产量加权平均，芜湖/宁昌圆织布≥500 再加 3mm；无主规格时按公司印刷机幅宽均值兜底（宝鸡固定 510）。印刷机生产总数幅宽不代表热封机领用消耗，故不采用。各机台印刷布重＝该台印刷米数×<b>该台核算幅宽</b>×2×(原织克重＋涂层克重)÷1000；物料合计＝印刷布重＋贴片＋阀页；物料消耗＝该台物料合计×10000÷该台净产量。印刷米数（机投制袋机表）、贴片与阀页、净产量均按「机台」逐台汇总，原织克重与涂层克重沿用公司统一值；各台按领用米数加权即公司顶部核算幅宽，本表合计与顶部总耗完全一致。</div>';
   }
   var note='<div class="mini" style="margin:8px 0 4px">公司总口径：分母＝制袋机主表「净产量」合计（已扣废品，不用总产量）；印刷米数取「机台投入制袋机」表（截图红箭头列）、只累加班组规格非空的布卷明细行（规格空的整班汇总行已排除，避免重复统计；不按袋数过滤，因江华/英德真实布卷袋数列常空）；幅宽取<b>「制袋机」主表「主规格」中的幅宽段</b>按各班净产量加权（芜湖/宁昌圆织布≥500 加 3mm；与在线平方克重的涂覆机真实幅宽是两套口径、分开算），无主规格时按公司印刷机幅宽均值兜底，宝鸡固定按 510mm 兜底；原布克重＝在线平方克重（综合），涂层克重＝涂层克重模块（综合）。布料按筒布展开 ×2（面积口径与平方克重一致），先求和再相除、不取平均。下方分机台核算表按各台自身主规格幅宽核算，合计与顶部总耗完全一致。</div>';
   return big+parts+foot+mtbl+note;
@@ -2508,7 +2533,7 @@ function renderMach(){
   var fm=document.getElementById('fMach').value;
   var h='';
   if(fm===''){
-    h='<table><thead><tr><th>机台（机型）</th><th>班次</th><th>净产量</th><th>班产<br>条/班</th><th>废品数</th><th>废品率</th><th>制袋机单耗<br>kWh/万条</th></tr></thead><tbody>';
+    h='<table><thead><tr><th>机台（机型）</th><th>班次</th><th>净产量</th><th>班产<br>条/班</th><th>废品数</th><th>废品率</th><th>制袋机电耗<br>kWh/万条</th></tr></thead><tbody>';
     ms.forEach(function(m){var e=bym[m],r=e.p?e.w/e.p:null;
       h+='<tr class="machrow" onclick="toggleMach(\''+m+'\')"><td><b>'+m+'</b> <span class="mini">▸ 点开明细</span></td><td>'+e.c+'</td><td>'+fmt(e.n)+'</td><td>'+fmt(e.n/e.c)+'</td><td>'+fmt(e.w)+'</td><td><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="bar"><i style="width:'+Math.round((r||0)/mx*100)+'%;background:'+pillColor(r)+'"></i></div><span style="width:50px;text-align:right">'+pct(r)+'</span></div></td><td>'+(e.nk?fmt(e.k/e.n*10000,1):'—')+'</td></tr>';
       if(OPEN_MACH===m) h+=machDetail(m,rows);
@@ -2517,7 +2542,7 @@ function renderMach(){
     h+='<div class="hint">点任意机台那一行，展开它逐日、逐班次的明细；再用上方「班次」「日期」框筛选。产量口径均为净产量。</div>';
   }else{
     var e=bym[fm]||{p:0,w:0,n:0,k:0,nk:0,c:0};
-    h='<table><thead><tr><th>机台</th><th>日期</th><th>班次</th><th>净产量</th><th>废品数</th><th>废品率</th><th>制袋机用电 kWh</th><th>单耗 kWh/万条</th></tr></thead><tbody>';
+    h='<table><thead><tr><th>机台</th><th>日期</th><th>班次</th><th>净产量</th><th>废品数</th><th>废品率</th><th>制袋机用电 kWh</th><th>制袋机电耗 kWh/万条</th></tr></thead><tbody>';
     h+=machDetail(fm,rows,true);
     h+='</tbody><tfoot><tr><td>'+fm+' 合计</td><td>—</td><td>'+e.c+' 班</td><td>'+fmt(e.n)+'</td><td>'+fmt(e.w)+'</td><td>'+pct(e.p?e.w/e.p:null)+'</td><td>'+(e.nk?fmt(e.k,1):'—')+'</td><td>'+(e.nk?fmt(e.k/e.n*10000,1):'—')+'</td></tr></tfoot></table>';
     h+='<div class="hint">这里是「'+fm+'」的逐日逐班次明细。想换机台，把上方「机台」框改回「全部机台」再选别的。</div>';
@@ -2528,7 +2553,7 @@ function machDetail(m,rows,asBody){
   var sub=rows.filter(function(x){return x.m===m});
   var byd={};sub.forEach(function(x){var e=byd[x.d]||(byd[x.d]={sh:{},p:0,n:0,w:0,k:0,nk:0});var v=e.sh[x.s]||(e.sh[x.s]={p:0,n:0,w:0,k:0,nk:0});v.p+=x.p;v.n+=x.n;v.w+=x.w;if(x.k!==null){v.k+=x.k;v.nk++}e.p+=x.p;e.n+=x.n;e.w+=x.w});
   var h='';
-  if(!asBody) h='<tr><td colspan="7"><div class="subtable"><div class="cap">'+m+' · 逐日 × 逐班次明细</div><table style="width:100%"><thead><tr><th>日期</th><th>班次</th><th>净产量</th><th>废品数</th><th>废品率</th><th>用电 kWh</th><th>单耗</th></tr></thead><tbody>';
+  if(!asBody) h='<tr><td colspan="7"><div class="subtable"><div class="cap">'+m+' · 逐日 × 逐班次明细</div><table style="width:100%"><thead><tr><th>日期</th><th>班次</th><th>净产量</th><th>废品数</th><th>废品率</th><th>用电 kWh</th><th>制袋机电耗</th></tr></thead><tbody>';
   Object.keys(byd).sort().forEach(function(d){var e=byd[d];['夜班','早班','中班'].forEach(function(s){var v=e.sh[s];if(!v)return;
     if(asBody) h+='<tr><td>'+m+'</td><td>'+d.slice(5)+'</td><td>'+s+'</td><td>'+fmt(v.n)+'</td><td>'+fmt(v.w)+'</td><td>'+pct(v.p?v.w/v.p:null)+'</td><td>'+(v.nk?fmt(v.k,1):'—')+'</td><td>'+(v.nk&&v.n?fmt(v.k/v.n*10000,1):'—')+'</td></tr>';
     else h+='<tr><td>'+d.slice(5)+'</td><td>'+s+'</td><td>'+fmt(v.n)+'</td><td>'+fmt(v.w)+'</td><td>'+pct(v.p?v.w/v.p:null)+'</td><td>'+(v.nk?fmt(v.k,1):'—')+'</td><td>'+(v.nk&&v.n?fmt(v.k/v.n*10000,1):'—')+'</td></tr>';
@@ -2570,7 +2595,7 @@ function ckRender(){
     document.getElementById('ckKpis').innerHTML=
       '<div class="ck-kpi hero"><div class="k">八家合计净产量</div><div class="v">'+ckFmt(N/10000,1)+'<small>万条</small></div><div class="f">Σ八家净产量 · 已扣废品</div></div>'+
       '<div class="ck-kpi"><div class="k">合计废品率</div><div class="v">'+ckPct(P?W/P:null)+'</div><div class="f">Σ废品 '+ckFmt(W)+' ÷ Σ总产量 '+ckFmt(P)+'</div></div>'+
-      '<div class="ck-kpi"><div class="k">制袋机单耗</div><div class="v">'+ckFmt(N?K/N*10000:null,1)+'<small>kWh/万条</small></div><div class="f">Σ制袋机用电 '+ckFmt(K,0)+' kWh ÷ 净产量</div></div>'+
+      '<div class="ck-kpi"><div class="k">制袋机电耗</div><div class="v">'+ckFmt(N?K/N*10000:null,1)+'<small>kWh/万条</small></div><div class="f">Σ制袋机用电 '+ckFmt(K,0)+' kWh ÷ 净产量</div></div>'+
       '<div class="ck-kpi"><div class="k">平均班产</div><div class="v">'+ckFmt(avg)+'<small>条/班</small></div><div class="f">Σ净产量 ÷ '+ckFmt(S)+' 班次</div></div>'+
       '<div class="ck-kpi"><div class="k">开班总数</div><div class="v">'+ckFmt(S)+'<small>班次</small></div><div class="f">八家制袋机累计班次</div></div>';
     // 五个月趋势：柱形 + 逐月明细（跨月指标均先求和再相除，口径同核心指标）
@@ -2589,12 +2614,12 @@ function ckRender(){
       var h=mx?Math.max(6,Math.round(x.net/mx*62)):6;
       return '<div class="ck-tb"><div class="bv">'+(x.net?ckFmt(x.net/10000,0):'—')+'</div><div class="bb" style="height:'+h+'px"></div><div class="bl">'+parseInt(x.m.slice(5),10)+'月</div></div>'}).join('');
     document.getElementById('ckMonthTab').innerHTML=
-      '<thead><tr><th>月份</th><th>净产/万条</th><th>废品率</th><th title="kWh/万条">单耗</th></tr></thead><tbody>'+
+      '<thead><tr><th>月份</th><th>净产/万条</th><th>废品率</th><th title="kWh/万条">制袋机电耗</th></tr></thead><tbody>'+
       trs.map(function(x){
         return '<tr class="'+(x.m===cur?'on':'')+'"><td>'+parseInt(x.m.slice(5),10)+'月</td><td>'+ckFmt(x.net/10000,0)+'</td><td>'+ckPct(x.rate)+'</td><td>'+ckFmt(x.unit,1)+'</td></tr>'
       }).join('')+'</tbody>';
     // 工序电耗（制袋/涂覆/印刷三工序，八家合计）
-    // 电耗=Σ电量÷Σ产量×10000（先求和再相除，不能平均各家单耗，厂长铁律）；
+    // 电耗=Σ电量÷Σ产量×10000（先求和再相除，不能平均各家电耗，厂长铁律）；
     // 用电量=Σ电量；占比=该工序电量÷全厂电量。制袋单位 kWh/万条，涂覆/印刷 kWh/万米。
     var proc={},tk=0;
     rs.forEach(function(x){var e=x.d.energy;if(!e)return;(e.by_process||[]).forEach(function(p){
@@ -2611,7 +2636,7 @@ function ckRender(){
       var suffix=(k==='制袋'?'条':'米');
       var line='<div class="ck-pr"><div class="t"><span>'+k+' <em>'+ckFmt(o.kwh,0)+' kWh · '+(sh*100).toFixed(1)+'%</em></span><b>'+(unit===null?'—':ckFmt(unit,1))+' <small>kWh/万'+suffix+'</small></b></div><div class="bar"><i style="width:'+(sh*100).toFixed(1)+'%;background:linear-gradient(90deg,'+pc[i][1]+','+pc[i][0]+')"></i></div></div>';
       return line}).join('')||'<div style="font-size:15px;color:#9a6070">暂无能耗数据</div>';
-    // 八家制袋单耗明细（低→高，点行下钻；单耗=Σ制袋机用电÷Σ净产量×10000）
+    // 八家制袋机电耗明细（低→高，点行下钻；制袋机电耗=Σ制袋机用电÷Σ净产量×10000）
     var eu=rs.map(function(x){var e=x.d.energy;return {n:x.n,kwh:(e&&e.bag_kwh)||0,unit:e?e.unit:null}});
     eu.sort(function(a,b){function u(x){return (x.unit===null||x.unit===undefined||!isFinite(x.unit))?9:x.unit}return u(a)-u(b)});
     var umax=Math.max.apply(null,eu.map(function(x){return x.unit||0}))||1;
@@ -2619,7 +2644,7 @@ function ckRender(){
       var ok=(x.unit!==null&&x.unit!==undefined&&isFinite(x.unit));
       var w=ok?Math.max(3,Math.min(100,x.unit/umax*100)):0;
       return '<div class="ck-erow'+(ok?'':' na')+'"'+(ok?' onclick="ckDrill(\''+x.n+'\')"':'')+
-        ' title="第'+(i+1)+'名 · '+ckFmt(x.kwh,0)+' kWh · 单耗 '+(ok?ckFmt(x.unit,1):'—')+' kWh/万条">'+
+        ' title="第'+(i+1)+'名 · '+ckFmt(x.kwh,0)+' kWh · 制袋机电耗 '+(ok?ckFmt(x.unit,1):'—')+' kWh/万条">'+
         '<div class="eh"><span class="en">'+x.n+'</span><span class="ev">'+(ok?ckFmt(x.unit,1):'—')+'</span></div>'+
         '<div class="eb"><i style="width:'+w.toFixed(0)+'%"></i></div></div>'
     }).join('');
@@ -2684,7 +2709,7 @@ function ckRender(){
     // 底部数据带
     document.getElementById('ckStrip').innerHTML=rs.map(function(x){
       var b=x.d.bag,col=ckColor(b.rate);
-      return '<div class="ck-cell" style="--cc:'+col+'" onclick="ckDrill(\''+x.n+'\')"><div class="n">'+x.n+'<em>'+x.c[3]+'</em></div><div class="v">'+ckFmt((b.net||0)/10000,1)+'<small>万条</small></div><div class="r" style="color:'+col+'">废品率 '+ckPct(b.rate)+' · 单耗 '+ckFmt(x.d.energy&&x.d.energy.unit,0)+'</div></div>'}).join('');
+      return '<div class="ck-cell" style="--cc:'+col+'" onclick="ckDrill(\''+x.n+'\')"><div class="n">'+x.n+'<em>'+x.c[3]+'</em></div><div class="v">'+ckFmt((b.net||0)/10000,1)+'<small>万条</small></div><div class="r" style="color:'+col+'">废品率 '+ckPct(b.rate)+' · 制袋机电耗 '+ckFmt(x.d.energy&&x.d.energy.unit,0)+'</div></div>'}).join('');
   }catch(e){console.error('ckRender',e)}
 }
 function ckClock(){try{var d=new Date();
@@ -2704,7 +2729,7 @@ var CKCOLS=[
   {k:'bagcons', t:'制袋机物料消耗', u:'kg/万条',  dg:2, g:1, good:'low'},
   {k:'valve',   t:'阀页消耗',      u:'kg/万条',  dg:2, g:1, good:'low'},
   {k:'patch',   t:'底条消耗',      u:'kg/万条',  dg:2, g:1, good:'low'},
-  {k:'energy',  t:'制袋机单耗',    u:'kWh/万条', dg:1, g:1, good:'low'},
+  {k:'energy',  t:'制袋机电耗',    u:'kWh/万条', dg:1, g:1, good:'low'},
   {k:'coat',    t:'涂覆机料耗',    u:'kg/万米',  dg:2, g:2, good:'low'},
   {k:'gsm',     t:'在线平方克重',  u:'g/m²',     dg:2, g:2, good:null, sortLow:true},
   {k:'coatgsm', t:'涂层克重',      u:'g/m²',     dg:2, g:2, good:null, sortLow:true}
