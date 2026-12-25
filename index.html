@@ -826,7 +826,7 @@ body.ck-mode .ck-col:last-child>.ck-panel:last-child{flex:1}
 .ckm-tt b{font-size:17px}.ckm-tot b{font-size:17px}.ckm-row{font-size:17px}.ckm-val{font-size:17px}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="925e94ab6c4f07c88427e630516dbd2d"><meta name="shell-ver" content="20261225-runproc"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="f2bec2e8ca7bd442ebecfa036be347db"><meta name="shell-ver" content="20261225-effproc"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;color:#eaf0fb;background:radial-gradient(1200px 700px at 15% -10%,#16264a 0%,transparent 55%),radial-gradient(1000px 640px at 100% 0%,#3a1024 0%,transparent 52%),radial-gradient(900px 700px at 50% 120%,#0c2b3a 0%,transparent 58%),linear-gradient(155deg,#070c18,#0d1629 48%,#070d1a)}
 .gate::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 420px at 18% 8%,rgba(58,214,208,.14),transparent 60%),radial-gradient(760px 420px at 92% 12%,rgba(255,59,92,.18),transparent 58%),radial-gradient(680px 520px at 50% 118%,rgba(35,120,255,.14),transparent 62%)}
 .gx-grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(146,169,208,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(146,169,208,.055) 1px,transparent 1px);background-size:54px 54px;-webkit-mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%);mask-image:radial-gradient(ellipse 100% 90% at 50% 45%,#000 28%,transparent 82%)}
@@ -1174,7 +1174,14 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" id="sec-eff" style="margin-bottom:18px">
     <div class="mod span12">
-      <div class="mh"><h3>设备运行效率</h3><span>小时产量 = Σ净产量 ÷ Σ运行时长</span></div>
+      <div class="mh"><h3>设备运行效率</h3><span>制袋 / 涂覆 / 印刷三工序 · 小时产量 = Σ产量 ÷ Σ运行时长</span></div>
+      <div class="brandbar" id="effProcBar" style="margin:0 0 12px">
+        <span class="bbl">工序切换</span>
+        <button class="bb on" data-proc="bag" onclick="setEffProc('bag')">制袋机（条/小时）</button>
+        <button class="bb" data-proc="coat" onclick="setEffProc('coat')">涂覆机（米/小时）</button>
+        <button class="bb" data-proc="print" onclick="setEffProc('print')">印刷机（米/小时）</button>
+        <span class="bbt">三工序同口径 · 随日期区间与品牌联动</span>
+      </div>
       <div id="druneff"></div>
     </div>
   </div>
@@ -1523,13 +1530,19 @@ function mergeDaySnaps(co,base,snaps,dfrom,dto,fullWOverride,fullMerged){
     machines:ctMList.map(function(mk){var zs=ctZones(ctMach[mk]);
       return {name:mk,zones:zs,shifts:zs[0]&&zs[0].items[0]?zs[0].items[0].n:0}})};
   out.staff=_mergeStaff(snaps);
-  // runeff
-  var R={H:0,N:0,S:0,mc:{}};
-  snaps.forEach(function(s){var r=s.runeff;R.H+=r.hours;R.N+=r.net;R.S+=r.shifts;
-    (r.machines||[]).forEach(function(m){var q=R.mc[m.name]||(R.mc[m.name]=[0,0,0]);q[0]+=m.hours;q[1]+=m.net;q[2]+=m.shifts})});
-  out.runeff={hours:R.H,net:R.N,shifts:R.S,perh:_md(R.N,R.H),machines:[]};
-  for(var rm in R.mc){var q=R.mc[rm];out.runeff.machines.push({name:rm,hours:q[0],net:q[1],shifts:q[2],perh:_md(q[1],q[0])})}
-  out.runeff.machines.sort(function(x,y){return (y.perh||0)-(x.perh||0)});
+  // runeff：制袋 / 涂覆 / 印刷三工序各自先求和再相除
+  function _mergeRunEff(key){
+    var R={H:0,N:0,S:0,mc:{}};
+    snaps.forEach(function(s){var r=s[key];if(!r)return;R.H+=r.hours;R.N+=r.net;R.S+=r.shifts;
+      (r.machines||[]).forEach(function(m){var q=R.mc[m.name]||(R.mc[m.name]=[0,0,0]);q[0]+=m.hours;q[1]+=m.net;q[2]+=m.shifts})});
+    var ms=[];
+    for(var rm in R.mc){var q=R.mc[rm];ms.push({name:rm,hours:q[0],net:q[1],shifts:q[2],perh:_md(q[1],q[0])})}
+    ms.sort(function(x,y){return (y.perh||0)-(x.perh||0)});
+    return {hours:R.H,net:R.N,shifts:R.S,perh:_md(R.N,R.H),machines:ms};
+  }
+  out.runeff=_mergeRunEff('runeff');
+  out.runeff_coat=_mergeRunEff('runeff_coat');
+  out.runeff_print=_mergeRunEff('runeff_print');
   // maker_gsm
   if(base.maker_gsm){var MG={};
     ['有为','新天下','东关'].forEach(function(mk){
@@ -1770,15 +1783,23 @@ function renderTeam(n,d){
   if(!t.teams||!t.teams.length){box.innerHTML='<div class="muted">本月无班组数据</div>';return;}
   box.innerHTML=grid(t.teams);
 }
+var effProc='bag';
+function setEffProc(pr){
+  effProc=pr;
+  var bar=document.getElementById('effProcBar');
+  if(bar)bar.querySelectorAll('.bb').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-proc')===pr)});
+  renderRunEff(curName,curData());
+}
 function renderRunEff(n,d){
   var box=document.getElementById('druneff');if(!box)return;
-  var r=d.runeff;
-  if(!r||!r.machines||!r.machines.length){box.innerHTML='<div class="muted">本月无运行时长数据</div>';return;}
+  var unit=effProc==='bag'?'条':'米', qtyName=effProc==='print'?'Σ印刷产量':'Σ净产量';
+  var r=(effProc==='coat'?d.runeff_coat:(effProc==='print'?d.runeff_print:d.runeff));
+  if(!r||!r.machines||!r.machines.length){box.innerHTML='<div class="muted">该工序本月无运行时长数据</div>';return;}
   var mx=Math.max.apply(null,r.machines.map(function(m){return m.perh||0}).concat([1]));
-  box.innerHTML='<div style="display:flex;gap:22px;align-items:baseline;margin-bottom:13px"><div><div class="mini">全厂小时产量</div><div style="font-size:26px;font-weight:700;color:#3ad6d0;font-variant-numeric:tabular-nums">'+fmt(r.perh)+'<span class="mini" style="margin-left:5px">条/小时</span></div></div><div><div class="mini">Σ运行时长</div><div style="font-size:17px;font-weight:650;font-variant-numeric:tabular-nums">'+fmt(r.hours,1)+' <span class="mini">小时</span></div></div></div>'+
+  box.innerHTML='<div style="display:flex;gap:22px;align-items:baseline;margin-bottom:13px"><div><div class="mini">'+(effProc==='bag'?'全厂小时产量':(effProc==='coat'?'涂覆机小时产量':'印刷机小时产量'))+'</div><div style="font-size:26px;font-weight:700;color:#3ad6d0;font-variant-numeric:tabular-nums">'+fmt(r.perh)+'<span class="mini" style="margin-left:5px">'+unit+'/小时</span></div></div><div><div class="mini">'+qtyName+'</div><div style="font-size:17px;font-weight:650;font-variant-numeric:tabular-nums">'+fmt(r.net)+' <span class="mini">'+unit+'</span></div></div><div><div class="mini">Σ运行时长</div><div style="font-size:17px;font-weight:650;font-variant-numeric:tabular-nums">'+fmt(r.hours,1)+' <span class="mini">小时</span></div></div></div>'+
     '<div class="mrank">'+r.machines.map(function(m){
-      return '<div class="mr"><span class="mn">'+m.name+'</span><span class="mb"><i style="width:'+Math.round((m.perh||0)/mx*100)+'%;background:#3ad6d0"></i></span><span class="mv">'+fmt(m.perh)+' 条/h</span><span class="mp">'+fmt(m.hours,0)+'h</span></div>'
-    }).join('')+'</div><div class="mini" style="margin-top:10px">小时产量＝该机台Σ净产量÷Σ运行时长；按小时产量排序</div>';
+      return '<div class="mr"><span class="mn">'+m.name+'</span><span class="mb"><i style="width:'+Math.round((m.perh||0)/mx*100)+'%;background:#3ad6d0"></i></span><span class="mv">'+fmt(m.perh)+' '+unit+'/h</span><span class="mp">'+fmt(m.hours,0)+'h</span></div>'
+    }).join('')+'</div><div class="mini" style="margin-top:10px">小时产量＝该机台'+qtyName+'÷Σ运行时长（先求和再相除）；按小时产量排序</div>';
 }
 function renderProcess(n,d){
   var box=document.getElementById('dprocess');if(!box)return;
@@ -2956,8 +2977,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1763241;
-  var ENC_SHA='b0ac2bfea8f69f3efb5c620f4438b69bc86d953ce624a8d27f99b2d6c00e9cc8', CHUNK_VER='b0ac2bfea8f69f3e', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1797523;
+  var ENC_SHA='c38bebb20c05ab50129a6f14ae2dbea7596786aae03cd27503bb0ca5a5a84520', CHUNK_VER='c38bebb20c05ab50', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
