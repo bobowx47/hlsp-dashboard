@@ -1316,7 +1316,114 @@ body.detail-mode .wrap header{background:var(--surface)!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="5d0a4896a445fe7a584d1237ccc0c956"><meta name="shell-ver" content="20261226-uiv4"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+
+<style id="uiV5">
+/* ===== UI v5 · 科技动效层（叠加在 v4 之上） ===== */
+:root{--fx-ease:cubic-bezier(.16,.84,.32,1)}
+
+/* ---------- 1. 背景：极淡网格 + 柔光 ---------- */
+body{background-image:
+  radial-gradient(1200px 620px at 50% -14%,rgba(34,211,238,.07),transparent 62%),
+  linear-gradient(rgba(148,163,184,.030) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(148,163,184,.030) 1px,transparent 1px)!important;
+  background-size:auto,48px 48px,48px 48px!important;background-position:0 0,0 0,0 0!important}
+#cockpit{background-image:
+  radial-gradient(1000px 520px at 50% -10%,rgba(34,211,238,.06),transparent 64%),
+  linear-gradient(rgba(148,163,184,.030) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(148,163,184,.030) 1px,transparent 1px)!important;
+  background-size:auto,48px 48px,48px 48px!important}
+#fxCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:.95}
+#cockpit,.wrap,.gate{position:relative}
+.wrap{z-index:1}
+
+/* ---------- 2. 入场：卡片依次浮现 ---------- */
+@keyframes fxRise{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+/* 关键安全设计：所有「起始状态会隐藏内容」的动画都挂在 html.fx-on 之下，
+   而 fx-on 由 head 末尾的同步脚本写入。JS 未执行 / 被禁用 / 加载失败时 fx-on 不存在，
+   卡片与进度条保持正常可见 —— 任何情况下都不会出现「内容因动画没播而消失」。 */
+html.fx-on .ck-panel,html.fx-on .ck-kpi,html.fx-on .ck-cell,html.fx-on .ckm-card,
+html.fx-on .kpi,html.fx-on .co,html.fx-on .panel,html.fx-on .ck-head{
+  animation:fxRise .68s var(--fx-ease) both!important;
+  animation-delay:calc(var(--fx-i,0)*52ms)!important}
+
+/* ---------- 3/4. 流光 + 鼠标光斑 ---------- */
+/* 用 isolation:isolate + 伪元素 z-index:-1，让光效压在卡片自身背景之上、内容之下，
+   不需要给卡片子元素加定位（避免影响既有布局）。 */
+.ck-panel,.ck-kpi,.ck-cell,.ckm-card,.kpi,.co,.panel{position:relative;overflow:hidden;isolation:isolate}
+.ck-panel::before,.ck-kpi::before,.ck-cell::before,.ckm-card::before,
+.kpi::before,.co::before,.panel::before{
+  content:""!important;position:absolute!important;inset:0!important;border-radius:inherit!important;
+  pointer-events:none!important;z-index:-1!important;
+  background:radial-gradient(460px circle at var(--mx,50%) var(--my,0%),rgba(34,211,238,.11),transparent 62%)!important;
+  box-shadow:none!important;opacity:0!important;transition:opacity .30s ease!important}
+.ck-panel:hover::before,.ck-kpi:hover::before,.ck-cell:hover::before,.ckm-card:hover::before,
+.kpi:hover::before,.co:hover::before,.panel:hover::before{opacity:1!important}
+.ck-panel::after,.ck-kpi::after,.ck-cell::after,.ckm-card::after,
+.kpi::after,.co::after,.panel::after{
+  content:""!important;position:absolute!important;left:0!important;right:0!important;top:0!important;
+  height:1px!important;z-index:-1!important;pointer-events:none!important;
+  background:linear-gradient(90deg,transparent,rgba(34,211,238,.9),transparent)!important;
+  box-shadow:none!important;opacity:1!important;transform:translateX(-100%)}
+html.fx-on .ck-panel::after,html.fx-on .ck-kpi::after,html.fx-on .ck-cell::after,
+html.fx-on .ckm-card::after,html.fx-on .kpi::after,html.fx-on .co::after,html.fx-on .panel::after{
+  animation:fxSweep 6.4s cubic-bezier(.42,0,.2,1) infinite!important;
+  animation-delay:calc(var(--fx-i,0)*480ms + 900ms)!important}
+@keyframes fxSweep{0%{transform:translateX(-100%)}26%,100%{transform:translateX(100%)}}
+/* v4 的 hero 品牌红条原来画在 ::before 上，这里改用 inset 阴影保留 */
+.kpi.hero{box-shadow:inset 0 2px 0 var(--brand),var(--shadow)!important}
+
+/* ---------- 5. 生长：进度条 / 柱形 ---------- */
+@keyframes fxGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fxGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ck-rr .bar i,.ck-pr .bar i,.ck-erow .eb i,.co .track i,.ckm-bar i,
+.rank .rw .bar i,.ck-sbar i,.ck-strip .bar i{transform-origin:left center}
+.ck-tb .bb{transform-origin:center bottom}
+html.fx-on .ck-rr .bar i,html.fx-on .ck-pr .bar i,html.fx-on .ck-erow .eb i,
+html.fx-on .co .track i,html.fx-on .ckm-bar i,html.fx-on .rank .rw .bar i,
+html.fx-on .ck-sbar i,html.fx-on .ck-strip .bar i{
+  animation:fxGrow .96s var(--fx-ease) both!important;
+  animation-delay:calc(var(--fx-i,0)*38ms + 160ms)!important}
+html.fx-on .ck-tb .bb{
+  animation:fxGrowY .96s var(--fx-ease) both!important;
+  animation-delay:calc(var(--fx-i,0)*70ms + 200ms)!important}
+
+/* ---------- 6. 数字滚动：仅作 JS 标记，滚动结束后移除；不覆盖任何颜色（避免残留时改变观感） ---------- */
+.fx-num{font-variant-numeric:tabular-nums}
+
+/* ---------- 7. 地图：脉冲环 + 数据流线 ---------- */
+.fx-pulse{fill:none;stroke-width:1.2;transform-box:fill-box;transform-origin:center;
+  animation:fxPulse 2.8s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes fxPulse{0%{transform:scale(.7);opacity:.85}100%{transform:scale(3.4);opacity:0}}
+.fx-flow{fill:none;stroke:rgba(34,211,238,.42);stroke-width:.9;stroke-dasharray:5 13;
+  animation:fxFlow 1.7s linear infinite}
+@keyframes fxFlow{to{stroke-dashoffset:-36}}
+.fx-flow-bg{fill:none;stroke:rgba(148,163,184,.14);stroke-width:.7}
+.ck-node-g{cursor:pointer}
+
+/* ---------- 8. 细节 ---------- */
+.brandline i{animation:fxBlink 2.2s ease-in-out infinite!important}
+@keyframes fxBlink{0%,100%{box-shadow:0 0 0 4px rgba(229,72,77,.16)!important}
+  50%{box-shadow:0 0 0 7px rgba(229,72,77,.06)!important}}
+.ck-panel,.ck-kpi,.ck-cell,.ckm-card,.kpi,.co,.panel{
+  transition:transform .26s var(--fx-ease),border-color .26s ease,box-shadow .26s ease!important}
+.ck-panel:hover,.ck-kpi:hover,.ck-cell:hover,.ckm-card:hover,.kpi:hover,.co:hover,.panel:hover{
+  transform:translate3d(0,-3px,0)!important;border-color:rgba(34,211,238,.42)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.05),0 18px 42px rgba(0,0,0,.42),0 0 0 1px rgba(34,211,238,.10)!important}
+tbody tr{transition:background-color .18s ease,box-shadow .18s ease}
+tbody tr:hover{box-shadow:inset 3px 0 0 var(--accent)!important}
+.ck-btn,.ck-back,.ck-sel,.back,.etoggle{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease!important}
+.ck-btn:hover,.ck-back:hover{transform:translate3d(0,-1px,0)!important}
+.toc-item{transition:background-color .18s ease,border-color .18s ease,color .18s ease!important}
+
+/* ---------- 无障碍：关闭全部动效 ---------- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  #fxCanvas{display:none!important}
+}
+</style>
+
+<script>(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.className+=' fx-on'}catch(e){}})();</script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="5d0a4896a445fe7a584d1237ccc0c956"><meta name="shell-ver" content="20261226-uiv5"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 *{box-sizing:border-box}
 html.locked body>.wrap{visibility:hidden}
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
@@ -1379,6 +1486,45 @@ html.locked body>.wrap{visibility:hidden}
   .gate-card{justify-self:stretch;width:100%}.gate-right{padding:30px 22px 22px}
   #gatePwd{font-size:17px;padding:13px 12px}.gate-btn{font-size:15px;padding:13px}.gx-foot{display:none}}
 @media(prefers-reduced-motion:reduce){.gate,.gate *{animation:none!important;transition:none!important}}
+
+
+<style id="uiV5gate">
+/* ===== UI v5 · 门禁动效 ===== */
+.gate{background-image:
+  radial-gradient(900px 480px at 18% 12%,rgba(34,211,238,.07),transparent 62%),
+  linear-gradient(rgba(148,163,184,.030) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(148,163,184,.030) 1px,transparent 1px)!important;
+  background-size:auto,48px 48px,48px 48px!important}
+/* 门禁 canvas 挂在 .gate 内部（.gate 的 z-index 是 2147483647，挂在 body 上会被压在下面看不见），
+   z-index:1 低于 .gate-top(5) / .gate-stage(4) / .gx-foot(4)，只铺在背景上。 */
+#fxCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;opacity:.95}
+/* 同样挂 html.fx-on：脚本未执行时门禁内容保持正常可见 */
+html.fx-on .gate-card{animation:fxRise .8s cubic-bezier(.16,.84,.32,1) both .12s!important}
+html.fx-on .gate-left>*{animation:fxRise .8s cubic-bezier(.16,.84,.32,1) both!important}
+html.fx-on .gate-left>*:nth-child(1){animation-delay:.04s!important}
+html.fx-on .gate-left>*:nth-child(2){animation-delay:.12s!important}
+html.fx-on .gate-left>*:nth-child(3){animation-delay:.20s!important}
+html.fx-on .gate-left>*:nth-child(4){animation-delay:.28s!important}
+@keyframes fxRise{from{opacity:0;transform:translate3d(0,20px,0)}to{opacity:1;transform:none}}
+.gate-card{overflow:hidden;isolation:isolate}
+.gate-card::after{content:""!important;position:absolute!important;left:0!important;right:0!important;top:0!important;
+  height:1px!important;z-index:-1!important;pointer-events:none!important;
+  background:linear-gradient(90deg,transparent,rgba(34,211,238,.9),transparent)!important;
+  opacity:1!important;transform:translateX(-100%)}
+html.fx-on .gate-card::after{animation:fxSweep 5.6s cubic-bezier(.42,0,.2,1) infinite 1s!important}
+@keyframes fxSweep{0%{transform:translateX(-100%)}26%,100%{transform:translateX(100%)}}
+.gate-card::before{content:""!important;position:absolute!important;inset:0!important;border-radius:inherit!important;
+  pointer-events:none!important;z-index:-1!important;opacity:0!important;transition:opacity .3s ease!important;
+  background:radial-gradient(460px circle at var(--mx,50%) var(--my,0%),rgba(34,211,238,.10),transparent 62%)!important}
+.gate-card:hover::before{opacity:1!important}
+.gate-live i{animation:fxBlink 2.2s ease-in-out infinite!important}
+@keyframes fxBlink{0%,100%{opacity:1}50%{opacity:.35}}
+#gatePwd:focus{box-shadow:0 0 0 3px rgba(34,211,238,.16),0 0 24px rgba(34,211,238,.10)!important}
+.gate-btn{transition:filter .2s ease,transform .2s ease,box-shadow .2s ease!important}
+.gate-btn:hover{transform:translate3d(0,-1px,0)!important;box-shadow:0 10px 28px rgba(34,211,238,.22)!important}
+@media(prefers-reduced-motion:reduce){.gate *,.gate *::before,.gate *::after{animation:none!important;transition:none!important}
+  #fxCanvas{display:none!important}}
+</style>
 
 .installbtn{font:inherit;font-size:12px;font-weight:600;padding:8px 14px;border:1px solid var(--brand);
  background:var(--brand);color:#fff;border-radius:8px;cursor:pointer;white-space:nowrap}
@@ -3523,6 +3669,200 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
 </script>
 
 
+<script id="uiV5js">
+(function(){
+  if(window.__UIV5) return; window.__UIV5=1;
+  var REDUCE=false;
+  try{REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  var NS='http://www.w3.org/2000/svg';
+  var CARD='.ck-panel,.ck-kpi,.ck-cell,.ckm-card,.kpi,.co,.panel,.ck-head';
+
+  /* ---------- 1. 背景星点 + 邻近连线 + 极淡柔光带 ---------- */
+  function fxBg(){
+    if(REDUCE||document.getElementById('fxCanvas')) return;
+    var c=document.createElement('canvas');c.id='fxCanvas';
+    (document.body||document.documentElement).appendChild(c);
+    var x=c.getContext('2d'),W=0,H=0,DPR=1,pts=[],t=0,raf=0;
+    function sz(){
+      W=window.innerWidth;H=window.innerHeight;DPR=Math.min(2,window.devicePixelRatio||1);
+      c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);
+      x.setTransform(DPR,0,0,DPR,0,0);
+      var n=Math.max(34,Math.min(88,Math.round(W*H/26000)));
+      pts=[];
+      for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,
+        vx:(Math.random()-.5)*.20,vy:(Math.random()-.5)*.20,
+        r:Math.random()*1.25+.45,p:Math.random()*6.283});
+    }
+    function draw(){
+      if(document.hidden){raf=requestAnimationFrame(draw);return}
+      t++;x.clearRect(0,0,W,H);
+      for(var i=0;i<pts.length;i++){
+        var p=pts[i];p.x+=p.vx;p.y+=p.vy;
+        if(p.x<-12)p.x=W+12;if(p.x>W+12)p.x=-12;
+        if(p.y<-12)p.y=H+12;if(p.y>H+12)p.y=-12;
+        x.fillStyle='rgba(148,197,255,'+(.15+.20*Math.sin(t*.016+p.p))+')';
+        x.beginPath();x.arc(p.x,p.y,p.r,0,6.2832);x.fill();
+        for(var j=i+1;j<pts.length;j++){
+          var q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;
+          if(d2<17000){
+            x.strokeStyle='rgba(56,189,248,'+(.085*(1-d2/17000))+')';
+            x.lineWidth=.6;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke();
+          }
+        }
+      }
+      var sx=(t*.34)%(W+640)-320;
+      var g=x.createLinearGradient(sx-280,0,sx+280,0);
+      g.addColorStop(0,'rgba(34,211,238,0)');g.addColorStop(.5,'rgba(34,211,238,.026)');g.addColorStop(1,'rgba(34,211,238,0)');
+      x.fillStyle=g;x.fillRect(sx-280,0,560,H);
+      raf=requestAnimationFrame(draw);
+    }
+    sz();window.addEventListener('resize',sz);draw();
+  }
+
+  /* ---------- 2. 入场次序（--fx-i） ---------- */
+  function fxStagger(){
+    var els=document.querySelectorAll(CARD);
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.__fxi) continue;
+      el.__fxi=1;
+      el.style.setProperty('--fx-i',String(i%14));
+    }
+  }
+
+  /* ---------- 4. 鼠标光斑 ---------- */
+  function fxSpot(){
+    document.addEventListener('mousemove',function(e){
+      var t=e.target;
+      if(!t||!t.closest) return;
+      var el=t.closest(CARD);
+      if(!el) return;
+      var r=el.getBoundingClientRect();
+      el.style.setProperty('--mx',(e.clientX-r.left)+'px');
+      el.style.setProperty('--my',(e.clientY-r.top)+'px');
+    },{passive:true});
+  }
+
+  /* ---------- 6. 数字滚动 ----------
+     安全性是第一位的：任何情况下都不能把中间值留在屏幕上。
+       · 动画结束写回原文 raw（逐字符还原，保证与数据完全一致）；
+       · 动画途中若被外部 render 改写（nodeValue 不等于我上次写的值）→ 立即放弃，保留外部新值；
+       · rAF 不工作（后台标签页 / 无头环境）→ 150ms 内未回调即直接 settle 显示精确值；
+       · setTimeout(D+320) 兜底，即使 rAF 全部丢失也必定收敛。 */
+  function countUp(el){
+    if(el.__cu) return;
+    var tn=null;
+    for(var i=0;i<el.childNodes.length;i++){
+      var n=el.childNodes[i];
+      if(n.nodeType===3&&/^\s*-?[\d,]+(\.\d+)?\s*$/.test(n.nodeValue)){tn=n;break}
+    }
+    if(!tn) return;
+    var raw=tn.nodeValue,trim=raw.trim();
+    var neg=trim.charAt(0)==='-';
+    var clean=trim.replace(/,/g,'').replace('-','');
+    var target=parseFloat(clean);
+    if(!isFinite(target)||target===0||target>1e13) return;
+    var dec=(clean.split('.')[1]||'').length;
+    el.__cu=1;
+    if(REDUCE) return;
+    var t0=Date.now(),D=720,last='',done=false,fired=false;
+    function fmt(v){
+      var s=v.toFixed(dec),p=s.split('.');
+      p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+      return (neg?'-':'')+p.join('.');
+    }
+    function settle(){
+      if(done) return; done=true;
+      if(last===''||tn.nodeValue===last) tn.nodeValue=raw;
+      el.classList.remove('fx-num');
+    }
+    el.classList.add('fx-num');
+    function step(){
+      fired=true;
+      if(done) return;
+      if(last!==''&&tn.nodeValue!==last){done=true;el.classList.remove('fx-num');return}
+      var k=Math.min(1,(Date.now()-t0)/D),e=1-Math.pow(1-k,3);
+      var s=fmt(target*e);
+      tn.nodeValue=s;last=s;
+      if(k<1){requestAnimationFrame(step)}else{settle()}
+    }
+    requestAnimationFrame(step);
+    setTimeout(function(){if(!fired)settle()},150);
+    setTimeout(settle,D+320);
+  }
+  function fxScan(){
+    var sel='.kpi .v,.ck-kpi .v,.ck-hstat b,.ckm-val,.co .v,.kpc .main,.esum .ebig .n,.ck-maptot b,#ckCoreVal,.ck-mlist .ck-mtab td';
+    var els=document.querySelectorAll(sel);
+    for(var i=0;i<els.length;i++)countUp(els[i]);
+  }
+
+  /* ---------- 7. 地图脉冲环 + 总部数据流线 ---------- */
+  function fxMap(){
+    var nodes=document.getElementById('ckNodes');
+    if(!nodes||nodes.__fx) return;
+    var cs=nodes.querySelectorAll('circle');
+    if(!cs.length) return;
+    nodes.__fx=1;
+    var HQ={x:600,y:378};
+    var flows=document.getElementById('ckFlows');
+    var seen={};   /* 同一节点可能有多个 circle（外圈/内圈），按坐标去重，只画一条流线一个脉冲环 */
+    for(var i=0;i<cs.length;i++){
+      var c=cs[i],cx=+c.getAttribute('cx'),cy=+c.getAttribute('cy'),r=c.getAttribute('r');
+      if(!isFinite(cx)||!isFinite(cy)) continue;
+      var key=Math.round(cx)+'_'+Math.round(cy);
+      if(seen[key]) continue; seen[key]=1;
+      var p=document.createElementNS(NS,'circle');
+      p.setAttribute('cx',cx);p.setAttribute('cy',cy);p.setAttribute('r',r||5);
+      p.setAttribute('class','fx-pulse');
+      p.setAttribute('stroke',c.getAttribute('fill')||'#22D3EE');
+      p.style.animationDelay=(i*.36)+'s';
+      c.parentNode.insertBefore(p,c);
+      if(flows&&!(Math.abs(cx-HQ.x)<3&&Math.abs(cy-HQ.y)<3)){
+        var mx=(cx+HQ.x)/2,my=(cy+HQ.y)/2-16;
+        var bg=document.createElementNS(NS,'path');
+        bg.setAttribute('d','M'+HQ.x+' '+HQ.y+' Q'+mx+' '+my+' '+cx+' '+cy);
+        bg.setAttribute('class','fx-flow-bg');
+        flows.appendChild(bg);
+        var fl=document.createElementNS(NS,'path');
+        fl.setAttribute('d','M'+HQ.x+' '+HQ.y+' Q'+mx+' '+my+' '+cx+' '+cy);
+        fl.setAttribute('class','fx-flow');
+        fl.style.animationDelay=(i*.22)+'s';
+        flows.appendChild(fl);
+      }
+    }
+    /* 总部徽章（#ckCore，独立于 #ckNodes）也加一圈呼吸脉冲 */
+    var hq=document.getElementById('ckCore');
+    if(hq&&!hq.__fx){
+      var hc=hq.querySelector('circle');
+      if(hc){
+        hq.__fx=1;
+        var hp=document.createElementNS(NS,'circle');
+        hp.setAttribute('cx',hc.getAttribute('cx'));hp.setAttribute('cy',hc.getAttribute('cy'));
+        hp.setAttribute('r',hc.getAttribute('r')||15);
+        hp.setAttribute('class','fx-pulse');hp.setAttribute('stroke','#F5B301');
+        hp.style.animationDelay='.9s';
+        hc.parentNode.insertBefore(hp,hc);
+      }
+    }
+  }
+
+  function scanAll(){fxStagger();fxMap();fxScan()}
+
+  function boot(){
+    fxBg();fxSpot();scanAll();
+    var tm=0;
+    try{
+      new MutationObserver(function(){
+        clearTimeout(tm);tm=setTimeout(scanAll,140);
+      }).observe(document.body,{childList:true,subtree:true});
+    }catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  window.addEventListener('load',function(){setTimeout(scanAll,260)});
+})();
+</script>
+
+
 <script>
 (function(){
   // 页面壳自动更新：若浏览器/CDN 仍缓存旧版 index.html，自动重载到线上最新版本。
@@ -4033,6 +4373,66 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
         gate.classList.remove('shake'); void gate.offsetWidth; gate.classList.add('shake');
       });
   });
+})();
+</script>
+
+
+<script id="uiV5gatejs">
+(function(){
+  if(window.__UIV5G) return; window.__UIV5G=1;
+  var REDUCE=false;
+  try{REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(!REDUCE){try{document.documentElement.className+=' fx-on'}catch(e){}}
+  function boot(){
+    var card=document.querySelector('.gate-card');
+    if(card&&!REDUCE){
+      document.addEventListener('mousemove',function(e){
+        var r=card.getBoundingClientRect();
+        card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+        card.style.setProperty('--my',(e.clientY-r.top)+'px');
+      },{passive:true});
+    }
+    if(REDUCE||document.getElementById('fxCanvas')) return;
+    var c=document.createElement('canvas');c.id='fxCanvas';
+    var host=document.querySelector('.gate')||document.body||document.documentElement;
+    host.appendChild(c);
+    var x=c.getContext('2d'),W=0,H=0,DPR=1,pts=[],t=0;
+    function sz(){
+      W=window.innerWidth;H=window.innerHeight;DPR=Math.min(2,window.devicePixelRatio||1);
+      c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);
+      x.setTransform(DPR,0,0,DPR,0,0);
+      var n=Math.max(34,Math.min(88,Math.round(W*H/26000)));
+      pts=[];
+      for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,
+        vx:(Math.random()-.5)*.20,vy:(Math.random()-.5)*.20,
+        r:Math.random()*1.25+.45,p:Math.random()*6.283});
+    }
+    function draw(){
+      if(document.hidden){requestAnimationFrame(draw);return}
+      t++;x.clearRect(0,0,W,H);
+      for(var i=0;i<pts.length;i++){
+        var p=pts[i];p.x+=p.vx;p.y+=p.vy;
+        if(p.x<-12)p.x=W+12;if(p.x>W+12)p.x=-12;
+        if(p.y<-12)p.y=H+12;if(p.y>H+12)p.y=-12;
+        x.fillStyle='rgba(148,197,255,'+(.15+.20*Math.sin(t*.016+p.p))+')';
+        x.beginPath();x.arc(p.x,p.y,p.r,0,6.2832);x.fill();
+        for(var j=i+1;j<pts.length;j++){
+          var q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;
+          if(d2<17000){
+            x.strokeStyle='rgba(56,189,248,'+(.085*(1-d2/17000))+')';
+            x.lineWidth=.6;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.stroke();
+          }
+        }
+      }
+      var sx=(t*.34)%(W+640)-320;
+      var g=x.createLinearGradient(sx-280,0,sx+280,0);
+      g.addColorStop(0,'rgba(34,211,238,0)');g.addColorStop(.5,'rgba(34,211,238,.026)');g.addColorStop(1,'rgba(34,211,238,0)');
+      x.fillStyle=g;x.fillRect(sx-280,0,560,H);
+      requestAnimationFrame(draw);
+    }
+    sz();window.addEventListener('resize',sz);draw();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
 
