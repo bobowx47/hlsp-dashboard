@@ -1518,7 +1518,7 @@ html.fx-on .ck3d-lb{animation:ck3dFade .5s ease both;
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="9ded2c052475ef781cede9fdb095ffef"><meta name="shell-ver" content="20261228-wuhubenchsys"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="9ded2c052475ef781cede9fdb095ffef"><meta name="shell-ver" content="20261228-wuhubenchcolor"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 *{box-sizing:border-box}
 html.locked body>.wrap{visibility:hidden}
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
@@ -2527,23 +2527,23 @@ function renderBench(){
   function ptd(v,goodHigh){
     if(v===null||v===undefined)return '<td>/</td>';
     var ok=goodHigh?(v>=100):(v<=100);
-    return '<td style="color:'+(ok?'var(--good)':'var(--bad)')+'">'+Number(v).toFixed(2)+'%</td>';
+    return '<td style="color:'+(ok?'var(--bad)':'var(--good)')+'">'+Number(v).toFixed(2)+'%</td>';
   }
   var head='<tr><th>机台</th><th>目标</th><th>上期</th><th>上周完成</th><th>与目标比</th><th>与上期比</th></tr>';
   var h='<div class="mini" style="margin-bottom:12px">'+bm.title+' · '+bm.period+' · 来源：'+bm.source+'</div>';
   h+='<div style="overflow-x:auto;margin-bottom:16px"><div class="cap">3.5万条班产（条/班）</div><table><thead>'+head+'</thead><tbody>';
   (bm.bag||[]).forEach(function(r){
-    h+='<tr><td>'+r.m+'</td>'+td(r.shift_target,0)+td(r.shift_prev,0)+td(r.shift_curr,0)+ptd(r.shift_vs_target,true)+td(r.shift_vs_prev,2,'var(--muted)')+'</tr>';
+    h+='<tr><td>'+r.m+'</td>'+td(r.shift_target,0)+td(r.shift_prev,0)+td(r.shift_curr,0)+ptd(r.shift_vs_target,true)+ptd(r.shift_vs_prev,true)+'</tr>';
   });
   h+='</tbody></table></div>';
   h+='<div style="overflow-x:auto;margin-bottom:16px"><div class="cap">万条袋布耗（kg/万条）</div><table><thead>'+head+'</thead><tbody>';
   (bm.bag||[]).forEach(function(r){
-    h+='<tr><td>'+r.m+'</td>'+td(r.cloth_target,2)+td(r.cloth_prev,2)+td(r.cloth_curr,2)+ptd(r.cloth_vs_target,false)+td(r.cloth_vs_prev,2,'var(--muted)')+'</tr>';
+    h+='<tr><td>'+r.m+'</td>'+td(r.cloth_target,2)+td(r.cloth_prev,2)+td(r.cloth_curr,2)+ptd(r.cloth_vs_target,false)+ptd(r.cloth_vs_prev,false)+'</tr>';
   });
   h+='</tbody></table></div>';
   h+='<div style="overflow-x:auto"><div class="cap">万米布涂层消耗（kg/万米）</div><table><thead>'+head+'</thead><tbody>';
   (bm.coat||[]).forEach(function(r){
-    h+='<tr><td>'+r.m+'</td>'+td(r.target,2)+td(r.prev,2)+td(r.curr,2)+ptd(r.vs_target,false)+td(r.vs_prev,2,'var(--muted)')+'</tr>';
+    h+='<tr><td>'+r.m+'</td>'+td(r.target,2)+td(r.prev,2)+td(r.curr,2)+ptd(r.vs_target,false)+ptd(r.vs_prev,false)+'</tr>';
   });
   h+='</tbody></table></div>';
   box.innerHTML=h;
