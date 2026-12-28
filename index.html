@@ -987,6 +987,18 @@ body.detail-mode #tocnav{
 /* 地图容器与 SVG 统一裁切：地图轮廓与 8 家标签绝不越出中列压到左右栏 */
 .ck-mapbox{overflow:hidden!important}
 .ck-mapbox svg,.ck-mapbox canvas{overflow:hidden!important;display:block!important}
+/* 驾驶舱不留白：桌面中列地图按内容收高，空出的高度交给趋势柱图；窄屏各面板按内容堆叠 */
+@media(min-width:1101px){
+  body.ck-mode .ck-mapcol>.ck-panel:first-child{flex:0 0 auto!important}
+  body.ck-mode .ck-mapcol>.ck-panel:first-child .ck-mapbox{flex:0 0 auto!important;min-height:0!important}
+  body.ck-mode .ck-mapcol>.ck-panel:last-child{flex:1!important}
+  body.ck-mode .ck-mapcol .ck-trend{flex:1!important;height:auto!important;min-height:180px!important}
+  body.ck-mode .ck-mapcol .ck-mlist{flex:1!important}
+}
+@media(max-width:1100px){
+  body.ck-mode .ck-grid>.ck-col>.ck-panel{flex:0 0 auto!important}
+  body.ck-mode .ck-grid .ck-mapbox{flex:0 0 auto!important;min-height:0!important}
+}
 .ck-foot{color:#6c83a8!important;font-size:11px!important}
 
 /* ===== 手机端专属重排（≤640px）：按手机尺寸收敛字号、卡片、表格与驾驶舱 ===== */
@@ -1128,7 +1140,7 @@ body.detail-mode #tocnav{
 }
 
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="9fd4fd11fc4fd8213ec2cd2cd1397364"><meta name="shell-ver" content="20261229-mapfix2"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="9fd4fd11fc4fd8213ec2cd2cd1397364"><meta name="shell-ver" content="20261229-layout"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 /* ===== 授权终端 · 深空智控（与站内同令牌） ===== */
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
   padding:24px;overflow:auto;color:#eaf2ff;background-color:#070c1a;
@@ -3449,7 +3461,7 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
 
 
 
-<script>(function(){function fitMap(){try{var s=document.querySelector(".ck-mapbox svg");if(!s)return;s.setAttribute("viewBox","260 290 515 340");var hqt=s.querySelector(".ck-hq-tag"),hqv=s.querySelector("#ckHqVal");if(hqt)hqt.setAttribute("y","326");if(hqv)hqv.setAttribute("y","350");var gs=[].slice.call(s.querySelectorAll("#ckNodes .ck-node"));var leads=[].slice.call(s.querySelectorAll("#ckLinks .ck-lead"));if(gs.length<7)return;var items=gs.map(function(g,i){var a=g.querySelector(".ck-nlabel"),b=g.querySelector(".ck-nval");if(!a||!b)return null;if(a.dataset.oy===undefined){a.dataset.oy=a.getAttribute("y");b.dataset.oy=b.getAttribute("y")}return {i:i,x:parseFloat(a.getAttribute("x")),y:parseFloat(a.dataset.oy),a:a,b:b,orig:leads[i]?leads[i].getAttribute("d"):""};}).filter(Boolean);[418,632].forEach(function(slot){var arr=items.filter(function(o){return Math.abs(o.x-slot)<1}).sort(function(p,q){return p.y-q.y}),prev=null;arr.forEach(function(o){var y=o.y;if(prev!==null&&y-prev<60)y=prev+60;o.ny=y;prev=y});var over=prev-592;if(over>0)arr.forEach(function(o){o.ny-=over});arr.forEach(function(o){o.a.setAttribute("y",o.ny.toFixed(1));o.b.setAttribute("y",(o.ny+18).toFixed(1));if(o.orig){var ly=(o.ny+1).toFixed(1);var lead=leads[o.i];if(lead)lead.setAttribute("d",o.orig.replace(/L[\d.\-]+ [\d.\-]+$/,"L"+slot+" "+ly))}});});}catch(_){}}fitMap();addEventListener("resize",fitMap);addEventListener("load",fitMap);try{var mo=new MutationObserver(function(){fitMap()});mo.observe(document.documentElement,{childList:true,subtree:true})}catch(_){}document.addEventListener("click",function(e){try{var t=e.target&&e.target.closest&&e.target.closest(".toc-item");if(t&&t.scrollIntoView)t.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});}catch(_){}},true)})();</script>
+<script>(function(){function fitTrend(){try{var t=document.querySelector(".ck-trend");if(!t)return;var h=t.getBoundingClientRect().height,bars=[].slice.call(t.querySelectorAll(".ck-tb .bb"));if(h<100||!bars.length)return;var mx=0;bars.forEach(function(b){if(b.dataset.oh===undefined)b.dataset.oh=b.style.height;mx=Math.max(mx,parseFloat(b.dataset.oh)||8)});bars.forEach(function(b){var v=parseFloat(b.dataset.oh)||8;b.style.height=Math.max(8,Math.round(v/Math.max(mx,1)*Math.min(h-46,340)))+"px"})}catch(_){}}function fitMap(){try{var s=document.querySelector(".ck-mapbox svg");if(!s)return;s.setAttribute("viewBox","260 290 515 340");var hqt=s.querySelector(".ck-hq-tag"),hqv=s.querySelector("#ckHqVal");if(hqt)hqt.setAttribute("y","326");if(hqv)hqv.setAttribute("y","350");var gs=[].slice.call(s.querySelectorAll("#ckNodes .ck-node"));var leads=[].slice.call(s.querySelectorAll("#ckLinks .ck-lead"));if(gs.length<7)return;var items=gs.map(function(g,i){var a=g.querySelector(".ck-nlabel"),b=g.querySelector(".ck-nval");if(!a||!b)return null;if(a.dataset.oy===undefined){a.dataset.oy=a.getAttribute("y");b.dataset.oy=b.getAttribute("y")}return {i:i,x:parseFloat(a.getAttribute("x")),y:parseFloat(a.dataset.oy),a:a,b:b,orig:leads[i]?leads[i].getAttribute("d"):""};}).filter(Boolean);[418,632].forEach(function(slot){var arr=items.filter(function(o){return Math.abs(o.x-slot)<1}).sort(function(p,q){return p.y-q.y}),prev=null;arr.forEach(function(o){var y=o.y;if(prev!==null&&y-prev<60)y=prev+60;o.ny=y;prev=y});var over=prev-592;if(over>0)arr.forEach(function(o){o.ny-=over});arr.forEach(function(o){o.a.setAttribute("y",o.ny.toFixed(1));o.b.setAttribute("y",(o.ny+18).toFixed(1));if(o.orig){var ly=(o.ny+1).toFixed(1);var lead=leads[o.i];if(lead)lead.setAttribute("d",o.orig.replace(/L[\d.\-]+ [\d.\-]+$/,"L"+slot+" "+ly))}});});fitTrend();}catch(_){}}fitMap();addEventListener("resize",fitMap);addEventListener("load",fitMap);try{var mo=new MutationObserver(function(){fitMap()});mo.observe(document.documentElement,{childList:true,subtree:true})}catch(_){}document.addEventListener("click",function(e){try{var t=e.target&&e.target.closest&&e.target.closest(".toc-item");if(t&&t.scrollIntoView)t.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});}catch(_){}},true)})();</script>
 
 <script>
 (function(){
