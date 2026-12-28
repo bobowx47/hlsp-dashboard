@@ -1518,7 +1518,7 @@ html.fx-on .ck3d-lb{animation:ck3dFade .5s ease both;
 }
 </style>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="4d63e5a9b0c379d3037490d149d22629"><meta name="shell-ver" content="20261226-uiv5"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="738cbd7286ddd18325ae689d8b983f81"><meta name="shell-ver" content="20261228-wuhubench"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 *{box-sizing:border-box}
 html.locked body>.wrap{visibility:hidden}
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
@@ -1955,6 +1955,12 @@ html.fx-on .gate-card::after{animation:fxSweep 5.6s cubic-bezier(.42,0,.2,1) inf
     <div class="mod span12">
       <div class="mh"><h3 id="teamh3">班组红黑榜 · 四班对决</h3><span id="teamsub">班产排名 · 废品率 · 3.5万条达标率</span></div>
       <div id="dteam"></div>
+    </div>
+  </div>
+  <div class="board" id="sec-bench" style="margin-bottom:18px">
+    <div class="mod span12">
+      <div class="mh"><h3>周指标对标</h3><span id="benchsub">制袋机 · 3.5万条班产 / 万条袋布耗 / 生产成本；涂覆机 · 万米布涂层消耗</span></div>
+      <div id="dbench"></div>
     </div>
   </div>
   <div class="board" id="sec-eff" style="margin-bottom:18px">
@@ -2473,9 +2479,9 @@ var TOC_ICONS={
   users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
 };
 // [锚点id, 名称, 图标, 分组]
-var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-ctemp','涂覆温度曲线','thermo','现场管理'],['sec-staff','每班人员配置','users','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-bagcons','制袋机物料消耗','grid2','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
+var TOC_ITEMS=[['dkpi','核心指标','grid','总览'],['sec-run','生产运行速览','pulse','总览'],['sec-team','班组红黑榜','trophy','现场管理'],['sec-bench','周指标对标','trophy','现场管理'],['sec-eff','设备运行效率','gauge','现场管理'],['sec-proc','工艺参数执行','sliders','现场管理'],['sec-ctemp','涂覆温度曲线','thermo','现场管理'],['sec-staff','每班人员配置','users','现场管理'],['sec-dev','设备故障情况','alert','现场管理'],['sec-mach','机台绩效明细','list','工艺与质量'],['sec-gsm','在线平方克重','grid2','工艺与质量'],['makerboard','分厂家平方克重','layers','工艺与质量'],['sec-coat','涂覆 / 印刷','printer','工艺与质量'],['sec-bagcons','制袋机物料消耗','grid2','工艺与质量'],['sec-energy','机台用电','zap','能耗']];
 var TOC_CUR='dkpi';
-function tocItems(){return TOC_ITEMS.filter(function(x){return x[0]!=='makerboard'||curName==='芜湖'||curName==='宁昌'})}
+function tocItems(){return TOC_ITEMS.filter(function(x){return (x[0]!=='makerboard'||curName==='芜湖'||curName==='宁昌')&&(x[0]!=='sec-bench'||curName==='芜湖')})}
 function tocSvg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(TOC_ICONS[k]||'')+'</svg>'}
 function renderToc(){
   var box=document.getElementById('toclist');if(!box)return;
@@ -2498,6 +2504,7 @@ function tocGo(id){
   });
   // 分厂家平方克重：非芜湖/宁昌即便目录无此项也强制隐藏，避免残留
   var mb=document.getElementById('makerboard');if(mb&&curName!=='芜湖'&&curName!=='宁昌')mb.style.display='none';
+  var sb=document.getElementById('sec-bench');if(sb&&curName!=='芜湖')sb.style.display='none';
   // 核心口径说明带 + 分工序核算面板：仅属于「核心指标」视图，其它模块一概隐藏
   var kn=document.getElementById('kpinote');if(kn)kn.style.display=(id==='dkpi')?'block':'none';
   var dp=document.getElementById('dkpiproc');if(dp)dp.style.display=(id==='dkpi')?'':'none';
@@ -2508,6 +2515,44 @@ function tocGo(id){
 }
 function showOverview(){document.body.classList.remove('detail-mode');document.getElementById('overview').style.display='block';document.getElementById('detail').style.display='none';window.scrollTo(0,0)}
 function sub(l,n,f){return '<div class="subcard"><div class="l">'+l+'</div><div class="n">'+n+'</div><div class="mini">'+(f||'')+'</div></div>'}
+function renderBench(){
+  var box=document.getElementById('dbench'), bm=(typeof D!=='undefined'&&D&&D.benchmark)||null;
+  if(!box)return;
+  if(!bm||!bm.bag||!bm.bag.length){box.innerHTML='<div class="mini">暂无周指标对标数据</div>';return}
+  function td(v,dg,color){
+    if(v===null||v===undefined)return '<td>/</td>';
+    var s=Number(v).toLocaleString('zh-CN',{minimumFractionDigits:dg||0,maximumFractionDigits:dg||0});
+    return '<td'+(color?' style="color:'+color+'"':'')+'>'+s+'</td>';
+  }
+  function ptd(v,goodHigh){
+    if(v===null||v===undefined)return '<td>/</td>';
+    var ok=goodHigh?(v>=100):(v<=100);
+    return '<td style="color:'+(ok?'var(--good)':'var(--bad)')+'">'+Number(v).toFixed(2)+'%</td>';
+  }
+  var head='<tr><th>机台</th><th>目标</th><th>上期</th><th>上周完成</th><th>与目标比</th><th>与上期比</th></tr>';
+  var h='<div class="mini" style="margin-bottom:12px">'+bm.title+' · '+bm.period+' · 来源：'+bm.source+'</div>';
+  h+='<div style="overflow-x:auto;margin-bottom:16px"><div class="cap">3.5万条班产（条/班）</div><table><thead>'+head+'</thead><tbody>';
+  (bm.bag||[]).forEach(function(r){
+    h+='<tr><td>'+r.m+'</td>'+td(r.shift_target,0)+td(r.shift_prev,0)+td(r.shift_curr,0)+ptd(r.shift_vs_target,true)+td(r.shift_vs_prev,2,'var(--muted)')+'</tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div style="overflow-x:auto;margin-bottom:16px"><div class="cap">万条袋布耗（kg/万条）</div><table><thead>'+head+'</thead><tbody>';
+  (bm.bag||[]).forEach(function(r){
+    h+='<tr><td>'+r.m+'</td>'+td(r.cloth_target,2)+td(r.cloth_prev,2)+td(r.cloth_curr,2)+ptd(r.cloth_vs_target,false)+td(r.cloth_vs_prev,2,'var(--muted)')+'</tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div style="overflow-x:auto;margin-bottom:16px"><div class="cap">生产成本（元/条）</div><table><thead><tr><th>机台</th><th>目标</th><th>上期</th><th>上周完成</th><th>与目标比</th><th>与上期比</th></tr></thead><tbody>';
+  (bm.bag||[]).forEach(function(r){
+    h+='<tr><td>'+r.m+'</td>'+td(r.cost_target,4)+td(r.cost_prev,4)+td(r.cost_curr,4)+td(r.cost_vs_target,2)+td(r.cost_vs_prev,2,'var(--muted)')+'</tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div style="overflow-x:auto"><div class="cap">万米布涂层消耗（kg/万米）</div><table><thead>'+head+'</thead><tbody>';
+  (bm.coat||[]).forEach(function(r){
+    h+='<tr><td>'+r.m+'</td>'+td(r.target,2)+td(r.prev,2)+td(r.curr,2)+ptd(r.vs_target,false)+td(r.vs_prev,2,'var(--muted)')+'</tr>';
+  });
+  h+='</tbody></table></div>';
+  box.innerHTML=h;
+}
 function renderTeam(n,d){
   var box=document.getElementById('dteam'),sub=document.getElementById('teamsub'),h3=document.getElementById('teamh3');
   if(!box)return;
@@ -2808,7 +2853,7 @@ function showDetail(n){curName=n;
    card('阀页 / 底条',fmt(b.valve_cons,2)+' / '+fmt(b.patch_cons,2),'kg/万条，底条以贴片为准')+
    card('制袋机电耗',e?fmt(e.unit,1)+'<span class="u">kWh/万条</span>':'—',e?'Σ制袋机用电 '+fmt(e.bag_kwh,2)+' kWh ÷ Σ净产量 '+fmt(b.net)+' 条':'本月无能耗数据');
   renderKpiProc(n,d);
-  initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderRunEff(n,d);renderProcess(n,d);renderCoatTemp(n,d);renderStaff(n,d);renderDev(n);
+  initFilters();renderMach();renderRun(n,d);renderTeam(n,d);renderBench();renderRunEff(n,d);renderProcess(n,d);renderCoatTemp(n,d);renderStaff(n,d);renderDev(n);
   var mb=document.getElementById('mbody'),mt=document.getElementById('mtoggle');
   if(mb)mb.style.display='block';if(mt)mt.textContent='▾ 收起机台明细（先看运行速览）';
   // 用电明细默认展开（厂长 12-24：单模块视图下折叠会显得「数据都没了」），切公司后同样保持展开
@@ -4316,8 +4361,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1898903;
-  var ENC_SHA='58c6266e5207e5b6a942d9001641c23148afdcd78ea178c334dcde2fdf7fdb00', CHUNK_VER='58c6266e5207e5b6', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1899789;
+  var ENC_SHA='706dd20815e59bab7cf2c6b994103c622892fe20bbb54574a528e2f5aeda49f6', CHUNK_VER='706dd20815e59bab', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
