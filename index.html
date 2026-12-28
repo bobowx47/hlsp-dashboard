@@ -1423,7 +1423,102 @@ tbody tr:hover{box-shadow:inset 3px 0 0 var(--accent)!important}
 </style>
 
 <script>(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.className+=' fx-on'}catch(e){}})();</script>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="5d0a4896a445fe7a584d1237ccc0c956"><meta name="shell-ver" content="20261226-uiv5"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+
+<style id="uiV6">
+/* ===== UI v6 · 地图 3D 沙盘（仅在脚本挂上 .ck3d-on 后生效） ===== */
+.ck-mapbox.ck3d-on{overflow:visible!important;perspective:1150px;perspective-origin:50% 38%}
+.ck3d-plane{position:relative;width:100%;transform-style:preserve-3d;
+  transform:translate3d(0,var(--ty,-34px),0) rotateX(var(--rx,46deg)) rotateZ(var(--rz,-8deg)) scale(var(--s,1.42));
+  transform-origin:50% 58%;
+  will-change:transform}
+.ck3d-plane>svg{display:block;width:100%;height:auto;overflow:hidden!important;border-radius:var(--r-md)}
+/* 地面网格：比地图略大一圈，垫在 SVG 下面，倾斜后一眼看出是块「沙盘」 */
+.ck3d-floor{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-events:none;
+  transform:translate3d(0,0,-3px);
+  background-image:
+    linear-gradient(rgba(34,211,238,.11) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,211,238,.11) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 42%,transparent 76%);
+          mask-image:radial-gradient(ellipse at 50% 50%,#000 42%,transparent 76%);
+  border-radius:18px}
+.ck3d-bars{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d;pointer-events:none}
+
+/* 四棱柱：4 个侧面绕节点旋转 90°×k 后立起，顶盖平铺在柱顶 */
+.ck3d-bar{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
+.ck3d-bar .f{position:absolute;left:calc(var(--r) * -1px);top:calc(var(--h) * -1px);
+  width:calc(var(--r) * 2px);height:calc(var(--h) * 1px);transform-origin:50% 100%;
+  transform:rotateZ(var(--a)) translate3d(0,calc(var(--r) * -1px),0) rotateX(-90deg);
+  background:linear-gradient(180deg,var(--c) 0%,var(--c) 46%,rgba(10,15,26,.30) 100%);
+  opacity:var(--o,.8);backface-visibility:visible;pointer-events:auto;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.ck3d-bar .cap{position:absolute;left:calc(var(--r) * -1px);top:calc(var(--r) * -1px);
+  width:calc(var(--r) * 2px);height:calc(var(--r) * 2px);
+  transform:translate3d(0,0,calc(var(--h) * 1px));
+  background:var(--c);border-radius:2px;pointer-events:auto;cursor:pointer;
+  box-shadow:0 0 14px var(--c),0 0 2px rgba(255,255,255,.9) inset}
+/* 柱脚光圈：贴地一圈柔光，让柱子「长在地上」 */
+.ck3d-bar .base{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;
+  transform:translate3d(0,0,1px);pointer-events:none;
+  background:radial-gradient(circle,var(--c) 0%,transparent 68%);opacity:.34}
+
+/* 立牌标签：反向抵消沙盘倾斜角，始终正对屏幕 */
+.ck3d-lb{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;text-align:center;
+  pointer-events:auto;cursor:pointer;line-height:1.22;padding:3px 7px;border-radius:7px;
+  background:rgba(10,15,26,.72);border:1px solid rgba(148,163,184,.20);
+  transform:translate3d(0,0,calc(var(--h) * 1px + 12px))
+            rotateZ(calc(var(--rz,-8deg) * -1)) rotateX(calc(var(--rx,46deg) * -1))
+            translate(-50%,-100%) translate3d(calc(var(--dx,0) * 1px),calc(var(--dy,0) * 1px),0)}
+.ck3d-lb b{display:block;font-size:13px;font-weight:700;color:#EAF0F8;letter-spacing:.02em}
+.ck3d-lb i{display:block;font-style:normal;font-size:12px;color:var(--c);
+  font-variant-numeric:tabular-nums;margin-top:1px}
+.ck3d-lb.hq{border-color:rgba(245,179,1,.42);background:rgba(10,15,26,.80)}
+.ck3d-lb.hq b{color:#F5B301}
+
+/* 悬停：柱子提亮 + 标签描边 */
+.ck3d-bar.hot .f{opacity:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34)}
+.ck3d-bar.hot .cap{box-shadow:0 0 22px var(--c),0 0 3px #fff inset}
+.ck3d-lb.hot{border-color:rgba(34,211,238,.55);background:rgba(16,24,40,.94)}
+
+/* 引线层：屏幕空间，用一条细线把柱顶和被推远的标签连起来，归属一目了然 */
+.ck3d-wires{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.ck3d-wires line{stroke:rgba(148,163,184,.42);stroke-width:1}
+.ck3d-wires circle{fill:rgba(148,163,184,.62)}
+
+/* 3D 开启后，SVG 里原来的躺平标签与引线隐藏（改由立牌承担） */
+.ck-mapbox.ck3d-on .ck-nlabel,.ck-mapbox.ck3d-on .ck-nval,
+.ck-mapbox.ck3d-on .ck-lead,.ck-mapbox.ck3d-on .ck-hq-tag,
+.ck-mapbox.ck3d-on .ck-hq-sub{display:none!important}
+
+/* 入场：柱子从地面升起（挂 fx-on，脚本没跑时柱子本来就是最终态） */
+@keyframes ck3dGrow{from{height:0}}
+@keyframes ck3dRise{from{transform:translate3d(0,0,0)}}
+@keyframes ck3dFade{from{opacity:0}}
+html.fx-on .ck3d-bar .f{animation:ck3dGrow .92s cubic-bezier(.16,.84,.32,1) both;
+  animation-delay:calc(var(--i,0) * 70ms + 180ms)}
+html.fx-on .ck3d-bar .cap{animation:ck3dRise .92s cubic-bezier(.16,.84,.32,1) both;
+  animation-delay:calc(var(--i,0) * 70ms + 180ms)}
+html.fx-on .ck3d-lb{animation:ck3dFade .5s ease both;
+  animation-delay:calc(var(--i,0) * 70ms + 760ms)}
+
+.ck3d-hint{position:absolute;right:10px;top:8px;font-size:12px;color:#6B7C93;
+  letter-spacing:.04em;pointer-events:none;z-index:3}
+
+@media(max-width:900px){
+  /* 窄屏脚本本就不启用 3D，这里只兜底：万一已挂载也退回平面 */
+  .ck-mapbox.ck3d-on .ck3d-plane{transform:none!important}
+  .ck3d-bars,.ck3d-wires,.ck3d-floor,.ck3d-hint{display:none!important}
+  .ck-mapbox.ck3d-on .ck-nlabel,.ck-mapbox.ck3d-on .ck-nval,
+  .ck-mapbox.ck3d-on .ck-lead,.ck-mapbox.ck3d-on .ck-hq-tag,
+  .ck-mapbox.ck3d-on .ck-hq-sub{display:inline!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .ck3d-plane{transform:rotateX(40deg) rotateZ(-6deg)!important}
+  .ck3d-bar .f,.ck3d-bar .cap,.ck3d-lb{animation:none!important}
+}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="4d63e5a9b0c379d3037490d149d22629"><meta name="shell-ver" content="20261226-uiv5"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 *{box-sizing:border-box}
 html.locked body>.wrap{visibility:hidden}
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
@@ -3861,6 +3956,311 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
 </script>
 
 
+<script id="uiV6js">
+(function(){
+  if(window.__UIV6) return; window.__UIV6=1;
+  var REDUCE=false;
+  try{REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+
+  /* viewBox：330 290 400 330（与 cockpit 地图一致） */
+  var VX=330,VY=290,VW=400,VH=330;
+  var RX0=46,RZ0=-8;
+
+  var box=null,plane=null,barsEl=null,svg=null,built=false;
+
+  function hexA(hex,a){
+    var h=String(hex||'').replace('#','');
+    if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    if(h.length!==6)return 'rgba(34,211,238,'+a+')';
+    var r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+    return 'rgba('+r+','+g+','+b+','+a+')';
+  }
+  function fmt(n,d){
+    try{return ckFmt(n,d)}catch(e){
+      if(n===null||n===undefined||!isFinite(n))return '—';
+      return Number(n).toLocaleString('zh-CN',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
+  }
+  function pct(r){try{return ckPct(r)}catch(e){
+    return (r===null||r===undefined||!isFinite(r))?'—':(r*100).toFixed(2)+'%'}}
+  function col(r){
+    try{return ckColor(r)}catch(e){
+      if(r===null||r===undefined||!isFinite(r))return '#6B7C93';
+      return r>=0.04?'#F87171':(r>=0.03?'#F5B301':'#34D399')}
+  }
+
+  /* SVG 坐标 → 平面像素坐标（meet + 居中） */
+  function toPx(x,y){
+    var w=svg.clientWidth||0,h=svg.clientHeight||0;
+    if(!w||!h){var r=svg.getBoundingClientRect();w=r.width;h=r.height}
+    var s=Math.min(w/VW,h/VH),ox=(w-VW*s)/2,oy=(h-VH*s)/2;
+    return [ox+(x-VX)*s,oy+(y-VY)*s,s];
+  }
+
+  function rows(){
+    var out=[];
+    try{
+      var cs=window.CK_COMPANIES||[];
+      for(var i=0;i<cs.length;i++){
+        var c=cs[i],n=c[0];
+        var d=(window.D&&D.data&&D.data[n])?D.data[n][window.cur]:null;
+        var b=d&&d.bag?d.bag:null;
+        out.push({n:n,x:c[1],y:c[2],net:(b&&b.net)||0,rate:(b?b.rate:null)});
+      }
+    }catch(e){}
+    return out;
+  }
+
+  function clear(el){while(el.firstChild)el.removeChild(el.firstChild)}
+
+  function build(){
+    if(!plane||!svg) return;
+    var rs=rows();
+    if(!rs.length){clear(barsEl);return}
+    var mx=1;for(var i=0;i<rs.length;i++)if(rs[i].net>mx)mx=rs[i].net;
+
+    /* 平面尺寸变化时重建，保证柱子始终落在真实坐标上 */
+    var w=svg.clientWidth||0,h=svg.clientHeight||0;
+    var key=Math.round(w)+'x'+Math.round(h)+'|'+window.cur+'|'+rs.map(function(r){return r.n+':'+r.net}).join(',');
+    if(key===build.__key) return;
+    build.__key=key;
+
+    clear(barsEl);
+    /* 地面网格只建一次 */
+    if(!plane.querySelector('.ck3d-floor')){
+      var fl=document.createElement('div');fl.className='ck3d-floor';
+      plane.insertBefore(fl,svg);
+    }
+
+    for(var i=0;i<rs.length;i++){
+      var r=rs[i],p=toPx(r.x,r.y),px=p[0],py=p[1];
+      var k=r.net/mx;
+      var hgt=Math.round(34+k*92);            /* 柱高：34~126px */
+      var rad=Math.round(5.5+k*3.5);          /* 柱半宽：5.5~9px */
+      var isHQ=(r.n==='芜湖');
+      var c=isHQ?'#F5B301':col(r.rate);
+
+      var bar=document.createElement('div');
+      bar.className='ck3d-bar';
+      bar.style.cssText='left:'+px.toFixed(1)+'px;top:'+py.toFixed(1)+'px;'+
+        '--h:'+hgt+';--r:'+rad+';--c:'+c+';--i:'+i;
+      var op=[.46,.72,.96,.64];               /* 四个面不同明暗，形成体积感 */
+      for(var f=0;f<4;f++){
+        var fc=document.createElement('div');
+        fc.className='f';
+        fc.style.cssText='--a:'+(f*90)+'deg;--o:'+op[f];
+        fc.title=r.n+' 净产量 '+fmt(r.net)+' 条 · 废品率 '+pct(r.rate);
+        fc.setAttribute('onclick',"ckDrill('"+r.n+"')");
+        bar.appendChild(fc);
+      }
+      var cap=document.createElement('div');cap.className='cap';
+      cap.setAttribute('onclick',"ckDrill('"+r.n+"')");
+      bar.appendChild(cap);
+      var base=document.createElement('div');base.className='base';
+      bar.appendChild(base);
+
+      var lb=document.createElement('div');
+      lb.className='ck3d-lb'+(isHQ?' hq':'');
+      lb.style.cssText='left:'+px.toFixed(1)+'px;top:'+py.toFixed(1)+'px;'+
+        '--h:'+hgt+';--c:'+c+';--i:'+i;
+      lb.setAttribute('data-cx',px.toFixed(1));
+      lb.setAttribute('data-cy',py.toFixed(1));
+      lb.innerHTML='<b>'+(isHQ?'★ 芜湖总部':r.n)+'</b><i>'+fmt(r.net/10000,0)+'万条 · '+pct(r.rate)+'</i>';
+      lb.setAttribute('onclick',"ckDrill('"+r.n+"')");
+
+      /* 悬停联动：柱子与标签互相点亮 */
+      (function(b,l){
+        function on(){b.classList.add('hot');l.classList.add('hot')}
+        function off(){b.classList.remove('hot');l.classList.remove('hot')}
+        b.addEventListener('mouseenter',on);b.addEventListener('mouseleave',off);
+        l.addEventListener('mouseenter',on);l.addEventListener('mouseleave',off);
+      })(bar,lb);
+
+      barsEl.appendChild(bar);
+      barsEl.appendChild(lb);
+    }
+    layoutLabels();
+  }
+
+  /* 标签防重叠（屏幕空间）。
+     设计意图：标签默认钉在**自己柱顶的正上方**，跟着柱子走，归属一目了然。
+     只有真撞上「别的标签」或「别的柱顶」时才做**竖直方向的最小位移**，
+     向上推不动就向下推，并始终夹在地图容器内，绝不横向乱跑、绝不推出边界。
+     只改 --dx/--dy（屏幕像素），不动柱子与数据。 */
+  function layoutLabels(){
+    var els=barsEl.querySelectorAll('.ck3d-lb');
+    if(!els.length) return;
+    var arr=[],fix=[],i,j;
+    for(i=0;i<els.length;i++){
+      els[i].style.setProperty('--dx','0');
+      els[i].style.setProperty('--dy','0');
+    }
+    var br=box.getBoundingClientRect();
+    var L=br.left+8,R=br.right-8,T=br.top+8,B=br.bottom-8;
+    /* 归零后再测，得到「未避让」时的真实屏幕位置 */
+    for(i=0;i<els.length;i++){
+      var r=els[i].getBoundingClientRect();
+      arr.push({el:els[i],i:i,w:r.width,h:r.height,
+        ox:r.left+r.width/2,oy:r.top+r.height/2,
+        cx:r.left+r.width/2,cy:r.top+r.height/2});
+    }
+    /* 别的柱顶当障碍物（只取柱顶一小段，别把整根柱子算进去否则标签会被全挤走） */
+    var bars=barsEl.querySelectorAll('.ck3d-bar');
+    for(i=0;i<bars.length;i++){
+      var cp=bars[i].querySelector('.cap');
+      if(!cp)continue;
+      var r1=cp.getBoundingClientRect();
+      if(r1.width<1)continue;
+      fix.push({i:i,cx:r1.left+r1.width/2,cy:r1.top+r1.height/2,
+                w:r1.width+4,h:r1.height+6});
+    }
+    function clash(a,b){
+      return Math.abs(a.cx-b.cx)<(a.w+b.w)/2+2&&Math.abs(a.cy-b.cy)<(a.h+b.h)/2+2;
+    }
+    function clampBox(a){
+      a.cx=Math.max(L+a.w/2,Math.min(R-a.w/2,a.cx));
+      a.cy=Math.max(T+a.h/2,Math.min(B-a.h/2,a.cy));
+    }
+    arr.sort(function(a,b){return a.cy-b.cy});
+    for(i=0;i<arr.length;i++){
+      var a=arr[i];
+      clampBox(a);
+      for(var pass=0;pass<10;pass++){
+        var hit=null;
+        for(j=0;j<i;j++)if(clash(a,arr[j])){hit=arr[j];break}
+        if(!hit)for(j=0;j<fix.length;j++){
+          if(fix[j].i!==a.i&&clash(a,fix[j])){hit=fix[j];break}
+        }
+        if(!hit)break;
+        var up=a.cy-(a.h+hit.h)/2-3,dn=a.cy+(a.h+hit.h)/2+3;
+        a.cy=(up-a.h/2>=T)?up:dn;
+        clampBox(a);
+        /* 推离原位最多 96px，超过就认了（宁可轻微重叠，也不让标签飞离自己的柱子） */
+        if(Math.abs(a.cy-a.oy)>96){a.cy=a.oy+(a.cy>a.oy?96:-96);clampBox(a);break}
+      }
+    }
+    for(i=0;i<arr.length;i++){
+      var o=arr[i];
+      o.el.style.setProperty('--dx',(o.cx-o.ox).toFixed(1));
+      o.el.style.setProperty('--dy',(o.cy-o.oy).toFixed(1));
+    }
+    drawWires(arr);
+  }
+
+  /* 标签离柱顶超过 6px 时，从柱顶拉一条细线到标签底边，归属一目了然 */
+  function drawWires(arr){
+    var w=box.querySelector('.ck3d-wires');
+    if(!w){
+      w=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      w.setAttribute('class','ck3d-wires');
+      box.appendChild(w);
+    }
+    while(w.firstChild)w.removeChild(w.firstChild);
+    var br=box.getBoundingClientRect();
+    w.setAttribute('viewBox','0 0 '+br.width+' '+br.height);
+    var caps=barsEl.querySelectorAll('.ck3d-bar .cap');
+    for(var i=0;i<arr.length;i++){
+      var a=arr[i],cp=caps[a.i];
+      if(!cp)continue;
+      var cr=cp.getBoundingClientRect();
+      if(cr.width<1)continue;
+      var x1=cr.left+cr.width/2-br.left, y1=cr.top+cr.height/2-br.top;
+      var x2=a.cx-br.left, y2=a.cy+a.h/2-br.top;
+      if(Math.hypot(x2-x1,y2-y1)<6)continue;
+      var ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+      ln.setAttribute('x1',x1.toFixed(1));ln.setAttribute('y1',y1.toFixed(1));
+      ln.setAttribute('x2',x2.toFixed(1));ln.setAttribute('y2',y2.toFixed(1));
+      w.appendChild(ln);
+      var dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      dot.setAttribute('cx',x2.toFixed(1));dot.setAttribute('cy',y2.toFixed(1));dot.setAttribute('r','1.8');
+      w.appendChild(dot);
+    }
+  }
+
+  function mount(){
+    box=document.querySelector('.ck-mapbox');
+    if(!box||box.__ck3d) return;
+    svg=box.querySelector('svg');
+    if(!svg) return;
+    /* 窄屏（手机）不启用 3D：柱子和立牌在窄容器里必然挤压重叠，
+       保持干净的 2D 地图反而更清楚。窗口变宽后由 again() 重新挂载。 */
+    if(window.innerWidth<900) return;
+    plane=document.createElement('div');plane.className='ck3d-plane';
+    svg.parentNode.insertBefore(plane,svg);
+    plane.appendChild(svg);
+    barsEl=document.createElement('div');barsEl.className='ck3d-bars';
+    plane.appendChild(barsEl);
+    box.classList.add('ck3d-on');
+    box.__ck3d=1;
+    var hint=document.createElement('div');
+    hint.className='ck3d-hint';hint.textContent='移动鼠标可旋转沙盘';
+    box.appendChild(hint);
+    /* 图例最后一项原本写「圆点大小＝净产量」，3D 下改为「柱高＝净产量」 */
+    var lg=box.querySelector('.ck-legend');
+    if(lg){
+      var sp=lg.querySelectorAll('span');
+      for(var q=sp.length-1;q>=0;q--){
+        var tx=(sp[q].textContent||'');
+        if(tx.indexOf('圆点大小')>=0){sp[q].textContent='柱高＝净产量 · 颜色＝废品率';break}
+      }
+    }
+    build();
+    built=true;
+    start();
+  }
+
+  /* ---- 跟随鼠标转动 + 静置缓慢摆动 ---- */
+  var cur={rx:RX0,rz:RZ0},tgt={rx:RX0,rz:RZ0},mx=0,my=0,t=0,raf=0;
+  function apply(){
+    plane.style.setProperty('--rx',cur.rx.toFixed(2)+'deg');
+    plane.style.setProperty('--rz',cur.rz.toFixed(2)+'deg');
+  }
+  function tick(){
+    if(document.hidden){raf=requestAnimationFrame(tick);return}
+    t+=1;
+    var sway=REDUCE?0:Math.sin(t/58)*3.2;
+    var gx=RX0+my*-14, gz=RZ0+mx*18+sway;
+    cur.rx+=(gx-cur.rx)*.075;
+    cur.rz+=(gz-cur.rz)*.075;
+    apply();
+    raf=requestAnimationFrame(tick);
+  }
+  function start(){
+    if(REDUCE){cur.rx=40;cur.rz=-6;apply();return}
+    apply();
+    if(!raf)raf=requestAnimationFrame(tick);
+    box.addEventListener('mousemove',function(e){
+      var r=box.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      mx=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));
+      my=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));
+    },{passive:true});
+    box.addEventListener('mouseleave',function(){mx=0;my=0});
+  }
+
+  function boot(){
+    mount();
+    /* 月份切换 / 窗口缩放 / 数据重绘 → 重建柱子 */
+    var tm=0;
+    function again(){
+      clearTimeout(tm);
+      tm=setTimeout(function(){
+        if(!built){ if(window.innerWidth>=900) mount(); return }
+        build();
+      },160);
+    }
+    try{
+      var nodes=document.getElementById('ckNodes');
+      if(nodes)new MutationObserver(again).observe(nodes,{childList:true,subtree:true});
+      new MutationObserver(again).observe(document.body,{childList:true,subtree:true});
+    }catch(e){}
+    window.addEventListener('resize',again);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  window.addEventListener('load',function(){setTimeout(function(){if(built)build()},300)});
+})();
+</script>
+
+
 <script>
 (function(){
   // 页面壳自动更新：若浏览器/CDN 仍缓存旧版 index.html，自动重载到线上最新版本。
@@ -3916,8 +4316,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1830050;
-  var ENC_SHA='69145c947412a807f720c477a14164bcd6723be2d3146b30b1fa6b7d066c1ddd', CHUNK_VER='69145c947412a807', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1898903;
+  var ENC_SHA='58c6266e5207e5b6a942d9001641c23148afdcd78ea178c334dcde2fdf7fdb00', CHUNK_VER='58c6266e5207e5b6', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
