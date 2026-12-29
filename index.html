@@ -1140,7 +1140,7 @@ body.detail-mode #tocnav{
 }
 
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="9fd4fd11fc4fd8213ec2cd2cd1397364"><meta name="shell-ver" content="20261229-layout"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="a150e6f5cab8620f86c5221d093fcd5d"><meta name="shell-ver" content="20261229-benchhi35pct"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 /* ===== 授权终端 · 深空智控（与站内同令牌） ===== */
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
   padding:24px;overflow:auto;color:#eaf2ff;background-color:#070c1a;
@@ -1571,7 +1571,7 @@ html.locked body>.wrap{visibility:hidden}
   </div>
   <div class="board" id="sec-bench" style="margin-bottom:18px">
     <div class="mod span12">
-      <div class="mh"><h3>周指标对标</h3><span id="benchsub">制袋机 · 3.5万条班产 / 万条袋布耗</span></div>
+      <div class="mh"><h3>周指标对标</h3><span id="benchsub">制袋机 · 3.5万条占比 / 万条袋布耗</span></div>
       <div class="brandbar" id="benchProcBar" style="margin:0 0 12px">
         <span class="bbl">工序切换</span>
         <button class="bb on" data-bp="bag" onclick="setBenchProc('bag')">制袋机</button>
@@ -2150,6 +2150,10 @@ function renderBench(){
     var s=Number(v).toLocaleString('zh-CN',{minimumFractionDigits:dg||0,maximumFractionDigits:dg||0});
     return '<td'+(color?' style="color:'+color+'"':'')+'>'+s+'</td>';
   }
+  function pctd(v,dg){
+    if(v===null||v===undefined)return '<td>/</td>';
+    return '<td>'+Number(v).toFixed(dg===undefined?2:dg)+'%</td>';
+  }
   // ptd(v,goodHigh)：goodHigh=true → ≤100% 为完成(红)，用于「基准÷上周完成」类；
   // goodHigh=false → ≥100% 为完成(红)，用于「上周完成÷基准」的3.5万条班产及「基准÷上周完成」的消耗类
   function ptd(v,goodHigh){
@@ -2187,12 +2191,12 @@ function renderBench(){
     h+='</tbody></table></div>';
     box.innerHTML=h;return;
   }
-  // 制袋机（默认）：3.5万条班产、万条袋布耗
-  if(bs)bs.textContent='制袋机 · 3.5万条班产 / 万条袋布耗';
+  // 制袋机（默认）：3.5万条占比（目标80%）、万条袋布耗
+  if(bs)bs.textContent='制袋机 · 3.5万条占比 / 万条袋布耗';
   h+=base+'完成为('+RED+')、未完成为('+GREEN+')；各表比值口径见表头说明</div>';
-  h+='<div style="overflow-x:auto;margin-bottom:16px"><div class="cap">3.5万条班产（条/班）· 与目标比＝上周完成÷目标、与上期比＝上周完成÷上期，≥100%为完成('+RED+')、未达为未完成('+GREEN+')</div><table><thead>'+head+'</thead><tbody>';
+  h+='<div style="overflow-x:auto;margin-bottom:16px"><div class="cap">3.5万条占比（目标 80%；净产量≥3.5万条达标班次数÷总班次）· 与目标比＝上周完成÷80%、与上期比＝上周完成÷上期，≥100%为完成('+RED+')、未达为未完成('+GREEN+')</div><table><thead>'+head+'</thead><tbody>';
   (bm.bag||[]).forEach(function(r){
-    h+='<tr><td>'+r.m+'</td>'+td(r.shift_target,0)+td(r.shift_prev,0)+td(r.shift_curr,0)+ptd(r.shift_vs_target,false)+ptd(r.shift_vs_prev,false)+'</tr>';
+    h+='<tr><td>'+r.m+'</td>'+pctd(r.shift_target,0)+pctd(r.shift_prev,2)+pctd(r.shift_curr,2)+ptd(r.shift_vs_target,false)+ptd(r.shift_vs_prev,false)+'</tr>';
   });
   h+='</tbody></table></div>';
   h+='<div style="overflow-x:auto;margin-bottom:16px"><div class="cap">万条袋布耗（kg/万条）· 与目标比＝目标÷上周完成、与上期比＝上期÷上周完成，≥100%为完成('+RED+')</div><table><thead>'+head+'</thead><tbody>';
@@ -3518,8 +3522,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1899744;
-  var ENC_SHA='d112d6b2412bde028a4decd017b821a8609dbc735dd8d5d6b241e1f97a3faac5', CHUNK_VER='d112d6b2412bde02', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1922836;
+  var ENC_SHA='9025eab89220e0f0a4f33d97c5de653878eee8670db82050963e6774c62cf274', CHUNK_VER='9025eab89220e0f0', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
