@@ -1140,7 +1140,7 @@ body.detail-mode #tocnav{
 }
 
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="2d2d5c08df0e5a57fdb411a0e6f4ad4d"><meta name="shell-ver" content="20261229-benchhi35pct"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#c8102e"><meta name="dash-ver" content="bd5c08de80327698fdfba8ef21b4e60c"><meta name="shell-ver" content="20261229-benchhi35pct"><link rel="apple-touch-icon" href="icon-192.png?v=8"><link rel="icon" href="icon-192.png?v=8"><style>
 /* ===== 授权终端 · 深空智控（与站内同令牌） ===== */
 .gate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;
   padding:24px;overflow:auto;color:#eaf2ff;background-color:#070c1a;
@@ -3522,8 +3522,8 @@ if(typeof D!=='undefined'&&D&&D.meta){try{ckInit();ckSwitch(true)}catch(e){conso
     check();
     setInterval(check,15*60*1000);
   })();
-  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=1977520;
-  var ENC_SHA='8c38f704384ba86a449c316da738c16a6d5a657f4c144f0e0a4388740809612b', CHUNK_VER='8c38f704384ba86a', CHUNK_N=12;
+  var ITER=60000, SALT='484c53502d44415348424f4152442d5632', KEY='hlsp_dash_plain_v2', ENC_SIZE=2014693;
+  var ENC_SHA='535f1cf2b2c433b3e0de56099a67f1f9506918d8f96a3c77800d3e3872f3a9cc', CHUNK_VER='535f1cf2b2c433b3', CHUNK_N=12;
   // 物理分片优先（厂长12-11：弱网整文件必超时、Range分段只校验长度会拼出混血密文致解密失败）：
   // 服务端把密文预切成 CHUNK_N 个 ~64KB 独立小文件，下载 URL 带密文内容 hash（每次加密必变→CDN 无旧缓存）；
   // 前端并行下载、拼接后做 SHA256 整文校验，长度+内容双保险。整文件/Range 仅作兜底。
